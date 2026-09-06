@@ -152,7 +152,7 @@ Exact functional commands, fixtures and paths must be ratified in the execution 
 
 ## W2-T2 — Build the authored starter adventure
 
-**Wave:** W2 · **Prerequisites:** W1-T1, W1-T2
+**Wave:** W2 · **Prerequisites:** W1-T1, W1-T2, W2-T1
 
 Integrate the three rooms with art direction, audio cues and accessible guidance.
 
@@ -248,7 +248,7 @@ Exact functional commands, fixtures and paths must be ratified in the execution 
 
 ## W3-T2 — Ship share and replay packages
 
-**Wave:** W3 · **Prerequisites:** W2-T1, W2-T2
+**Wave:** W3 · **Prerequisites:** W2-T1, W2-T2, W3-T1
 
 Export a room with its required assets and open it on another installation.
 
@@ -536,7 +536,7 @@ This task uses the saved reproducible manual protocol. Distinguish paper/synthet
 
 ## W6-T2 — Package hosting and creator operations
 
-**Wave:** W6 · **Prerequisites:** W5-T1, W5-T2
+**Wave:** W6 · **Prerequisites:** W5-T1, W5-T2, W6-T1
 
 Document hosting limits, backups, content review and supported client budgets.
 
