@@ -1,0 +1,251 @@
+{
+  "name": "Wonder Relay",
+  "slug": "wonder-relay",
+  "stage": "Planning only — no product implementation",
+  "waves": [
+    {
+      "id": "W1",
+      "title": "A surprise worth passing on",
+      "outcome": "Find a cooperative interaction with a satisfying payoff.",
+      "taskIds": [
+        "W1-T1",
+        "W1-T2"
+      ]
+    },
+    {
+      "id": "W2",
+      "title": "Friends can play together",
+      "outcome": "Make the toy reliable as a shared game.",
+      "taskIds": [
+        "W2-T1",
+        "W2-T2"
+      ]
+    },
+    {
+      "id": "W3",
+      "title": "Make the next chapter",
+      "outcome": "Deliver the smallest complete creator loop.",
+      "taskIds": [
+        "W3-T1",
+        "W3-T2"
+      ]
+    },
+    {
+      "id": "W4",
+      "title": "Adventures become trails",
+      "outcome": "Connect creations while preserving provenance and choice.",
+      "taskIds": [
+        "W4-T1",
+        "W4-T2"
+      ]
+    },
+    {
+      "id": "W5",
+      "title": "Communities can curate safely",
+      "outcome": "Make discovery and moderation part of the product.",
+      "taskIds": [
+        "W5-T1",
+        "W5-T2"
+      ]
+    },
+    {
+      "id": "W6",
+      "title": "A sustainable world of makers",
+      "outcome": "Validate replay value and operating cost.",
+      "taskIds": [
+        "W6-T1",
+        "W6-T2"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "W1-T1",
+      "wave": "W1",
+      "title": "Design the three-room adventure",
+      "goal": "Specify the player verbs, shared puzzle discoveries and ending of one short adventure.",
+      "acceptanceCriteria": [
+        "Each room introduces a distinct interaction that contributes to the final puzzle.",
+        "Players can recover from mistakes without losing the entire adventure."
+      ],
+      "dependencies": [],
+      "status": "PLANNED",
+      "body": "Specify the player verbs, shared puzzle discoveries and ending of one short adventure.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W1-T2",
+      "wave": "W1",
+      "title": "Prototype the toy physics loop",
+      "goal": "Test grabbing, linking and activating a small set of contraption pieces.",
+      "acceptanceCriteria": [
+        "Controls give readable feedback and support remapping and assist options.",
+        "Observe pairs playing without designer instructions and document confusing interactions."
+      ],
+      "dependencies": [
+        "W1-T1"
+      ],
+      "status": "PLANNED",
+      "body": "Test grabbing, linking and activating a small set of contraption pieces.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W2-T1",
+      "wave": "W2",
+      "title": "Synchronize cooperative contraptions",
+      "goal": "Define authority for shared objects, triggers and completion state.",
+      "acceptanceCriteria": [
+        "Delayed or duplicate inputs cannot award multiple completions or strand an object.",
+        "A reconnecting player recovers the same puzzle state as the group."
+      ],
+      "dependencies": [
+        "W1-T1",
+        "W1-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Define authority for shared objects, triggers and completion state.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W2-T2",
+      "wave": "W2",
+      "title": "Build the authored starter adventure",
+      "goal": "Integrate the three rooms with art direction, audio cues and accessible guidance.",
+      "acceptanceCriteria": [
+        "A group can start, finish and replay the complete adventure.",
+        "Important information is conveyed beyond color or sound alone."
+      ],
+      "dependencies": [
+        "W1-T1",
+        "W1-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Integrate the three rooms with art direction, audio cues and accessible guidance.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W3-T1",
+      "wave": "W3",
+      "title": "Build a constrained remix editor",
+      "goal": "Allow players to modify a starter room using the proven toy pieces.",
+      "acceptanceCriteria": [
+        "A new creator can place, test, undo and save one playable change.",
+        "The editor prevents or clearly diagnoses an impossible spawn or missing exit."
+      ],
+      "dependencies": [
+        "W2-T1",
+        "W2-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Allow players to modify a starter room using the proven toy pieces.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W3-T2",
+      "wave": "W3",
+      "title": "Ship share and replay packages",
+      "goal": "Export a room with its required assets and open it on another installation.",
+      "acceptanceCriteria": [
+        "Another group can import and finish the package without local creator files.",
+        "Untrusted packages are bounded and cannot execute arbitrary host code."
+      ],
+      "dependencies": [
+        "W2-T1",
+        "W2-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Export a room with its required assets and open it on another installation.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W4-T1",
+      "wave": "W4",
+      "title": "Create branching adventure trails",
+      "goal": "Link completed rooms into a discoverable sequence with optional branches.",
+      "acceptanceCriteria": [
+        "A broken or unavailable chapter has a visible skip or recovery path.",
+        "The player can inspect who authored and remixed each chapter."
+      ],
+      "dependencies": [
+        "W3-T1",
+        "W3-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Link completed rooms into a discoverable sequence with optional branches.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W4-T2",
+      "wave": "W4",
+      "title": "Build creator provenance and review tools",
+      "goal": "Track licenses, attribution and review status for submitted content.",
+      "acceptanceCriteria": [
+        "Missing rights information blocks public distribution without blocking local creation.",
+        "Reviewers can reproduce a submission and report a specific content or gameplay issue."
+      ],
+      "dependencies": [
+        "W3-T1",
+        "W3-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Track licenses, attribution and review status for submitted content.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W5-T1",
+      "wave": "W5",
+      "title": "Pilot a curated community library",
+      "goal": "Publish a bounded reviewed library with tags, reports and removal recovery.",
+      "acceptanceCriteria": [
+        "Discovery does not require popularity purchases or opaque creator ranking.",
+        "A removed room stops new distribution and leaves an intelligible trail placeholder."
+      ],
+      "dependencies": [
+        "W4-T1",
+        "W4-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Publish a bounded reviewed library with tags, reports and removal recovery.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W5-T2",
+      "wave": "W5",
+      "title": "Test inclusive play and creation",
+      "goal": "Run sessions across different experience levels and accessibility needs.",
+      "acceptanceCriteria": [
+        "Capture barriers in controls, reading, timing and collaboration with participant consent.",
+        "Fix the highest-impact barriers and repeat the affected play or creation task."
+      ],
+      "dependencies": [
+        "W4-T1",
+        "W4-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Run sessions across different experience levels and accessibility needs.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W6-T1",
+      "wave": "W6",
+      "title": "Run the play-create-pass experiment",
+      "goal": "Follow groups as they play, remix and hand an adventure to another group.",
+      "acceptanceCriteria": [
+        "Measure completion, successful remix sharing and voluntary return without claiming product-market fit.",
+        "Publish where the loop breaks and a concrete revision plan."
+      ],
+      "dependencies": [
+        "W5-T1",
+        "W5-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Follow groups as they play, remix and hand an adventure to another group.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    },
+    {
+      "id": "W6-T2",
+      "wave": "W6",
+      "title": "Package hosting and creator operations",
+      "goal": "Document hosting limits, backups, content review and supported client budgets.",
+      "acceptanceCriteria": [
+        "An independent host can restore a library and preserve creator attribution.",
+        "Measure bandwidth, storage and moderation work for the pilot before widening access."
+      ],
+      "dependencies": [
+        "W5-T1",
+        "W5-T2"
+      ],
+      "status": "PLANNED",
+      "body": "Document hosting limits, backups, content review and supported client budgets.\n\nStart only after the listed prerequisites and scope are accepted by a maintainer. Work in the project's own repository. Document assumptions, unresolved questions and reproducible evidence. This is a proposed work package, not a claim that the implementation already exists."
+    }
+  ]
+}
