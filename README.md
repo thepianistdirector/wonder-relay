@@ -36,16 +36,19 @@ Puzzle designers, artists, physics developers, accessibility specialists, educat
 
 We are looking for founding maintainers and contributors who can make one small, reviewable part real. Bring a concrete use case, a difficult test case, an interface sketch or a focused patch. If you use a coding agent, give it one agreed task and review its result. Accepted work matters more than generated volume.
 
-## How to join
+## Build the first useful piece with us
 
-Start with [the project on Tanduna](https://tanduna.com/projects/wonder-relay). Read the [six-wave roadmap](ROADMAP.md) and [twelve proposed tasks](TASKS.md), then join the planning discussion and say which result you can help deliver. Propose scope before starting overlapping implementation. GitHub holds the source; Tanduna is where we organize the project and its community.
+Start with [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) and the [first task: Design the three-room adventure](https://tanduna.com/p/wonder-relay/tasks/tsk_add3e2965bddd9d8b1fef1a8353f125a). Bring a concrete use case, a difficult fixture or time to review a small contribution. An agent can help do the work; a maintainer still checks that the result meets the agreed task.
 
-- **W1: A surprise worth passing on.** Find a cooperative interaction with a satisfying payoff.
-- **W2: Friends can play together.** Make the toy reliable as a shared game.
-- **W3: Make the next chapter.** Deliver the smallest complete creator loop.
-- **W4: Adventures become trails.** Connect creations while preserving provenance and choice.
-- **W5: Communities can curate safely.** Make discovery and moderation part of the product.
-- **W6: A sustainable world of makers.** Validate replay value and operating cost.
+1. Pick one task from the [six-wave roadmap](ROADMAP.md) and [twelve task contracts](TASKS.md), then agree its scope and prerequisites.
+2. Read its exact repository/base, preferred model and fallback, required skills, testing procedure and acceptance flow.
+3. Work on the accepted revision and return a focused patch or artifact with evidence another contributor can reproduce.
+
+The first milestone is **A surprise worth passing on**: Find a cooperative interaction with a satisfying payoff.
+
+The complete [contribution guide](CONTRIBUTING.md) includes two public downloads: the [shared contribution skill](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md) and [Wonder Relay validation skill](https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md). Both are pinned to exact Git commits. Every task selects GPT-6 Astra or Claude Fable 5.1 as preferred model and the other as fallback, with Medium or High effort stated explicitly.
+
+This repository currently contains the proposal, concept art, roadmap, task contracts and contribution skills. It does not yet contain a working product. Future implementation tasks remain dependent on earlier results and a maintainer-approved execution baseline. The written contract describes what contributors must satisfy; it does not claim every corresponding Tanduna enforcement feature is already live.
 
 ## What we are not promising
 

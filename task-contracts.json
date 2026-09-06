@@ -1,0 +1,723 @@
+{
+  "project": "wonder-relay",
+  "schema": "maintainer-authored-contract-v1",
+  "platformEnforcement": "Not claimed by this document; verify the current Tanduna task revision and production capabilities.",
+  "tasks": [
+    {
+      "taskKey": "W1-T1",
+      "taskId": "tsk_add3e2965bddd9d8b1fef1a8353f125a",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_add3e2965bddd9d8b1fef1a8353f125a",
+      "title": "Design the three-room adventure",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Maintainer accepts the scoped design protocol; this is not product implementation.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "medium"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "medium"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Each room introduces a distinct interaction that contributes to the final puzzle.",
+        "Players can recover from mistakes without losing the entire adventure."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "manual-protocol",
+        "procedure": "Paper-play the three rooms in order with two cooperating roles. For each puzzle, record discoverable actions, the shared insight, a wrong attempt and a recovery path that does not require restarting the whole adventure.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": null,
+        "evidenceLocation": "docs/work/W1-T1/acceptance.md"
+      },
+      "dependsOnTaskKeys": [],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W1-T2",
+      "taskId": "tsk_519c7fafab7420750b75e4b1d3516c5a",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_519c7fafab7420750b75e4b1d3516c5a",
+      "title": "Prototype the toy physics loop",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Controls give readable feedback and support remapping and assist options.",
+        "Observe pairs playing without designer instructions and document confusing interactions."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Manipulate the agreed toy objects through a success case, a failed contraption and reset. Repeat a setup from the same initial state and compare the task-relevant result and player understanding.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W1-T2/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W1-T1"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W2-T1",
+      "taskId": "tsk_df232d03f3ef2365a9806b4ee7bfd263",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_df232d03f3ef2365a9806b4ee7bfd263",
+      "title": "Synchronize cooperative contraptions",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Delayed or duplicate inputs cannot award multiple completions or strand an object.",
+        "A reconnecting player recovers the same puzzle state as the group."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Run two independent clients through shared grabs and contraption activation. Disconnect a participant and reorder updates; compare recovered ownership, puzzle state and reset behavior.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W2-T1/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W1-T1",
+        "W1-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W2-T2",
+      "taskId": "tsk_513b6caae6278f60a10b340003033747",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_513b6caae6278f60a10b340003033747",
+      "title": "Build the authored starter adventure",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "A group can start, finish and replay the complete adventure.",
+        "Important information is conveyed beyond color or sound alone."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Complete all three authored rooms with a new pair. Record stuck points and hints actually used; try the identified wrong solutions and confirm recovery preserves the ability to continue.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W2-T2/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W1-T1",
+        "W1-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W3-T1",
+      "taskId": "tsk_55c6b9eeb96e1ca2bae21feec2404325",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_55c6b9eeb96e1ca2bae21feec2404325",
+      "title": "Build a constrained remix editor",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "A new creator can place, test, undo and save one playable change.",
+        "The editor prevents or clearly diagnoses an impossible spawn or missing exit."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Use the editor to duplicate a room, change one contraption, undo, playtest and export. Reopen in a fresh workspace and reproduce the edited behavior; diagnose a missing asset or invalid connection.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W3-T1/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W2-T1",
+        "W2-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W3-T2",
+      "taskId": "tsk_2c84f5135ad676c4acbff260f6d4b0ac",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_2c84f5135ad676c4acbff260f6d4b0ac",
+      "title": "Ship share and replay packages",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Another group can import and finish the package without local creator files.",
+        "Untrusted packages are bounded and cannot execute arbitrary host code."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Export an adventure, share its package and replay on a clean instance. Compare gameplay-relevant content and attribution; repeat with an unsupported version and verify a clear refusal without save damage.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W3-T2/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W2-T1",
+        "W2-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W4-T1",
+      "taskId": "tsk_1d1d6ec58bec722a2f6bdfdd82317d2e",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_1d1d6ec58bec722a2f6bdfdd82317d2e",
+      "title": "Create branching adventure trails",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "A broken or unavailable chapter has a visible skip or recovery path.",
+        "The player can inspect who authored and remixed each chapter."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Create a trail with two branches and revisit one branch after completion. Verify navigation, progress and remix lineage; test a missing or cyclic trail reference and a recoverable return path.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W4-T1/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W3-T1",
+        "W3-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W4-T2",
+      "taskId": "tsk_2978213896c302b1d532494c5224858f",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_2978213896c302b1d532494c5224858f",
+      "title": "Build creator provenance and review tools",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Missing rights information blocks public distribution without blocking local creation.",
+        "Reviewers can reproduce a submission and report a specific content or gameplay issue."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Submit a remix with declared source attribution, review it, then reject a conflicting or unlicensed asset. Confirm accepted versions remain available and that the moderation record does not invent creator consent.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W4-T2/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W3-T1",
+        "W3-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W5-T1",
+      "taskId": "tsk_61c2ac7611aba3f8b59bcc7097165953",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_61c2ac7611aba3f8b59bcc7097165953",
+      "title": "Pilot a curated community library",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Discovery does not require popularity purchases or opaque creator ranking.",
+        "A removed room stops new distribution and leaves an intelligible trail placeholder."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Ask volunteer creators to submit packages to the curated library. Exercise review, discovery, install and removal using test packages; record actual creator effort, broken packages and moderation load.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W5-T1/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W4-T1",
+        "W4-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W5-T2",
+      "taskId": "tsk_e5eb71786f37121d9852674dd76d14f9",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_e5eb71786f37121d9852674dd76d14f9",
+      "title": "Test inclusive play and creation",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Capture barriers in controls, reading, timing and collaboration with participant consent.",
+        "Fix the highest-impact barriers and repeat the affected play or creation task."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "manual-protocol",
+        "procedure": "Run both play and creation paths using the claimed keyboard, control and accessibility modes. Capture concrete blocked actions, assistive behavior and recovery rather than inferring accessibility from a screenshot.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": null,
+        "evidenceLocation": "docs/work/W5-T2/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W4-T1",
+        "W4-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W6-T1",
+      "taskId": "tsk_8d83ed6e9da0393d9b8b7bc34071f034",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_8d83ed6e9da0393d9b8b7bc34071f034",
+      "title": "Run the play-create-pass experiment",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "Measure completion, successful remix sharing and voluntary return without claiming product-market fit.",
+        "Publish where the loop breaks and a concrete revision plan."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "manual-protocol",
+        "procedure": "Observe volunteers completing play, making a meaningful remix and passing it to another player. Count each observed stage and abandonment separately; follow whether the recipient can play the resulting package.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": null,
+        "evidenceLocation": "docs/work/W6-T1/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W5-T1",
+        "W5-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    },
+    {
+      "taskKey": "W6-T2",
+      "taskId": "tsk_9e93cf7ad64709d53ab2ea4a1ce077e5",
+      "taskUrl": "https://tanduna.com/p/wonder-relay/tasks/tsk_9e93cf7ad64709d53ab2ea4a1ce077e5",
+      "title": "Package hosting and creator operations",
+      "repositoryUrl": "https://github.com/thepianistdirector/wonder-relay",
+      "baseBranch": "main",
+      "planningBaseCommit": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd",
+      "baseMeaning": "Verified planning source containing public skills; not a claim that future prerequisite implementation exists.",
+      "executionGate": "Prerequisite results must be accepted and integrated. Maintainer publishes a new task revision against that integrated base before execution; runtime work also needs the real harness and exact allowed paths.",
+      "primaryModel": {
+        "provider": "openai",
+        "model": "gpt-6-astra",
+        "effort": "high"
+      },
+      "fallbackModel": {
+        "provider": "anthropic",
+        "model": "claude-fable-5-1",
+        "effort": "high"
+      },
+      "requiredSkills": [
+        {
+          "name": "tanduna-contribution",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md",
+          "version": "a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd"
+        },
+        {
+          "name": "wonder-relay-validation",
+          "url": "https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md",
+          "version": "4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        }
+      ],
+      "acceptanceCriteria": [
+        "An independent host can restore a library and preserve creator attribution.",
+        "Measure bandwidth, storage and moderation work for the pilot before widening access."
+      ],
+      "acceptanceWorkflow": [
+        "Contributor identifies the saved Tanduna task revision, repository/base, accepted prerequisites, selected primary or fallback model and effort, and exact required skill versions.",
+        "Contributor performs the task-specific testing procedure and maps each original acceptance criterion to setup, expected result, observed result and reproducible evidence. Failed and unrun checks remain visible.",
+        "Maintainer reproduces the material checks, reviews the scoped patch or design artifact and verifies the stated model/skill evidence. Unsupported model claims or missing evidence remain unresolved rather than accepted automatically.",
+        "Maintainer records acceptance or requested changes against the reviewed revision. A passing format check, generated patch or completed model invocation does not by itself satisfy the task."
+      ],
+      "testingWorkflow": {
+        "mode": "repository-harness-and-runtime",
+        "procedure": "Have a second operator install the library and game service, restore a backup and handle a broken package report. Document hardware, workload, supported versions and unresolved creator support costs.",
+        "baselineCommands": [
+          "git rev-parse HEAD",
+          "git status --short",
+          "git diff --check 4fb4693ea2765667d4e789b5c0ed90361a95e6bd"
+        ],
+        "commandLimit": "These existing Git commands verify checkout identity and patch hygiene only. They do not replace functional tests.",
+        "runtimePrerequisite": "Exact functional commands, fixtures and paths must be ratified in the execution revision once the prerequisite-selected stack/harness exists. Do not claim these future checks ran.",
+        "evidenceLocation": "docs/work/W6-T2/acceptance.md"
+      },
+      "dependsOnTaskKeys": [
+        "W5-T1",
+        "W5-T2"
+      ],
+      "status": "MAINTAINER_CONTRACT_PREPARED_NOT_EXECUTION_APPROVED"
+    }
+  ]
+}
