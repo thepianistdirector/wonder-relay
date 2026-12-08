@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "slug": "wonder-relay",
+    "name": "Wonder Relay",
+    "repository": "https://github.com/thepianistdirector/wonder-relay",
+    "license": "AGPL-3.0"
+  },
+  "quests": [
+    {
+      "id": "WR-Q01",
+      "title": "Author reusable two-role paper-play and soft-lock recovery protocol",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Write a reusable two-role paper-play and soft-lock recovery checklist for Wonder Relay puzzle rooms so designers and engineers can systematically catch confusing interactions and dead-ends before shipping any room.",
+      "acceptance_criteria": [
+        "Defines a step-by-step two-role paper-play protocol (setup, discoverable verbs, shared insight, timing/handoff notes) usable on any 2-4 player cooperative room.",
+        "Includes a structured mistake-and-recovery checklist covering at least six common soft-lock failure modes (trapped crate, closed-gate split, accidental reset, competing grab, blocked spawn, unreachable exit) and how instant room reset resolves them without restarting the adventure.",
+        "Clearly separates synthetic paper-play templates/observations from real human playtest findings."
+      ],
+      "scope_paths": [
+        "docs/design/paperplay-protocol.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && test -s docs/design/paperplay-protocol.md",
+      "expected_deliverable": "Reusable Markdown paper-play and soft-lock recovery protocol at docs/design/paperplay-protocol.md.",
+      "depends_on": []
+    },
+    {
+      "id": "WR-Q02",
+      "title": "Design colorblind-safe symbol, line-pattern, and contrast specification",
+      "milestone": "M2",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Define the complete non-color, non-audio visual language for players, channels A-D, crates, plates, switches, springs, gates, and exits so every contraption is unmistakable under color vision deficiency.",
+      "acceptance_criteria": [
+        "Assigns unique geometric glyphs, wire dash patterns, and accessible high-contrast color tokens (WCAG >= 4.5:1 text, >= 3:1 game objects) for channels A-D and all piece states.",
+        "Includes a machine-readable JSON token file (docs/design/accessibility-tokens.json) ready for the Canvas client to import.",
+        "Validates cleanly as JSON with unique glyphs and dash patterns across all four channels."
+      ],
+      "scope_paths": [
+        "docs/design/accessibility-symbols.md",
+        "docs/design/accessibility-tokens.json"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && python3 -c \"import json; d=json.load(open('docs/design/accessibility-tokens.json')); assert len(set(d['channels'][c]['glyph'] for c in d['channels']))==4\"",
+      "expected_deliverable": "Accessibility visual specification at docs/design/accessibility-symbols.md plus docs/design/accessibility-tokens.json.",
+      "depends_on": []
+    },
+    {
+      "id": "WR-Q03",
+      "title": "Design the non-verbal co-op ping wheel and tactile cue spec",
+      "milestone": "M4",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Specify a compact 4-to-6 action non-verbal ping system (Look Here, Grab This, Step Here, Ready, Celebrate) with visual icons and optional procedural sound cues so friends coordinate smoothly without voice or text chat.",
+      "acceptance_criteria": [
+        "Defines each ping's icon silhouette, brief on-screen lifetime, cooldown rate-limit, and keyboard/gamepad/touch trigger.",
+        "Explains how pings remain readable without sound and without cluttering the room canvas.",
+        "Includes at least three starter-room coordination scenarios demonstrating how two players solve a puzzle using pings alone."
+      ],
+      "scope_paths": [
+        "docs/design/coop-pings.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && test -s docs/design/coop-pings.md",
+      "expected_deliverable": "Concise non-verbal co-op ping design spec at docs/design/coop-pings.md.",
+      "depends_on": []
+    },
+    {
+      "id": "WR-Q04",
+      "title": "Create a Spanish (ES) and English (EN) glossary and UI string key catalog",
+      "milestone": "M7",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Establish the initial bilingual (English and Spanish) localization key catalog for menus, HUD, editor diagnostics, and accessibility labels so i18n is clean from the start.",
+      "acceptance_criteria": [
+        "Provides matching key sets in docs/i18n/en.json and docs/i18n/es.json covering game HUD, starter room titles, editor actions, and error diagnostics.",
+        "Every key present in en.json exists in es.json with no empty strings and consistent placeholder tokens.",
+        "Passes a deterministic key-parity validation command."
+      ],
+      "scope_paths": [
+        "docs/i18n/en.json",
+        "docs/i18n/es.json"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && python3 -c \"import json; a=json.load(open('docs/i18n/en.json')); b=json.load(open('docs/i18n/es.json')); assert set(a)==set(b) and all(a.values()) and all(b.values())\"",
+      "expected_deliverable": "Parity-checked English and Spanish UI string catalogs at docs/i18n/en.json and docs/i18n/es.json.",
+      "depends_on": []
+    },
+    {
+      "id": "WR-Q05",
+      "title": "Add valid and malformed room schema JSON test fixtures",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "good_first_issue": false,
+      "objective": "Build a reusable suite of valid and deliberately broken JSON room fixtures (missing spawns, blocked spawns, out-of-bounds pieces, duplicate IDs, dangling wires, oversized counts) to harden room validation.",
+      "acceptance_criteria": [
+        "Includes at least 3 valid room fixtures and 6 invalid room fixtures covering distinct schema error codes.",
+        "Table-driven assertions in tests/schema.test.ts verify every fixture produces the expected ok/error code result.",
+        "All TypeScript typechecks and Vitest tests pass cleanly."
+      ],
+      "scope_paths": [
+        "tests/fixtures/rooms/**",
+        "tests/schema.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/schema.test.ts",
+      "expected_deliverable": "JSON fixtures under tests/fixtures/rooms/ plus table-driven assertions in tests/schema.test.ts.",
+      "depends_on": [
+        "M1 scaffold (src/engine/schema.ts)"
+      ]
+    },
+    {
+      "id": "WR-Q06",
+      "title": "Implement keyboard remapping and toggle-grab assist mode",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Support full key remapping for Player 1 and Player 2 plus a toggle-grab assist option so players never have to hold down a key continuously to carry contraption pieces.",
+      "acceptance_criteria": [
+        "Rebinding a key rejects or cleanly swaps conflicting bindings without leaving an action unbound.",
+        "Toggle-grab assist lets press-once pick up a crate and press-again release it, verified via deterministic input sequences.",
+        "Bindings serialize/deserialize cleanly with safe fallback on malformed JSON."
+      ],
+      "scope_paths": [
+        "src/client/input.ts",
+        "tests/input.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/input.test.ts",
+      "expected_deliverable": "Remapping and assist-mode logic in src/client/input.ts with unit tests in tests/input.test.ts.",
+      "depends_on": [
+        "M2 Canvas client (src/client/input.ts)"
+      ]
+    },
+    {
+      "id": "WR-Q07",
+      "title": "Build deterministic network-chaos tests for authoritative co-op sync",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Stress-test the authoritative co-op sync protocol against duplicated packets, out-of-order inputs, competing grabs, and mid-puzzle disconnects without diverging or double-completing rooms.",
+      "acceptance_criteria": [
+        "Simulates two independent clients with duplicated and reordered input packets and asserts exactly one room completion.",
+        "Simulates a client disconnecting mid-carry and reconnecting, proving exact convergence with the authoritative snapshot.",
+        "Runs deterministically with zero flaky wall-clock timers."
+      ],
+      "scope_paths": [
+        "tests/sync-chaos.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/sync-chaos.test.ts",
+      "expected_deliverable": "Deterministic sync resilience test suite in tests/sync-chaos.test.ts.",
+      "depends_on": [
+        "M2 co-op sync protocol (src/net/sync.ts)"
+      ]
+    },
+    {
+      "id": "WR-Q08",
+      "title": "Implement pre-save room lint diagnostics for the remix editor",
+      "milestone": "M3",
+      "difficulty": "easy",
+      "good_first_issue": false,
+      "objective": "Diagnose common broken room edits (missing spawn, spawn inside wall, missing exit, unwired gate blocking exit) and return plain-English fix guidance before a creator saves or publishes.",
+      "acceptance_criteria": [
+        "Returns structured diagnostics with severity (error or warning), entity ID, and concrete fix hint.",
+        "Blocks saving on fatal errors while permitting non-fatal warnings.",
+        "Unit tests cover every broken-room case plus a clean pass on all three starter rooms."
+      ],
+      "scope_paths": [
+        "src/editor/diagnostics.ts",
+        "tests/editor-diagnostics.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/editor-diagnostics.test.ts",
+      "expected_deliverable": "Room diagnostic analyzer in src/editor/diagnostics.ts and unit tests in tests/editor-diagnostics.test.ts.",
+      "depends_on": [
+        "M2 starter rooms (src/content/starter-adventure.ts)"
+      ]
+    },
+    {
+      "id": "WR-Q09",
+      "title": "Add adversarial security and bounds tests for untrusted room packages",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Verify the portable package importer safely rejects unsupported schema versions, oversized payloads, excessive pieces, invalid references, and prototype-pollution keys without harming active state.",
+      "acceptance_criteria": [
+        "Rejects every adversarial fixture with a specific error code and message.",
+        "Active adventure state remains byte-for-byte unchanged after a rejected import.",
+        "Verifies no Object.prototype mutation or code execution occurs."
+      ],
+      "scope_paths": [
+        "tests/fixtures/packages/**",
+        "tests/package-security.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/package-security.test.ts",
+      "expected_deliverable": "Adversarial package fixtures and security regression tests in tests/package-security.test.ts.",
+      "depends_on": [
+        "M3 portable packages (src/packages/package.ts)"
+      ]
+    },
+    {
+      "id": "WR-Q10",
+      "title": "Implement the cooperative counterweight pulley contraption piece",
+      "milestone": "M4",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Expand the Q2 toybox with a linked counterweight pulley where standing or placing a crate on Platform A elevates Platform B for a teammate.",
+      "acceptance_criteria": [
+        "Simulation remains 100% deterministic across repeated replay runs.",
+        "Handles both player weight and placed crates without clipping or stranding entities.",
+        "Instant room reset cleanly restores initial counterweight heights."
+      ],
+      "scope_paths": [
+        "src/engine/schema.ts",
+        "src/engine/sim.ts",
+        "tests/pulley.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/pulley.test.ts",
+      "expected_deliverable": "Deterministic counterweight pulley implementation in src/engine/ plus tests in tests/pulley.test.ts.",
+      "depends_on": [
+        "M1 deterministic sim (src/engine/sim.ts)"
+      ]
+    },
+    {
+      "id": "WR-Q11",
+      "title": "Build branching adventure trail resolver with missing-chapter recovery",
+      "milestone": "M5",
+      "difficulty": "hard",
+      "good_first_issue": false,
+      "objective": "Implement the pure JSON trail manifest validator and resolver that links rooms into branching adventure trails while emitting an explicit skip/recovery placeholder whenever a chapter is removed or unavailable.",
+      "acceptance_criteria": [
+        "Resolves linear and branching trails deterministically and rejects cyclic graphs.",
+        "Replaces missing or removed chapters with a structured placeholder node carrying a valid skip/next target.",
+        "Preserves original author, remix lineage, and license metadata on every node."
+      ],
+      "scope_paths": [
+        "src/packages/trail.ts",
+        "tests/trail.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/trail.test.ts",
+      "expected_deliverable": "Trail schema and resolver in src/packages/trail.ts with unit tests in tests/trail.test.ts.",
+      "depends_on": [
+        "M3 portable packages (src/packages/package.ts)"
+      ]
+    },
+    {
+      "id": "WR-Q12",
+      "title": "Build deterministic completion-proof verifier for public gallery publishing",
+      "milestone": "M6",
+      "difficulty": "hard",
+      "good_first_issue": false,
+      "objective": "Require a replayable input proof log that completes a submitted room in the headless engine before allowing public gallery listing, preventing impossible troll rooms from entering discovery.",
+      "acceptance_criteria": [
+        "Replays a submitted room + input log within a strict tick budget and verifies room completion.",
+        "Rejects unsolvable rooms, truncated logs, and over-budget logs with explicit diagnostic codes.",
+        "Unit tests prove valid starter rooms pass verification and modified impossible rooms fail."
+      ],
+      "scope_paths": [
+        "src/packages/proof.ts",
+        "tests/proof.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/proof.test.ts",
+      "expected_deliverable": "Completion-proof verifier in src/packages/proof.ts and tests in tests/proof.test.ts.",
+      "depends_on": [
+        "M1 deterministic sim (src/engine/sim.ts)",
+        "M3 portable packages (src/packages/package.ts)"
+      ]
+    }
+  ]
+}

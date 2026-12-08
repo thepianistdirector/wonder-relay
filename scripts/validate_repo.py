@@ -19,12 +19,14 @@ REQUIRED_FILES = [
     "README.md",
     "ROADMAP.md",
     ".github/review-models.json",
+    "tanduna/quests.json",
 ]
 
 REQUIRED_JSON_FILES = [
     ".github/review-models.json",
     "project-plan.json",
     "task-contracts.json",
+    "tanduna/quests.json",
 ]
 
 REQUIRED_REVIEW_MODELS = {
@@ -32,6 +34,9 @@ REQUIRED_REVIEW_MODELS = {
     "gpt-6.2-astra": "openai",
     "gemini-4-neon": "google",
 }
+
+ALLOWED_DIFFICULTIES = {"easy", "medium", "hard"}
+ALLOWED_MILESTONES = {f"M{i}" for i in range(1, 9)}
 
 _LOAD_FAILED = object()
 
@@ -47,16 +52,70 @@ def load_json(path: pathlib.Path, errors: list[str]) -> Any:
         return _LOAD_FAILED
 
 
-def validate_review_models(data: Any, errors: list[str]) -> None:
-    if not isinstance(data, dict) or not isinstance(data.get("models"), dict):
+def validate_review_models(data: dict[str, Any], errors: list[str]) -> None:
+    models = data.get("models")
+    if not isinstance(models, dict):
         errors.append(".github/review-models.json must contain a top-level 'models' object")
         return
-    models = data["models"]
     for model_id, expected_family in REQUIRED_REVIEW_MODELS.items():
         if models.get(model_id) != expected_family:
             errors.append(
                 f".github/review-models.json must map '{model_id}' to '{expected_family}'"
             )
+
+
+def validate_quests(data: dict[str, Any], errors: list[str]) -> int:
+    quests = data.get("quests")
+    if not isinstance(quests, list) or len(quests) < 6:
+        errors.append("tanduna/quests.json must contain a 'quests' array with at least 6 quests")
+        return 0
+
+    seen_ids: set[str] = set()
+    for idx, quest in enumerate(quests):
+        prefix = f"tanduna/quests.json quests[{idx}]"
+        if not isinstance(quest, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+
+        qid = quest.get("id")
+        if not isinstance(qid, str) or not qid.strip():
+            errors.append(f"{prefix} missing non-empty string 'id'")
+        elif qid in seen_ids:
+            errors.append(f"{prefix} duplicate quest id '{qid}'")
+        else:
+            seen_ids.add(qid)
+
+        for field in ("title", "objective", "test_command", "expected_deliverable"):
+            val = quest.get(field)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"{prefix} ({qid}) missing non-empty string '{field}'")
+
+        milestone = quest.get("milestone")
+        if not isinstance(milestone, str) or milestone not in ALLOWED_MILESTONES:
+            errors.append(
+                f"{prefix} ({qid}) milestone must be one of {sorted(ALLOWED_MILESTONES)}, got {milestone!r}"
+            )
+
+        diff = quest.get("difficulty")
+        if not isinstance(diff, str) or diff not in ALLOWED_DIFFICULTIES:
+            errors.append(
+                f"{prefix} ({qid}) difficulty must be one of {sorted(ALLOWED_DIFFICULTIES)}, got {diff!r}"
+            )
+
+        gfi = quest.get("good_first_issue")
+        if not isinstance(gfi, bool):
+            errors.append(f"{prefix} ({qid}) 'good_first_issue' must be a boolean")
+
+        deps = quest.get("depends_on")
+        if not isinstance(deps, list) or not all(isinstance(x, str) and x.strip() for x in deps):
+            errors.append(f"{prefix} ({qid}) 'depends_on' must be a list of non-empty strings")
+
+        for list_field in ("acceptance_criteria", "scope_paths"):
+            val = quest.get(list_field)
+            if not isinstance(val, list) or not val or not all(isinstance(x, str) and x.strip() for x in val):
+                errors.append(f"{prefix} ({qid}) '{list_field}' must be a non-empty list of strings")
+
+    return len(quests)
 
 
 def validate_license(errors: list[str]) -> None:
@@ -78,6 +137,7 @@ def main() -> int:
     validate_license(errors)
 
     checked_manifests = 0
+    quest_count = 0
     for rel in REQUIRED_JSON_FILES:
         path = REPO_ROOT / rel
         parsed = load_json(path, errors)
@@ -88,6 +148,8 @@ def main() -> int:
             checked_manifests += 1
             if rel == ".github/review-models.json":
                 validate_review_models(parsed, errors)
+            elif rel == "tanduna/quests.json":
+                quest_count = validate_quests(parsed, errors)
 
     if errors:
         print("FAIL: repository validation failed:", file=sys.stderr)
@@ -97,7 +159,7 @@ def main() -> int:
 
     print(
         f"OK: repository validation passed ({len(REQUIRED_FILES)} required files, "
-        f"{checked_manifests} JSON manifests checked)"
+        f"{checked_manifests} JSON manifests, {quest_count} quests checked)"
     )
     return 0
 
