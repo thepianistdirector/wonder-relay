@@ -27,7 +27,7 @@ This repository is the open-source home of **Wonder Relay** (`github.com/thepian
 5. **Repository checks:**
    - Governance & quest manifest check: `python3 scripts/validate_repo.py`
    - Validator unit tests: `python3 -m unittest discover -s scripts -v`
-   - Once `package.json` lands (M1): `npm run typecheck`, `npm test`, `npm run build`
+   - TypeScript workspace: `npm run typecheck`, `npm test`, `npm run build`
 6. **State tracking:** Update `PROGRESS.md` inside each PR that changes project state, record owner-only decisions or unmet prerequisites in `BLOCKERS.md`, and keep task contracts in the active tracking GitHub issue.
 
 ## Hard Guardrails
