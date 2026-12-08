@@ -82,6 +82,9 @@ def main() -> int:
         path = REPO_ROOT / rel
         parsed = load_json(path, errors)
         if parsed is not _LOAD_FAILED:
+            if not isinstance(parsed, dict):
+                errors.append(f"{rel} must contain a top-level JSON object")
+                continue
             checked_manifests += 1
             if rel == ".github/review-models.json":
                 validate_review_models(parsed, errors)

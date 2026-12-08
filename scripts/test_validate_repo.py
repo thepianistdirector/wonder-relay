@@ -74,6 +74,15 @@ class ValidateRepoTest(unittest.TestCase):
             self.assertNotEqual(code, 0, "JSON null in review-models.json must fail validation")
             self.assertIn("review-models.json", err)
 
+    def test_null_project_plan_json_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self._make_valid_repo(root)
+            (root / "project-plan.json").write_text("null\n", encoding="utf-8")
+            code, _, err = self._run_validator(root)
+            self.assertNotEqual(code, 0, "JSON null in project-plan.json must fail validation")
+            self.assertIn("project-plan.json", err)
+
 
 if __name__ == "__main__":
     unittest.main()
