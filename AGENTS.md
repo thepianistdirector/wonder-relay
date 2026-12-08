@@ -23,7 +23,7 @@ This repository is the open-source home of **Wonder Relay** (`github.com/thepian
 1. **One task, one worktree, one branch, one PR.** Never commit directly to `main` or force-push `main`.
 2. **Test first:** Write or run a failing acceptance check before implementing, and include the trimmed red/green output in the PR proof note.
 3. **Heavy commands off the Mac:** Run builds, test suites, typechecks, and browser tests in GitHub Actions CI (`ubuntu-latest`) or on a cloud box, never on the local Mac `(owner: 2026-12-07-global-heavy-commands-off-mac-291c70, 2026-12-08-wonder-relay-wonder-relay-ci-runner-7bd572)`.
-4. **Cross-family review gate:** Every PR carries `Built-by: <executed-model-id>` in its body and requires two independent cross-family `APPROVE` verdict comments (`<!-- review-bound v1 -->`) bound to the current head SHA, plus green CI, before merge.
+4. **Cross-family review gate:** Every PR carries `Built-by: <executed-model-id>` in its body and requires two independent cross-family `APPROVE` verdict comments (`<!-- review-bound v1 -->`) bound to the current head SHA, plus green CI, before merge. Any PR modifying `.github/workflows/review-bound.yml` or `.github/review-models.json` must also be manually inspected by the root before merge.
 5. **Repository checks:**
    - Governance & quest manifest check: `python3 scripts/validate_repo.py`
    - Validator unit tests: `python3 -m unittest discover -s scripts -v`

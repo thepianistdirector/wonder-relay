@@ -9,21 +9,21 @@
   "quests": [
     {
       "id": "WR-Q01",
-      "title": "Author edge-case playtest and mistake-recovery protocol for the starter rooms",
+      "title": "Author reusable two-role paper-play and soft-lock recovery protocol",
       "milestone": "M1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Write a two-role paper-play and soft-lock recovery protocol covering all three starter rooms so designers and engineers can catch confusing interactions and dead-ends before playtesting.",
+      "objective": "Write a reusable two-role paper-play and soft-lock recovery checklist for Wonder Relay puzzle rooms so designers and engineers can systematically catch confusing interactions and dead-ends before shipping any room.",
       "acceptance_criteria": [
-        "Covers all three starter rooms (Counterweight Threshold, Spring Relay, Synchronized Workshop) with step-by-step two-role actions and expected discoveries.",
-        "Documents at least two realistic failure/mistake scenarios per room and proves how instant room reset or recovery avoids restarting the entire adventure.",
-        "Clearly labels paper-play findings as synthetic observations separate from human playtests."
+        "Defines a step-by-step two-role paper-play protocol (setup, discoverable verbs, shared insight, timing/handoff notes) usable on any 2-4 player cooperative room.",
+        "Includes a structured mistake-and-recovery checklist covering at least six common soft-lock failure modes (trapped crate, closed-gate split, accidental reset, competing grab, blocked spawn, unreachable exit) and how instant room reset resolves them without restarting the adventure.",
+        "Clearly separates synthetic paper-play templates/observations from real human playtest findings."
       ],
       "scope_paths": [
-        "docs/design/three-room-paperplay.md"
+        "docs/design/paperplay-protocol.md"
       ],
-      "test_command": "python3 scripts/validate_repo.py && test -s docs/design/three-room-paperplay.md",
-      "expected_deliverable": "Markdown paper-play and soft-lock recovery guide at docs/design/three-room-paperplay.md.",
+      "test_command": "python3 scripts/validate_repo.py && test -s docs/design/paperplay-protocol.md",
+      "expected_deliverable": "Reusable Markdown paper-play and soft-lock recovery protocol at docs/design/paperplay-protocol.md.",
       "depends_on": []
     },
     {
