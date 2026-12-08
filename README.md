@@ -1,68 +1,50 @@
 # Wonder Relay
 
-**Play a co-op adventure, remix its next chapter and leave a new world for the next group.**
+**Play a co-op adventure, remix its next chapter, and leave a new world for the next group.**
 
-What if finishing an adventure meant building the next surprise for someone else?
+Wonder Relay is an open-source cooperative web puzzle game (**TypeScript + HTML5 Canvas**, **GNU AGPL-3.0**) built for 2–4 friends or couples to play instantly in the browser: solve tactile toy-physics contraptions across three linked rooms, remix a room in a constrained in-browser editor, and pass your chapter onward via portable packages or a hosted public gallery—with no marketplace, no speculative economy, and no AI-generated worlds.
 
-![Wonder Relay: aspirational concept, not an implemented product](assets/vision-concept.png)
+![Wonder Relay: aspirational concept, not a screenshot](assets/vision-concept.png)
 
-> This is a public planning repository. There is no product implementation or playable build yet. The image is an AI-generated vision reference, not a screenshot. All waves and tasks are proposed; no completed work, community approval or funding is implied.
+## Status
 
-## The mission
+- **Stage:** Active v0.1 development (contributor-ready launch baseline).
+- **What is in the repo right now:** Owner-confirmed product direction, [milestone roadmap](ROADMAP.md), CI governance & manifest validator (`scripts/validate_repo.py`), [10 scoped starter quests](tanduna/quests.json), and the [validation skill](.agents/skills/wonder-relay-validation/SKILL.md).
+- **What is being built next (v0.1):** Three-room design spec and TypeScript/Vite/Vitest scaffold (M1), deterministic 2D toy-physics co-op simulation & Canvas client with WebSocket sync (M1–M2), constrained remix editor, portable room packages, and basic accounts + hosted public gallery (M3).
+- **Honesty note:** The header image is an AI-generated concept reference ([provenance](assets/README.md)), not an in-game screenshot.
 
-Create a joyful cooperative adventure that players can keep extending. Solve tactile contraptions with friends, remix the pieces into a new challenge and connect that challenge to a growing trail of community-made worlds.
+## How to run
 
-Enter a short adventure, combine simple tools to solve a shared puzzle, discover the creator's trick, then change one room or contraption and pass the adventure onward. The base game must be fun even if you never open the editor.
+Until the TypeScript workspace lands in M1 (T3), run the repository governance and quest validator:
 
-## Who this is for
+```bash
+python3 scripts/validate_repo.py
+```
 
-Friends, families and creators who enjoy playful physics, surprising puzzles and making things that other people can actually play.
+Once the TypeScript + Vite workspace (`package.json`) lands in M1:
 
-## The first thing we want to prove
+```bash
+npm install
+npm run dev        # run the local web game client
+npm run typecheck  # TypeScript strict check
+npm test           # deterministic simulation, editor, package & API tests
+npm run build      # production bundle check
+```
 
-Two to four players, three linked puzzle rooms, a small remix editor and a reliable share-and-replay path.
+## How to contribute
 
-The editor can overwhelm players and procedural variety can hide repetitive play. Test whether a first-time creator can make a playable remix and whether another group understands and enjoys it without the creator explaining.
+You can contribute either through **Tanduna** or directly with a **GitHub Pull Request**:
 
-## What this could become
+1. **Via Tanduna:** Browse [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) or pick a scoped quest from [`tanduna/quests.json`](tanduna/quests.json) (mirrored in GitHub Issues labeled `quest`).
+2. **Via GitHub PR:** Pick an open issue (look for `quest` and `good first issue`), branch off `main`, make a small focused change with tests or reproducible evidence, run `python3 scripts/validate_repo.py` (and `npm test` once code is present), and open a PR referencing the issue/quest ID.
 
-A world-spanning network of playable adventure trails, with portable creator packs, community curation, translation and accessible creation tools.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for architecture boundaries, testing expectations, and domain validation rules, and [AGENTS.md](AGENTS.md) if you are working with coding agents.
 
-Game creation platforms and open engines already exist. The distinctive bet is a specific play-create-pass-it-on loop: a finished cooperative game that naturally teaches players how to author the next chapter.
+## Scope boundaries
 
-## Why build it together
+- **In scope for v0.1:** 2–4 player web co-op (TypeScript + HTML5 Canvas), 3 authored toy-physics puzzle rooms, keyboard-first accessibility & remapping, constrained in-browser remix editor, bounded portable share/replay packages with attribution, basic accounts, and a hosted public gallery.
+- **Out of scope:** Marketplaces, paid cosmetics/tokens, speculative economies, AI-generated worlds, and open unmoderated public chat for children.
 
-Puzzle designers, artists, physics developers, accessibility specialists, educators and volunteer curators can contribute rooms and tools. Community scale should create better adventures, not an unmanageable pile of unreviewed content.
+## License
 
-We are looking for founding maintainers and contributors who can make one small, reviewable part real. Bring a concrete use case, a difficult test case, an interface sketch or a focused patch. If you use a coding agent, give it one agreed task and review its result. Accepted work matters more than generated volume.
-
-## Build the first useful piece with us
-
-Start with [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) and the [first task: Design the three-room adventure](https://tanduna.com/p/wonder-relay/tasks/tsk_add3e2965bddd9d8b1fef1a8353f125a). Bring a concrete use case, a difficult fixture or time to review a small contribution. An agent can help do the work; a maintainer still checks that the result meets the agreed task.
-
-1. Pick one task from the [six-wave roadmap](ROADMAP.md) and [twelve task contracts](TASKS.md), then agree its scope and prerequisites.
-2. Read its exact repository/base, preferred model and fallback, required skills, testing procedure and acceptance flow.
-3. Work on the accepted revision and return a focused patch or artifact with evidence another contributor can reproduce.
-
-The first milestone is **A surprise worth passing on**: Find a cooperative interaction with a satisfying payoff.
-
-The complete [contribution guide](CONTRIBUTING.md) includes two public downloads: the [shared contribution skill](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md) and [Wonder Relay validation skill](https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md). Both are pinned to exact Git commits. Every task selects GPT-6 Astra or Claude Fable 5.1 as preferred model and the other as fallback, with Medium or High effort stated explicitly.
-
-This repository currently contains the proposal, concept art, roadmap, task contracts and contribution skills. It does not yet contain a working product. Future implementation tasks remain dependent on earlier results and a maintainer-approved execution baseline. The written contract describes what contributors must satisfy; it does not claim every corresponding Tanduna enforcement feature is already live.
-
-## What we are not promising
-
-No mandatory marketplace, speculative items or infinite AI-generated worlds. No open public messaging for children by default. Moderation, creator rights and server costs must be solved before unrestricted sharing.
-
-There is no delivery date, token target, paid offer or crowdfunding campaign here. Community interest does not guarantee a finished product. The next milestone depends on contributors, maintainer capacity and evidence from the previous one.
-
-## Existing work we should learn from
-
-- [Luanti](https://github.com/luanti-org/luanti)
-- [Space Station 14 community development](https://spacestation14.com/about/about/)
-
-These are related foundations and references, not partners or endorsements. We should reuse compatible components or contribute upstream when that is the better route. This proposal does not claim that its individual ingredients are unprecedented. Dependencies and their licenses will be evaluated before adoption.
-
-## License and contribution
-
-This repository is published under [GNU AGPL-3.0](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) for the proposed contribution workflow and [the image note](assets/README.md) for concept provenance.
+Published under [GNU AGPL-3.0](LICENSE). Contributions are accepted under the same license with attribution preserved.

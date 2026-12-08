@@ -1,30 +1,51 @@
 # Contributing to Wonder Relay
 
-Start with [the project on Tanduna](https://tanduna.com/projects/wonder-relay) and select one [saved task](TASKS.md). Discuss your intended result before starting overlapping work. GitHub holds source and reviewable patches; Tanduna holds the community's task revisions and decisions.
+Welcome! **Wonder Relay** is an open-source cooperative web puzzle game (**TypeScript + HTML5 Canvas**, **GNU AGPL-3.0**). We welcome puzzle designers, TypeScript/web engineers, accessibility advocates, artists, and testers.
 
-## Before your agent starts
+## Pick a task
 
-Use the exact repository, base commit and task revision in the accepted brief. The current planning baseline is `main` at `4fb4693ea2765667d4e789b5c0ed90361a95e6bd`. Later tasks must be rebound to the real integrated prerequisite code. Do not silently substitute current HEAD, invent a missing harness or treat a branch name as an immutable base.
+1. **On Tanduna:** Visit [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) to claim or submit work against a quest.
+2. **On GitHub:** Browse [`tanduna/quests.json`](tanduna/quests.json) or filter open GitHub Issues by the `quest` label (`good first issue` marks beginner-friendly tasks).
+3. Comment on the issue before starting if someone else may already be working on it. Keep each PR focused on one task.
 
-Read both public, standalone skills:
+## Architecture map
 
-1. [Tanduna contribution protocol](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md).
-2. [Wonder Relay validation](https://raw.githubusercontent.com/thepianistdirector/wonder-relay/4fb4693ea2765667d4e789b5c0ed90361a95e6bd/.agents/skills/wonder-relay-validation/SKILL.md).
+Wonder Relay keeps pure game rules separate from rendering, networking, and storage so every subsystem stays deterministically testable:
 
-The links are pinned to Git commits and require no account. Save each as `SKILL.md` in the matching named skill folder used by your agent, or ask your agent to read the linked Markdown directly. Reading does not require installing or executing a downloaded script. These skills are covered by the hosting repositories' AGPL-3.0 licenses.
+- `docs/design/` — Adventure design specs, paper-play protocols, and accessibility guides.
+- `src/engine/` — Pure deterministic 2D toy-physics simulation and strict room/contraption schemas (no DOM dependency).
+- `src/content/` — Authored starter rooms and canonical playthrough fixtures.
+- `src/client/` — HTML5 Canvas renderer, keyboard/remappable input, high-contrast/symbol accessibility layer.
+- `src/net/` — Authoritative co-op state sync protocol and reconnect recovery.
+- `src/editor/` — Constrained remix editor state, undo/redo, and pre-save solvability diagnostics.
+- `src/packages/` — Bounded, versioned portable room packages with attribution and remix lineage.
+- `src/server/` — Lightweight WebSocket room server, basic accounts, and hosted public gallery API.
+- `tanduna/quests.json` — Machine-readable contributor quests mirrored to GitHub Issues.
 
-The preferred model and explicit fallback are listed for every task. Lucas permits GPT-6 Astra and Claude Fable 5.1 as mutual fallbacks for these tasks, using the specified Medium or High effort. Do not substitute another model or lower effort without a new maintainer decision. Record model/effort information exposed by the actual runtime, and clearly mark any contributor-only declaration or unavailable proof.
+## How to submit a Pull Request
 
-## Execute and request acceptance
+1. Fork the repository (or create a feature branch off `main`). Never commit directly to `main`.
+2. Write a failing test or reproducible check first whenever possible.
+3. Keep changes small and inside the task's `scope_paths`. Avoid unrelated refactors.
+4. Run the verification checks:
+   - Always: `python3 scripts/validate_repo.py`
+   - Once `package.json` is present: `npm run typecheck && npm test && npm run build`
+   - For domain-specific game, editor, sync, or package changes, apply the relevant checks from [`.agents/skills/wonder-relay-validation/SKILL.md`](.agents/skills/wonder-relay-validation/SKILL.md).
+5. Open a PR describing:
+   - What problem or quest ID (`WR-Qxx`) it solves
+   - Exact commands you ran and their trimmed results (honestly note any unrun checks)
+   - Reproducible evidence for gameplay, accessibility, or design artifacts
 
-Work in an isolated branch or fork with the saved allowed/excluded paths. Follow that task's testing procedure; keep failed and unrun checks visible. Design and playtest tasks use a reproducible manual protocol. Implementation tasks need real functional checks in the chosen stack plus runtime evidence. The baseline Git commands check identity and patch hygiene, not product behavior.
+## Working with coding agents
 
-Submit the scoped patch or artifact, task ID/revision, base and result references, skill versions, model evidence and a criterion-by-criterion result report. The maintainer reviews and reproduces the relevant evidence before recording acceptance. Missing skills, a non-permitted model, unresolved required evidence or failed criteria cannot be converted into a passing contribution by self-reporting success.
+Coding agents are welcome as tools, provided a human or maintainer verifies the result against the task's acceptance criteria. Read [AGENTS.md](AGENTS.md) for repository conventions and guardrails.
 
-If a prerequisite, scope, baseline or validation procedure is missing, explain the concrete gap and request a revised task before execution. Do not erase old task or review history. Changing execution instructions requires renewed review of the affected revision.
+- Accepted, reproducible work matters—not raw diff volume.
+- Label synthetic or paper-play observations separately from real human playtests.
+- Never self-report unrun checks as passing.
 
-## Contribution boundaries
+## Boundaries & licensing
 
-Keep credentials and private data out of prompts, artifacts and commits. Label generated concepts, simulated results, actual observations and unrun checks accurately. A planning task does not authorize purchases, account changes, live messages, merge or deployment.
-
-Contribute material you have the right to publish under [AGPL-3.0](LICENSE), with attribution and third-party license records. Initial stewardship remains with the repository owner while founding maintainers are recruited. Accepted contributions matter; tokens spent do not automatically confer control, equity or voting rights.
+- Never commit secrets, API keys, credentials, or private user data.
+- Do not introduce marketplaces, speculative economies, or AI-generated world pipelines (explicitly out of scope per [ROADMAP.md](ROADMAP.md)).
+- Only contribute material you have the right to publish under [GNU AGPL-3.0](LICENSE), and preserve attribution and third-party license notices.

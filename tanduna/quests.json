@@ -1,0 +1,229 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "slug": "wonder-relay",
+    "name": "Wonder Relay",
+    "repository": "https://github.com/thepianistdirector/wonder-relay",
+    "license": "AGPL-3.0"
+  },
+  "quests": [
+    {
+      "id": "WR-Q01",
+      "title": "Author the three-room starter adventure paper-play protocol",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Document a complete paper-play walkthrough and mistake-recovery table for the three cooperative starter rooms so puzzle designers and engineers share one unambiguous blueprint.",
+      "acceptance_criteria": [
+        "Each of the three rooms defines its distinct cooperative verb/contraption, the shared insight required, and how it builds toward the final room.",
+        "Every room lists at least one realistic player mistake and a recovery path that does not require restarting the whole adventure.",
+        "Includes a structured two-role paper-play transcript clearly labeled as synthetic/paper-play evidence."
+      ],
+      "scope_paths": [
+        "docs/design/three-room-paperplay.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && test -s docs/design/three-room-paperplay.md",
+      "expected_deliverable": "A concise Markdown document at docs/design/three-room-paperplay.md with room-by-room verbs, failure/recovery table, and paper-play transcript.",
+      "depends_on": []
+    },
+    {
+      "id": "WR-Q02",
+      "title": "Add valid and malformed room schema test fixtures",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Create a reusable suite of valid and deliberately broken JSON room fixtures (missing spawns, out-of-bounds pieces, duplicate IDs, dangling trigger wires) to harden room validation.",
+      "acceptance_criteria": [
+        "Includes at least 3 valid room fixtures and 6 invalid room fixtures covering distinct failure modes.",
+        "Every invalid fixture documents the exact expected validation error code or field in a companion manifest.",
+        "All JSON fixtures parse cleanly and pass the schema test suite once src/engine/schema.ts is present."
+      ],
+      "scope_paths": [
+        "tests/fixtures/rooms/**",
+        "tests/schema.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm test -- tests/schema.test.ts",
+      "expected_deliverable": "Fixture JSON files under tests/fixtures/rooms/ plus table-driven assertions in tests/schema.test.ts.",
+      "depends_on": [
+        "T3"
+      ]
+    },
+    {
+      "id": "WR-Q03",
+      "title": "Implement a cooperative counterweight pulley contraption piece",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Extend the deterministic 2D toy-physics engine with a linked counterweight/pulley piece where weighting one platform raises a paired platform for a teammate.",
+      "acceptance_criteria": [
+        "Simulation remains 100% deterministic: identical input logs produce identical state hashes.",
+        "Counterweight responds to both player weight and placed crates without clipping or stranding entities.",
+        "Room reset cleanly restores counterweight positions and velocities."
+      ],
+      "scope_paths": [
+        "src/engine/schema.ts",
+        "src/engine/sim.ts",
+        "tests/pulley.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/pulley.test.ts",
+      "expected_deliverable": "Engine implementation of the pulley contraption type plus deterministic unit and replay tests in tests/pulley.test.ts.",
+      "depends_on": [
+        "T4"
+      ]
+    },
+    {
+      "id": "WR-Q04",
+      "title": "Define colorblind-safe symbol and shape language for all contraptions",
+      "milestone": "M2",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Ensure every player role, pressure plate, wire channel, spring, and exit gate is unmistakably distinguishable without relying on color or audio alone.",
+      "acceptance_criteria": [
+        "Maps each signal channel (A, B, C, D) to a distinct geometric glyph, line dash pattern, and high-contrast palette token.",
+        "Documents contrast ratios (>= 4.5:1 for text/labels, >= 3:1 for interactive game objects) and provides a machine-readable palette/symbol module.",
+        "Unit tests verify all channel symbols and dash patterns are unique."
+      ],
+      "scope_paths": [
+        "docs/design/accessibility-symbols.md",
+        "src/client/accessibility.ts",
+        "tests/accessibility.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/accessibility.test.ts",
+      "expected_deliverable": "Symbol/contrast specification plus TypeScript token map and uniqueness tests.",
+      "depends_on": [
+        "T3"
+      ]
+    },
+    {
+      "id": "WR-Q05",
+      "title": "Add keyboard remapping and toggle-grab assist mode",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Allow players to remap all movement, grab, activate, and reset keys and enable a toggle-grab assist option so holding a key is never required to carry contraption pieces.",
+      "acceptance_criteria": [
+        "Both Player 1 and Player 2 keymaps can be rebound without conflicting bindings silently overwriting each other.",
+        "Toggle-grab assist allows press-once-to-grab and press-again-to-release, tested through deterministic input sequences.",
+        "Settings serialize and restore cleanly from JSON/localStorage with safe fallback on corrupt payloads."
+      ],
+      "scope_paths": [
+        "src/client/input.ts",
+        "tests/input.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/input.test.ts",
+      "expected_deliverable": "Remapping and assist-mode support in src/client/input.ts with unit tests in tests/input.test.ts.",
+      "depends_on": [
+        "T5"
+      ]
+    },
+    {
+      "id": "WR-Q06",
+      "title": "Build deterministic network-chaos tests for co-op state sync",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Verify the authoritative co-op sync layer withstands packet duplication, out-of-order inputs, competing grabs, and mid-puzzle disconnects without diverging or double-completing a room.",
+      "acceptance_criteria": [
+        "Simulates at least two independent clients with duplicated and reordered input packets and asserts exactly one room completion.",
+        "Simulates a client disconnecting mid-carry and reconnecting, verifying both clients converge on the exact authoritative snapshot.",
+        "Runs deterministically with zero flaky wall-clock sleeps."
+      ],
+      "scope_paths": [
+        "tests/sync-chaos.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/sync-chaos.test.ts",
+      "expected_deliverable": "Deterministic multi-client sync resilience test suite in tests/sync-chaos.test.ts.",
+      "depends_on": [
+        "T6"
+      ]
+    },
+    {
+      "id": "WR-Q07",
+      "title": "Implement pre-save room lint diagnostics for the remix editor",
+      "milestone": "M3",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Detect common broken room edits (missing player spawn, missing exit, overlapping solid blocks on spawn, unwired gate blocking exit) and return clear, actionable messages before a creator saves.",
+      "acceptance_criteria": [
+        "Returns structured diagnostic objects with severity (error or warning), entity ID, and plain-English fix guidance.",
+        "Blocks saving on fatal errors (missing spawn, missing exit, spawn inside wall) while allowing warnings.",
+        "Unit tests cover every diagnostic rule plus a clean pass on all starter rooms."
+      ],
+      "scope_paths": [
+        "src/editor/diagnostics.ts",
+        "tests/editor-diagnostics.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/editor-diagnostics.test.ts",
+      "expected_deliverable": "Diagnostic analyzer in src/editor/diagnostics.ts and comprehensive unit tests in tests/editor-diagnostics.test.ts.",
+      "depends_on": [
+        "T5"
+      ]
+    },
+    {
+      "id": "WR-Q08",
+      "title": "Add adversarial security and bounds tests for untrusted room packages",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Stress-test the portable room package importer against unsupported schema versions, oversized payloads, excessive entity counts, missing references, and prototype-pollution keys.",
+      "acceptance_criteria": [
+        "Importer rejects every adversarial fixture with a specific error code and message.",
+        "Rejecting a bad package leaves the currently loaded adventure state completely unchanged.",
+        "No arbitrary code execution or prototype mutation occurs on any fixture."
+      ],
+      "scope_paths": [
+        "tests/fixtures/packages/**",
+        "tests/package-security.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/package-security.test.ts",
+      "expected_deliverable": "Adversarial package fixtures and security regression tests in tests/package-security.test.ts.",
+      "depends_on": [
+        "T8"
+      ]
+    },
+    {
+      "id": "WR-Q09",
+      "title": "Build creator attribution and remix lineage display for gallery cards",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Render clear creator attribution, license badge (AGPL-3.0 / CC), and parent remix chain on public gallery cards and room intro overlays without cluttering gameplay.",
+      "acceptance_criteria": [
+        "Displays original author and up to N remix ancestors with graceful truncation for deep chains.",
+        "Handles missing optional fields safely and escapes all user-supplied strings against HTML/XSS injection.",
+        "Unit tests verify escaping, multi-hop lineage formatting, and keyboard-accessible focus order."
+      ],
+      "scope_paths": [
+        "src/client/attribution.ts",
+        "tests/attribution.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/attribution.test.ts",
+      "expected_deliverable": "Attribution formatter/renderer in src/client/attribution.ts and unit tests in tests/attribution.test.ts.",
+      "depends_on": [
+        "T8"
+      ]
+    },
+    {
+      "id": "WR-Q10",
+      "title": "Design and test branching adventure trail manifest with broken-chapter recovery",
+      "milestone": "M4",
+      "difficulty": "hard",
+      "good_first_issue": false,
+      "objective": "Create the trail manifest schema and pure resolver that links rooms into branching adventure trails while providing an explicit skip/fallback path if any linked chapter is removed or unavailable.",
+      "acceptance_criteria": [
+        "Resolves linear and branching trails deterministically and rejects cyclic graphs.",
+        "When a referenced chapter is marked removed or missing, emits a structured placeholder node with a valid skip/recovery next target.",
+        "Preserves per-chapter authorship metadata across the resolved trail."
+      ],
+      "scope_paths": [
+        "src/packages/trail.ts",
+        "tests/trail.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/trail.test.ts",
+      "expected_deliverable": "Trail schema and resolver in src/packages/trail.ts with unit tests in tests/trail.test.ts.",
+      "depends_on": [
+        "T8"
+      ]
+    }
+  ]
+}
