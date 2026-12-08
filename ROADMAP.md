@@ -1,103 +1,86 @@
-# Wonder Relay — 12-Month Vision & Roadmap
+# Wonder Relay Roadmap
 
-## What Wonder Relay Changes
+## What Wonder Relay changes
 
-Most cooperative games are closed consumer products: you finish a great evening with a friend or partner, the credits roll, and the world stops. If you want to build the next surprise for someone else, you hit a 20-hour engine learning curve, app-store walls, or monetization traps.
+Most co-op games end when the credits roll. Friends finish an evening of puzzles together and the world stops there; making the next puzzle for someone else takes a game engine, weeks of learning and a store account.
 
-**Wonder Relay turns playing together into making together.** Two to four friends open a browser tab—zero installs, zero paywalls, zero AI-generated filler—solve tactile cooperative contraption rooms in minutes, spend three minutes remixing a room together in a toy-simple editor, and pass that playable chapter onward to the next group of friends anywhere in the world.
+Wonder Relay turns playing together into making together. Two to four friends open a link in a browser, with nothing to install and nothing to buy, and solve small hands-on puzzle rooms with crates, springs, plates and gates. Then they spend three minutes changing one room in a toy-simple editor and send it to another group as the next chapter, with their names on it. Rooms travel from group to group like a relay, and every room remembers who made it and what it was remixed from.
 
-## 12-Month Vision (December 2026 – December 2027)
-
-By December 2027, **Wonder Relay** aims to become the open-source cooperative relay network of the web (**TypeScript + HTML5 Canvas**, **GNU AGPL-3.0**):
-
-- **Instant browser co-op in under 10 seconds:** Open a link on desktop or mobile, share a 4-letter room code, and play 2–4 player physics puzzles with crisp tactile feedback, zero color/audio barriers, and expressive non-verbal pings.
-- **10,000+ human-crafted remixable chapters linked into world-spanning branching trails:** Every room preserves full visible remix genealogy (*remixed from Maya → Leo → Sam*), carries an automated deterministic completion proof so impossible troll rooms cannot pollute public discovery, and can be **edited live in co-op** by friends inside the same room.
-- **A living open-source toybox of 100+ composable contraption pieces & biome packs:** Counterweight pulleys, spring relays, mirror beams, timed chimes, conveyor belts, magnet tethers, and visual themes—all pure deterministic TypeScript/JSON modules with zero arbitrary host code execution.
-- **Self-hostable, federated public galleries with zero economic distortion:** Basic accounts and a hosted public gallery from v0.1, expanding to one-command self-hosted relay nodes for schools, indie clubs, and friend groups—with **no marketplaces, no speculative economies/tokens, and no AI-generated worlds**.
-
-### What Must Be True to Hit This
-
-1. **Joy in the first 60 seconds:** The authored 3-room starter game must feel genuinely delightful even if a player never opens the editor.
-2. **Three-minute remixability:** The constrained editor must feel like a toy, not CAD software—a first-time player must be able to place, test, undo, verify, and publish a remix in under three minutes.
-3. **One deterministic, sandboxed core:** Simulation, multiplayer authority, ghost replays, solvability proofs, and untrusted package imports must all share the exact same bounded deterministic engine (`src/engine/`).
-4. **Community scale improves quality:** Verified completion proofs, transparent attribution, tag/curated discovery (never paid boosts), and non-destructive moderation must be built into the core protocol before scale arrives.
+It is open source (GNU AGPL-3.0), written in TypeScript for the browser, and has no marketplace, no paid items, no tokens and no AI-generated worlds.
 
 ---
 
-## Quarterly Roadmap (Q1–Q4)
+## The next 3 months (December 2026 to early March 2027)
 
-Milestones are ordered by dependency and close only when their observable outcomes are proven with reproducible tests and runnable builds.
+The quarter is planned as seven waves of one to two weeks. Every wave ends with something a person can check. All quests for these waves are published on [Tanduna](https://tanduna.com/projects/wonder-relay), and their full text lives in [`tanduna/quests.json`](tanduna/quests.json).
 
-### Q1 (Dec 2026 – Mar 2027) — v0.1 "Play, Remix, Pass It On"
+### Month 1 (mid-December to mid-January): the rules and the rooms
 
-*What ships:* Core deterministic 2D toy-physics engine, the 3-room authored starter adventure (*The Clockwork Relay*), HTML5 Canvas client with non-color-only signifiers and remappable keyboard controls, authoritative WebSocket co-op sync, constrained in-browser remix editor with live playtest and pre-save diagnostics, bounded portable JSON room packages, basic accounts, and the hosted public gallery.
+The first month makes the game real without a screen. The design documents land first, then the puzzle rules: walking, carrying and tossing crates, plates and switches that power gates, springs that launch things, and an instant reset. By mid-January the three starter rooms exist as checked data, and an automated run proves that two players can finish each one and recover from mistakes.
 
-*What a user can do:* Open a browser link with a friend, solve 3 co-op rooms in 5 minutes, remix one room in 3 minutes, export a portable package or publish it to the public gallery with attribution, and send a link another group completes with zero installs.
+- **Wave 1: Starter quests** (Dec 8 to Dec 13). Done when the play rules, accessible symbols, co-op pings, English and Spanish strings and room test fixtures are written down, so the code waves build on agreed designs.
+- **Wave 2: The puzzle rules run** (Dec 14 to Dec 27). Done when players can move, carry and toss crates, press plates, flip switches, ride springs, open gates and finish a room in automated tests, and the same inputs always give the same result.
+- **Wave 3: Three rooms you can finish** (Dec 28 to Jan 10). Done when the three starter rooms exist as checked data, an automated run proves two players can solve each one, and every room recovers from mistakes with one reset.
 
-#### M1 — Three-Room Blueprint & Deterministic Toy Physics
-- Author the concrete 3-room design spec (`docs/design/three-room-adventure.md`), TypeScript + Vite + Vitest workspace, and strict room schema (`src/engine/schema.ts`).
-- Implement pure tick-based 2D toy physics (`src/engine/sim.ts`) for 2–4 players: movement, grab/carry/toss, crates, pressure plates, directional springs, toggle switches, wired gates, room completion, and instant soft-lock reset.
-- **Observable outcomes:** Invalid room definitions fail validation with actionable error codes; identical input logs produce identical state hashes across repeated runs; competing grabs resolve deterministically and reset restores clean initial state.
+### Month 2 (mid-January to mid-February): play it in the browser, together
 
-#### M2 — Playable Starter Adventure & Authoritative Co-op Sync
-- Author all 3 starter rooms (`src/content/starter-adventure.ts`) and build the Canvas client (`src/client/`) with unique geometric channel glyphs, line patterns, keyboard-only play, remappable keys, and toggle-grab assist.
-- Implement server-authoritative WebSocket room sync (`src/net/`, `src/server/room-server.ts`) with idempotent input sequencing and reconnect state snapshots.
-- **Observable outcomes:** Automated playthrough solves all 3 rooms end-to-end via canonical inputs; every interactive element is readable without color or sound alone; two independent clients survive delayed/duplicate inputs and mid-puzzle disconnects without double completions or stranded objects.
+The second month puts the game in front of people. First two friends share one keyboard in a browser tab and play all three rooms, with every piece readable without color or sound. Then they move to two computers: a four-letter code brings a friend into the room, and the server keeps both screens in step through lag and dropped Wi-Fi.
 
-#### M3 — Constrained Remix Editor, Portable Packages & Public Gallery
-- Build the in-browser constrained remix editor (`src/editor/`) with undo/redo, instant live playtest, and pre-save diagnostics for missing spawns, blocked spawns, missing exits, or dangling wires.
-- Implement bounded, schema-versioned portable room packages (`src/packages/`) preserving creator attribution and remix lineage while safely rejecting unsupported, oversized, or hostile files.
-- Ship basic accounts (scrypt password hashing, HTTP-only sessions) and the hosted public gallery (`src/server/`) to publish, browse, inspect lineage, and launch/remix packages.
-- **Observable outcomes:** A creator edits a starter room, sees clear diagnostics on broken edits, playtests live, and publishes/exports a package; a fresh group opens it from the gallery or file and completes it with zero local creator files and zero arbitrary host code execution.
+- **Wave 4: Play in a browser tab** (Jan 11 to Jan 24). Done when two people sharing one keyboard can open the web page and play all three rooms from start to finish, with every piece readable without color or sound.
+- **Wave 5: Play together online** (Jan 25 to Feb 7). Done when two people on different computers join the same room with a four-letter code and finish the three rooms together, even through lag and a dropped connection.
 
----
+### Month 3 (mid-February to early March): remix it and pass it on
 
-### Q2 (Apr – Jun 2027) — v0.3 "Live Co-op Remixing & Expanding Toybox"
+The third month delivers the promise of the project. After the finale, players open any room in the editor, move and wire pieces with undo, read plain warnings when something would break, and test their change at once. Then they send the room to friends as a file or a link, and the next group plays it and sees who made it. Basic accounts and the public gallery follow in March, completing the first release.
 
-*What ships:* Real-time multiplayer co-editing (2–4 players build and playtest the same room together), an expanded toybox of 12+ deterministic contraption pieces (counterweight pulleys, timed chimes, laser/mirror relays, conveyor belts, toggle bridges), non-verbal co-op ping wheel and procedural Web Audio tactile cues, gamepad + touch controls, and branching adventure trails.
-
-*What a user can do:* Play a 5-chapter community trail with friends on laptop, gamepad, or tablet; drop into live co-op edit mode together to build Chapter 6; attach it as a new branch on the trail; and explore visual remix trees showing every group's contribution.
-
-#### M4 — Live Co-op Editing & Expanded Toybox
-- Add conflict-free room-edit sync so multiple players edit, undo their own strokes, and flip seamlessly between edit and playtest states.
-- Ship counterweight pulleys, timed chimes, conveyor belts, and mirror-beam relays as modular deterministic pieces plus non-verbal co-op pings and procedural audio.
-- **Observable outcomes:** Concurrent edits from two clients converge cleanly without corrupting room invariants; every new contraption piece passes deterministic replay and soft-lock reset tests; full play works on keyboard, gamepad, and touch.
-
-#### M5 — Branching Adventure Trails & Creator Provenance
-- Chain published chapters into discoverable linear and branching adventure trails (`src/packages/trail.ts`) with explicit skip/recovery paths whenever a chapter is unavailable.
-- Enforce attribution and license metadata checks on public distribution without blocking local offline remixing.
-- **Observable outcomes:** A missing or removed chapter renders a clear skip/recovery path instead of breaking a trail; players inspect original author, full remix lineage, and license for every chapter.
+- **Wave 6: Remix a room in three minutes** (Feb 8 to Feb 21). Done when a player can open any starter room in the editor, place and wire pieces with undo, read plain-language warnings, and test the change instantly.
+- **Wave 7: Pass it on** (Feb 22 to Mar 7). Done when a group can share its remixed room as a file or a link, and another group opens it, plays it and sees who made it, while broken or hostile files are rejected safely.
 
 ---
 
-### Q3 (Jul – Sep 2027) — v0.6 "Verified Solvability, Ghost Replays & Inclusive Craft"
+## The next 12 months (December 2026 to December 2027)
 
-*What ships:* Deterministic completion-proof verification for public gallery publishing (every published room includes a verified 2-player input proof), optional ghost replays for stuck groups, transparent tag/chronological/curated discovery, community moderation with non-destructive removal placeholders, multi-language localization (English + Spanish + community packs), and a full accessibility audit.
+### Quarter 1 (December to March): v0.1, play, remix, pass it on
 
-*What a user can do:* Browse curated trails guaranteed to be completable, watch deterministic ghost hints without spoilers ruining the fun, play in their own language with motor/visual/timing assists, and report broken or abusive rooms safely.
+At the end of the quarter, two friends can open a link, solve three co-op rooms in about five minutes, remix one room in three minutes and send it to another group, who plays it without installing anything and sees who made it. Basic accounts and a public gallery let creators publish rooms under their name. Today none of this is playable; only the design and the room format exist.
 
-#### M6 — Verified Solvability & Deterministic Ghost Replays
-- Require a replayable completion proof log verified by the headless engine before a room appears in public discovery; render opt-in ghost traces in-game.
-- **Observable outcomes:** An intentionally unsolvable room is rejected from public gallery listing with a clear explanation; verified rooms replay to completion deterministically in CI and on fresh clients.
+### Quarter 2 (April to June): v0.3, build together
 
-#### M7 — Safe Community Curation, Localization & Inclusive Play
-- Ship tag/chronological/curated playlists (zero opaque ranking or paid boosts), reporting workflows, and non-destructive takedown placeholders.
-- Add i18n support (English & Spanish first) and run structured accessibility sessions across motor, reading, timing, and visual needs.
-- **Observable outcomes:** Removing a reported chapter stops new distribution while preserving trail continuity via a clean placeholder; top accessibility barriers from real sessions are fixed and re-verified on both play and editor paths.
+At the end of the quarter, two to four friends can build a room together live in the same editor, flipping between building and testing in one key press. They can use a gamepad or a tablet as well as a keyboard, talk without words through pings, and use a dozen new pieces such as pulleys, conveyor belts, timed chimes and mirror beams. Published rooms link into branching trails of chapters.
+
+### Quarter 3 (July to September): v0.6, trust what you play
+
+At the end of the quarter, every room in the public gallery comes with a recorded run that proves it can be finished, so nobody wastes an evening on an impossible room. Stuck groups can ask for a ghost hint. Players can play in English, Spanish and community languages, with motor, reading and timing assists checked in real sessions, and can report a broken or abusive room without breaking the trail it belongs to.
+
+### Quarter 4 (October to December): v1.0, run your own relay
+
+At the end of the quarter, a teacher, a library or a friend group can run their own Wonder Relay server with one command, back it up and restore it with every creator's credit intact, and share trails with other servers. Creators can publish visual theme packs made of plain data. The project publishes what it really costs to host and moderate.
+
+### Milestones behind the quarters
+
+| Quarter | Milestone | Observable outcome |
+|---|---|---|
+| Q1 | M1 Rules and starter rooms | The same inputs always give the same game; the three rooms are proven solvable and recoverable. |
+| Q1 | M2 Playable co-op in the browser | Two players finish all three rooms on one keyboard and online, through lag and disconnects. |
+| Q1 | M3 Editor, packages, accounts and gallery | A remix is built, checked, shared and finished by another group; hostile files are rejected. |
+| Q2 | M4 Live co-op editing and a bigger toybox | Concurrent edits converge; every new piece passes replay and reset tests; keyboard, gamepad and touch all work. |
+| Q2 | M5 Trails and credit | A missing chapter shows a clear skip path; every chapter shows its author, remix history and license. |
+| Q3 | M6 Proven rooms and ghost hints | An impossible room is kept out of the gallery with a clear reason; proven rooms replay identically everywhere. |
+| Q3 | M7 Safe curation, languages and accessibility | A removed room leaves a placeholder that keeps its trail playable; the top barriers from real sessions are fixed. |
+| Q4 | M8 Self-hosting, federation and open costs | An independent operator restores a backup on a new host with every credit intact; hosting and moderation costs are published. |
 
 ---
 
-### Q4 (Oct – Dec 2027) — v1.0 "Open Relay Network & Self-Hostable Federation"
+## In 3 years (end of 2029)
 
-*What ships:* One-command self-hostable Wonder Relay server & gallery packaging (container + SQLite/Postgres backup/restore preserving full attribution), federated trail pack mirroring between community instances, validated creator biome/theme packs (pure data/SVG, zero untrusted JS), and published real-world operating cost and field-study reports.
+Wonder Relay is where friends make small games for each other on the open web. Tens of thousands of rooms, each proven solvable and each carrying its full credit trail, are linked into trails in many languages. A group that finishes a trail on a Friday night adds its own chapter before going to bed, and a group on another continent plays it the next morning. Schools, libraries and clubs run their own servers and trade trails with each other, so a class can build a puzzle trail together and send it to a partner class abroad. People who have never written code create new piece packs and themes as plain data that anyone can use. The game runs well on a cheap phone and on a school laptop, and every assist that helps one disabled player is on by default for everyone who needs it.
 
-*What a user can do:* Spin up a private classroom, family, or indie-club Wonder Relay node in minutes, mirror favorite community trails across nodes with intact creator credits, participate in seasonal open relay jams, and know every world they built stays portable and open-source forever.
+## In 5 years (end of 2031)
 
-#### M8 — Self-Hostable Federation, Biome Packs & Sustainable Operations
-- Package self-hosted deployment, automated backup/restore with intact attribution, and signed/validated read-only pack syncing across gallery instances.
-- Ship validated visual biome packs and run a measured play-create-pass field study publishing honest retention, remix handoff, bandwidth, storage, and moderation metrics.
-- **Observable outcomes:** An independent operator restores a gallery backup on a fresh host with 100% creator attribution preserved; federated sync rejects malformed or unattributed packs safely; measured hosting and moderation budgets are published openly.
+Making a co-op puzzle for friends is as ordinary as sharing a photo, and it belongs to the people who make it. The Wonder Relay room format is an open standard that other games and tools read and write, so a room built here can be played elsewhere and the other way round. Worlds outlive any company because they are open data on servers that anyone can run, with credit preserved across every remix. A whole generation of players has learned logic, cooperation and design by passing puzzles to each other, and the network is run by its community of creators, teachers and server operators, with no ads, no paid boosts and no generated filler.
 
 ---
 
-See [`tanduna/quests.json`](tanduna/quests.json) for small, scoped quests that ladder directly into M1–M8.
+## Out of scope
+
+Marketplaces, paid cosmetics, tokens or any speculative economy; AI-generated worlds; open unmoderated public chat for children.
