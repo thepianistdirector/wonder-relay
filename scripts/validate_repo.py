@@ -36,6 +36,7 @@ REQUIRED_REVIEW_MODELS = {
 }
 
 ALLOWED_DIFFICULTIES = {"easy", "medium", "hard"}
+ALLOWED_MILESTONES = {f"M{i}" for i in range(1, 9)}
 
 _LOAD_FAILED = object()
 
@@ -84,16 +85,30 @@ def validate_quests(data: dict[str, Any], errors: list[str]) -> int:
         else:
             seen_ids.add(qid)
 
-        for field in ("title", "milestone", "objective", "test_command", "expected_deliverable"):
+        for field in ("title", "objective", "test_command", "expected_deliverable"):
             val = quest.get(field)
             if not isinstance(val, str) or not val.strip():
                 errors.append(f"{prefix} ({qid}) missing non-empty string '{field}'")
 
+        milestone = quest.get("milestone")
+        if not isinstance(milestone, str) or milestone not in ALLOWED_MILESTONES:
+            errors.append(
+                f"{prefix} ({qid}) milestone must be one of {sorted(ALLOWED_MILESTONES)}, got {milestone!r}"
+            )
+
         diff = quest.get("difficulty")
-        if diff not in ALLOWED_DIFFICULTIES:
+        if not isinstance(diff, str) or diff not in ALLOWED_DIFFICULTIES:
             errors.append(
                 f"{prefix} ({qid}) difficulty must be one of {sorted(ALLOWED_DIFFICULTIES)}, got {diff!r}"
             )
+
+        gfi = quest.get("good_first_issue")
+        if not isinstance(gfi, bool):
+            errors.append(f"{prefix} ({qid}) 'good_first_issue' must be a boolean")
+
+        deps = quest.get("depends_on")
+        if not isinstance(deps, list) or not all(isinstance(x, str) and x.strip() for x in deps):
+            errors.append(f"{prefix} ({qid}) 'depends_on' must be a list of non-empty strings")
 
         for list_field in ("acceptance_criteria", "scope_paths"):
             val = quest.get(list_field)

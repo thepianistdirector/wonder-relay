@@ -2,48 +2,49 @@
 
 **Play a co-op adventure, remix its next chapter, and leave a new world for the next group.**
 
-Wonder Relay is an open-source cooperative web puzzle game (**TypeScript + HTML5 Canvas**, **GNU AGPL-3.0**) built for 2–4 friends or couples to play instantly in the browser: solve tactile toy-physics contraptions across three linked rooms, remix a room in a constrained in-browser editor, and pass your chapter onward via portable packages or a hosted public gallery—with no marketplace, no speculative economy, and no AI-generated worlds.
+Wonder Relay is an open-source cooperative web puzzle network (**TypeScript + HTML5 Canvas**, **GNU AGPL-3.0**) turning co-op games from closed consumer products into a living creative relay: 2–4 friends open a browser link with zero installs, solve tactile physics contraptions together, spend three minutes remixing a room in a toy-simple in-browser editor, and pass their chapter onward via portable packages and a hosted public gallery—with full visible remix attribution, verified solvability, and zero marketplaces, speculative economies, or AI-generated worlds.
 
 ![Wonder Relay: aspirational concept, not a screenshot](assets/vision-concept.png)
 
 ## Status
 
-- **Stage:** Active v0.1 development (contributor-ready launch baseline).
-- **What is in the repo right now:** Owner-confirmed product direction, [milestone roadmap](ROADMAP.md), CI governance & manifest validator (`scripts/validate_repo.py`), [10 scoped starter quests](tanduna/quests.json), and the [validation skill](.agents/skills/wonder-relay-validation/SKILL.md).
-- **What is being built next (v0.1):** Three-room design spec and TypeScript/Vite/Vitest scaffold (M1), deterministic 2D toy-physics co-op simulation & Canvas client with WebSocket sync (M1–M2), constrained remix editor, portable room packages, and basic accounts + hosted public gallery (M3).
-- **Honesty note:** The header image is an AI-generated concept reference ([provenance](assets/README.md)), not an in-game screenshot.
+- **Stage:** Active v0.1 development (Q1 — *Play, Remix, Pass It On*).
+- **Live in the repo now:** Bold 12-month quarterly [vision & roadmap (M1–M8)](ROADMAP.md), CI governance & manifest validator (`scripts/validate_repo.py` + unit tests on free public GitHub `ubuntu-latest` runners), [12 scoped contributor quests](tanduna/quests.json), and the [domain validation skill](.agents/skills/wonder-relay-validation/SKILL.md).
+- **Building next (Q1 / v0.1):** Three-room design spec & TypeScript/Vite/Vitest scaffold (M1), deterministic 2D toy-physics simulation & Canvas client with authoritative WebSocket co-op sync (M1–M2), constrained remix editor, portable room packages, and basic accounts + hosted public gallery (M3).
+- **Honesty note:** The header image is an AI-generated concept reference ([provenance](assets/README.md)), not a game screenshot. Legacy planning tasks in [`TASKS.md`](TASKS.md) are superseded by [`ROADMAP.md`](ROADMAP.md) and [`tanduna/quests.json`](tanduna/quests.json).
 
 ## How to run
 
-Until the TypeScript workspace lands in M1 (T3), run the repository governance and quest validator:
+Run the repository governance, quest schema, and validator checks now:
 
 ```bash
 python3 scripts/validate_repo.py
+python3 -m unittest discover -s scripts -v
 ```
 
-Once the TypeScript + Vite workspace (`package.json`) lands in M1:
+Once the TypeScript + Vite + Vitest workspace (`package.json`) lands in M1:
 
 ```bash
 npm install
-npm run dev        # run the local web game client
-npm run typecheck  # TypeScript strict check
-npm test           # deterministic simulation, editor, package & API tests
+npm run dev        # launch the local browser game client
+npm run typecheck  # strict TypeScript check
+npm test           # deterministic simulation, editor, package & gallery tests
 npm run build      # production bundle check
 ```
 
 ## How to contribute
 
-You can contribute either through **Tanduna** or directly with a **GitHub Pull Request**:
+You can contribute via **Tanduna** or directly with a **GitHub Pull Request**:
 
-1. **Via Tanduna:** Browse [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) or pick a scoped quest from [`tanduna/quests.json`](tanduna/quests.json) (mirrored in GitHub Issues labeled `quest`).
-2. **Via GitHub PR:** Pick an open issue (look for `quest` and `good first issue`), branch off `main`, make a small focused change with tests or reproducible evidence, run `python3 scripts/validate_repo.py` (and `npm test` once code is present), and open a PR referencing the issue/quest ID.
+1. **Pick a scoped quest:** Browse [`tanduna/quests.json`](tanduna/quests.json) for all 12 active quests (`WR-Q01`–`WR-Q12`, including starter quests with zero code prerequisites marked `good_first_issue: true`). Matching GitHub Issues labeled `quest` will be mirrored right after this baseline merges; live publishing to [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) is tracked in [`BLOCKERS.md`](BLOCKERS.md) until MCP sync opens (legacy planning links remain archived in [`TASKS.md`](TASKS.md)).
+2. **Submit a GitHub PR:** Branch off `main`, keep your diff inside the quest's `scope_paths`, add tests or reproducible evidence, run `python3 scripts/validate_repo.py` (plus `npm test` once `package.json` lands), and open a PR naming the quest ID (`WR-Qxx`).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for architecture boundaries, testing expectations, and domain validation rules, and [AGENTS.md](AGENTS.md) if you are working with coding agents.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for architecture boundaries and PR guidelines, and [AGENTS.md](AGENTS.md) if you work with coding agents.
 
 ## Scope boundaries
 
-- **In scope for v0.1:** 2–4 player web co-op (TypeScript + HTML5 Canvas), 3 authored toy-physics puzzle rooms, keyboard-first accessibility & remapping, constrained in-browser remix editor, bounded portable share/replay packages with attribution, basic accounts, and a hosted public gallery.
-- **Out of scope:** Marketplaces, paid cosmetics/tokens, speculative economies, AI-generated worlds, and open unmoderated public chat for children.
+- **In scope:** 2–4 player instant browser co-op (TypeScript + HTML5 Canvas), deterministic toy physics, constrained solo & live co-op remix editor, portable share/replay packages with verified solvability and remix lineage, basic accounts, hosted public gallery (v0.1), branching trails, localization, accessibility, and self-hostable federation (v1.0).
+- **Explicitly out of scope:** Marketplaces, paid cosmetics/tokens, speculative economies, AI-generated worlds, and open unmoderated public chat for children.
 
 ## License
 

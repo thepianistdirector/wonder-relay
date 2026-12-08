@@ -46,7 +46,6 @@ def _make_sample_quests(count: int = 6) -> dict:
 class ValidateRepoTest(unittest.TestCase):
     def _make_valid_repo(self, root: pathlib.Path) -> None:
         (root / ".github").mkdir(parents=True, exist_ok=True)
-        (root / "tanduna").mkdir(parents=True, exist_ok=True)
         for rel in validate_repo.REQUIRED_FILES:
             p = root / rel
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -66,15 +65,9 @@ class ValidateRepoTest(unittest.TestCase):
                 p.write_text("# placeholder\n", encoding="utf-8")
         for rel in validate_repo.REQUIRED_JSON_FILES:
             p = root / rel
-            p.parent.mkdir(parents=True, exist_ok=True)
             if not p.exists():
-                if rel == "tanduna/quests.json":
-                    p.write_text(json.dumps(_make_sample_quests()), encoding="utf-8")
-                else:
-                    p.write_text("{}\n", encoding="utf-8")
-        quests_path = root / "tanduna/quests.json"
-        if not quests_path.exists():
-            quests_path.write_text(json.dumps(_make_sample_quests()), encoding="utf-8")
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("{}\n", encoding="utf-8")
 
     def _run_validator(self, root: pathlib.Path) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
@@ -137,12 +130,14 @@ class ValidateRepoTest(unittest.TestCase):
             self._make_valid_repo(root)
             broken = _make_sample_quests(6)
             broken["quests"][1]["id"] = broken["quests"][0]["id"]
-            broken["quests"][2]["difficulty"] = "impossible"
+            broken["quests"][2]["difficulty"] = ["easy"]
+            broken["quests"][3]["milestone"] = "W9"
             (root / "tanduna/quests.json").write_text(json.dumps(broken), encoding="utf-8")
             code, _, err = self._run_validator(root)
-            self.assertNotEqual(code, 0, "Duplicate quest ID and invalid difficulty must fail")
+            self.assertNotEqual(code, 0, "Duplicate quest ID and invalid fields must fail")
             self.assertIn("duplicate quest id", err)
             self.assertIn("difficulty", err)
+            self.assertIn("milestone", err)
 
 
 if __name__ == "__main__":

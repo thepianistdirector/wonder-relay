@@ -1,7 +1,7 @@
 name: review-bound
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited]
   issue_comment:
     types: [created, edited, deleted]
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   verify-review-bound:
-    if: github.event_name == 'pull_request_target' || github.event.issue.pull_request != null
+    if: github.event_name == 'pull_request' || github.event.issue.pull_request != null
     runs-on: ubuntu-latest
     steps:
       - name: Verify cross-family review-bound verdict comments
@@ -26,7 +26,7 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const prNumber = context.eventName === 'pull_request_target'
+            const prNumber = context.eventName === 'pull_request'
               ? context.payload.pull_request.number
               : context.payload.issue.number;
 
@@ -41,6 +41,14 @@ jobs:
 
             async function postStatus(state, description) {
               const trimmed = description.slice(0, 140);
+              const isForkPullRequest =
+                context.eventName === 'pull_request' &&
+                (!pr.head.repo || pr.head.repo.full_name !== `${owner}/${repo}`);
+              if (isForkPullRequest) {
+                core.info(`Fork PR pull_request token is read-only; status updates via owner issue_comment (${state}: ${trimmed})`);
+                if (state !== 'success') core.setFailed(trimmed);
+                return;
+              }
               await github.rest.repos.createCommitStatus({
                 owner,
                 repo,

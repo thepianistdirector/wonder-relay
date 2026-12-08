@@ -1,3 +1,5 @@
+> **Superseded (2026-12-08):** This legacy planning archive (W1–W6) is superseded by the active 12-month quarterly roadmap in [ROADMAP.md](ROADMAP.md) (M1–M8) and the contributor quests in [`tanduna/quests.json`](tanduna/quests.json).
+
 # Wonder Relay: task contracts
 
 Twelve proposed work packages, with named waves and dependency order. None is completed by publishing this document. The linked Tanduna revision is the contribution authority; this repository records the maintainer's intended contract while Tanduna's structured requirement support is being updated.
