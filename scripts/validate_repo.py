@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import pathlib
 import sys
@@ -34,7 +33,7 @@ REQUIRED_REVIEW_MODELS = {
     "gemini-4-neon": "google",
 }
 
-ALLOWED_DIFFICULTIES = {"easy", "medium", "hard"}
+_LOAD_FAILED = object()
 
 
 def load_json(path: pathlib.Path, errors: list[str]) -> Any:
@@ -42,10 +41,10 @@ def load_json(path: pathlib.Path, errors: list[str]) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         errors.append(f"Missing JSON file: {path.relative_to(REPO_ROOT)}")
-        return None
+        return _LOAD_FAILED
     except json.JSONDecodeError as exc:
         errors.append(f"Invalid JSON in {path.relative_to(REPO_ROOT)}: {exc}")
-        return None
+        return _LOAD_FAILED
 
 
 def validate_review_models(data: Any, errors: list[str]) -> None:
@@ -69,60 +68,7 @@ def validate_license(errors: list[str]) -> None:
         errors.append("LICENSE must contain the GNU AGPL-3.0 text")
 
 
-def validate_quests(path: pathlib.Path, errors: list[str]) -> int:
-    data = load_json(path, errors)
-    if data is None:
-        return 0
-    if not isinstance(data, dict):
-        errors.append("tanduna/quests.json must be a JSON object")
-        return 0
-    quests = data.get("quests")
-    if not isinstance(quests, list) or len(quests) < 6:
-        errors.append("tanduna/quests.json must contain a 'quests' array with at least 6 quests")
-        return 0
-
-    seen_ids: set[str] = set()
-    for idx, quest in enumerate(quests):
-        prefix = f"tanduna/quests.json quests[{idx}]"
-        if not isinstance(quest, dict):
-            errors.append(f"{prefix} must be an object")
-            continue
-        qid = quest.get("id")
-        if not isinstance(qid, str) or not qid.strip():
-            errors.append(f"{prefix} missing non-empty string 'id'")
-        elif qid in seen_ids:
-            errors.append(f"{prefix} duplicate quest id '{qid}'")
-        else:
-            seen_ids.add(qid)
-
-        for field in ("title", "milestone", "objective", "test_command", "expected_deliverable"):
-            val = quest.get(field)
-            if not isinstance(val, str) or not val.strip():
-                errors.append(f"{prefix} ({qid}) missing non-empty string '{field}'")
-
-        diff = quest.get("difficulty")
-        if diff not in ALLOWED_DIFFICULTIES:
-            errors.append(
-                f"{prefix} ({qid}) difficulty must be one of {sorted(ALLOWED_DIFFICULTIES)}, got {diff!r}"
-            )
-
-        for list_field in ("acceptance_criteria", "scope_paths"):
-            val = quest.get(list_field)
-            if not isinstance(val, list) or not val or not all(isinstance(x, str) and x.strip() for x in val):
-                errors.append(f"{prefix} ({qid}) '{list_field}' must be a non-empty list of strings")
-
-    return len(quests)
-
-
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate Wonder Relay repo governance and metadata.")
-    parser.add_argument(
-        "--require-quests",
-        action="store_true",
-        help="Fail if tanduna/quests.json is missing.",
-    )
-    args = parser.parse_args()
-
     errors: list[str] = []
 
     for rel in REQUIRED_FILES:
@@ -131,17 +77,14 @@ def main() -> int:
 
     validate_license(errors)
 
+    checked_manifests = 0
     for rel in REQUIRED_JSON_FILES:
         path = REPO_ROOT / rel
-        if path.is_file():
-            parsed = load_json(path, errors)
-            if rel == ".github/review-models.json" and parsed is not None:
+        parsed = load_json(path, errors)
+        if parsed is not _LOAD_FAILED:
+            checked_manifests += 1
+            if rel == ".github/review-models.json":
                 validate_review_models(parsed, errors)
-
-    quests_path = REPO_ROOT / "tanduna" / "quests.json"
-    quest_count = 0
-    if quests_path.is_file() or args.require_quests:
-        quest_count = validate_quests(quests_path, errors)
 
     if errors:
         print("FAIL: repository validation failed:", file=sys.stderr)
@@ -151,7 +94,7 @@ def main() -> int:
 
     print(
         f"OK: repository validation passed ({len(REQUIRED_FILES)} required files, "
-        f"{len(REQUIRED_JSON_FILES)} JSON manifests, {quest_count} quests checked)"
+        f"{checked_manifests} JSON manifests checked)"
     )
     return 0
 

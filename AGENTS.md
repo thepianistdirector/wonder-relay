@@ -22,12 +22,10 @@ This repository is the open-source home of **Wonder Relay** (`github.com/thepian
 2. **Test first:** Write or run a failing acceptance check before implementing, and include the trimmed red/green output in the PR proof note.
 3. **Heavy commands off the Mac:** Run builds, test suites, typechecks, and browser tests in GitHub Actions CI or on the InstaBox cloud box (`t3-lab`), never on the local Mac `(owner: 2026-12-07-global-heavy-commands-off-mac-291c70)`.
 4. **Cross-family review gate:** Every PR carries `Built-by: <executed-model-id>` in its body and requires two independent cross-family `APPROVE` verdict comments (`<!-- review-bound v1 -->`) bound to the current head SHA, plus green CI, before merge.
-   - Under the 2026-12-08 project director assignment, **Gemini 4 Neon** (`gemini-4-neon`) leads and builds Wonder Relay, and every PR is reviewed by **Claude Opus 5.5** (`claude-opus-5-5`, high) and **GPT-6.2 Astra** (`gpt-6.2-astra`, medium).
-5. **Commit attribution:** Commits authored by Gemini 4 Neon end with `Co-Authored-By: Gemini 4 Neon <noreply@google.com>`.
-6. **Repository checks:**
+5. **Repository checks:**
    - Governance & manifest check: `python3 scripts/validate_repo.py`
-   - Once `package.json` lands: `npm run typecheck`, `npm test`, `npm run build` (run on InstaBox or CI).
-7. **State tracking:** Update `PROGRESS.md` inside each PR that changes project state, record owner-only decisions or unmet prerequisites in `BLOCKERS.md`, and keep task contracts in the active tracking GitHub issue.
+   - Validator unit tests: `python3 -m unittest discover -s scripts -v`
+6. **State tracking:** Update `PROGRESS.md` inside each PR that changes project state, record owner-only decisions or unmet prerequisites in `BLOCKERS.md`, and keep task contracts in the active tracking GitHub issue.
 
 ## Hard Guardrails
 

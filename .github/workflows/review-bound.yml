@@ -1,10 +1,14 @@
 name: review-bound
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, edited]
   issue_comment:
     types: [created, edited, deleted]
+
+concurrency:
+  group: review-bound-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -14,7 +18,7 @@ permissions:
 
 jobs:
   verify-review-bound:
-    if: github.event_name == 'pull_request' || github.event.issue.pull_request != null
+    if: github.event_name == 'pull_request_target' || github.event.issue.pull_request != null
     runs-on: ubuntu-latest
     steps:
       - name: Verify cross-family review-bound verdict comments
@@ -22,7 +26,7 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const prNumber = context.eventName === 'pull_request'
+            const prNumber = context.eventName === 'pull_request_target'
               ? context.payload.pull_request.number
               : context.payload.issue.number;
 
@@ -37,11 +41,6 @@ jobs:
 
             async function postStatus(state, description) {
               const trimmed = description.slice(0, 140);
-              if (!pr.head.repo || pr.head.repo.full_name !== `${owner}/${repo}`) {
-                core.info(`External or deleted head repo; skipping commit status write (${state}: ${trimmed})`);
-                if (state !== 'success') core.setFailed(trimmed);
-                return;
-              }
               await github.rest.repos.createCommitStatus({
                 owner,
                 repo,
@@ -70,9 +69,17 @@ jobs:
               return;
             }
 
-            if (!allowlist || typeof allowlist !== 'object') {
+            if (!allowlist || typeof allowlist !== 'object' || Array.isArray(allowlist)) {
               await postStatus('failure', 'Allowlist .github/review-models.json has no models map');
               return;
+            }
+
+            function lookupFamily(modelId) {
+              if (typeof modelId !== 'string' || !Object.hasOwn(allowlist, modelId)) {
+                return null;
+              }
+              const family = allowlist[modelId];
+              return typeof family === 'string' && family.trim() ? family.trim() : null;
             }
 
             const body = pr.body || '';
@@ -82,7 +89,7 @@ jobs:
               return;
             }
             const builtBy = builtByMatch[1].trim();
-            const authorFamily = allowlist[builtBy];
+            const authorFamily = lookupFamily(builtBy);
             if (!authorFamily) {
               await postStatus('failure', `Built-by model '${builtBy}' is not in base allowlist`);
               return;
@@ -114,11 +121,12 @@ jobs:
                 continue;
               }
 
+              if (!rec || typeof rec !== 'object') continue;
               if (rec.head_sha !== headSha) continue;
               if (typeof rec.round !== 'number' || rec.round < 1) continue;
               if (rec.author_model !== builtBy) continue;
 
-              const reviewerFamily = allowlist[rec.reviewer_model];
+              const reviewerFamily = lookupFamily(rec.reviewer_model);
               if (!reviewerFamily) continue;
               if (reviewerFamily === authorFamily) continue;
 

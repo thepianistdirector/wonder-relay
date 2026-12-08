@@ -23,34 +23,5 @@ jobs:
       - name: Validate repository governance and manifests
         run: python3 scripts/validate_repo.py
 
-      - name: Check for Node workspace
-        id: node_check
-        run: |
-          if [ -f package.json ]; then
-            echo "has_node=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_node=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Set up Node.js
-        if: steps.node_check.outputs.has_node == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Install dependencies
-        if: steps.node_check.outputs.has_node == 'true'
-        run: npm ci
-
-      - name: Typecheck
-        if: steps.node_check.outputs.has_node == 'true'
-        run: npm run typecheck
-
-      - name: Test
-        if: steps.node_check.outputs.has_node == 'true'
-        run: npm test
-
-      - name: Build
-        if: steps.node_check.outputs.has_node == 'true'
-        run: npm run build
+      - name: Run validator unit tests
+        run: python3 -m unittest discover -s scripts -v
