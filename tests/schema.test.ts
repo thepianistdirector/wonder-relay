@@ -90,6 +90,40 @@ describe("validateRoomDefinition", () => {
     }
   });
 
+  it("reports dangling channels at the gate's original input path", () => {
+    const broken = makeValidRoom();
+    broken.pieces.unshift({ id: "bad-kind", kind: "lava" as never, x: 2, y: 2 });
+    broken.pieces.push({ id: "g-dangling", kind: "gate", x: 7, y: 4, requiredChannels: ["D"] });
+    const result = validateRoomDefinition(broken);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      const dangling = result.errors.find((e) => e.code === "DANGLING_CHANNEL");
+      expect(dangling?.path).toBe(`$.pieces[${broken.pieces.length - 1}].requiredChannels`);
+    }
+  });
+
+  it("rejects requiredChannels lists longer than the channel palette", () => {
+    const broken = makeValidRoom();
+    broken.pieces[3] = { id: "g1", kind: "gate", x: 8, y: 4, requiredChannels: ["A", "A", "A", "A", "A"] };
+    const result = validateRoomDefinition(broken);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      const channelErrors = result.errors.filter((e) => e.code === "INVALID_CHANNEL");
+      expect(channelErrors).toHaveLength(1);
+      expect(channelErrors[0]?.path).toBe("$.pieces[3].requiredChannels");
+    }
+  });
+
+  it("returns a validation result instead of throwing on values that cannot be stringified", () => {
+    const hostile = JSON.parse(
+      '{"schemaVersion":{"toString":null},"id":"r","title":"t","width":12,"height":8,' +
+        '"spawns":[{"x":1,"y":1},{"x":2,"y":1}],"exit":{"x":5,"y":5},' +
+        '"pieces":[{"id":"p","kind":{"toString":null},"x":{"toString":null},"y":1}]}',
+    );
+    const result = validateRoomDefinition(hostile);
+    expect(result.ok).toBe(false);
+  });
+
   it("rejects rooms exceeding the bounded MAX_PIECES limit", () => {
     const huge = makeValidRoom();
     huge.pieces = Array.from({ length: 129 }, (_, i) => ({

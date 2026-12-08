@@ -79,6 +79,14 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function describe(value: unknown): string {
+  return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+    ? String(value)
+    : value === null
+      ? "null"
+      : typeof value;
+}
+
 function pointKey(x: number, y: number): string {
   return `${x},${y}`;
 }
@@ -111,11 +119,11 @@ function parseRequiredChannels(
     }
     return undefined;
   }
-  if (!Array.isArray(raw) || (required && raw.length === 0)) {
+  if (!Array.isArray(raw) || (required && raw.length === 0) || raw.length > VALID_CHANNELS.length) {
     errors.push({
       code: "INVALID_CHANNEL",
       path,
-      message: "requiredChannels must be an array of channel IDs (A-D)",
+      message: `requiredChannels must be an array of at most ${VALID_CHANNELS.length} channel IDs (A-D)`,
     });
     return undefined;
   }
@@ -127,7 +135,7 @@ function parseRequiredChannels(
       errors.push({
         code: "INVALID_CHANNEL",
         path: `${path}[${i}]`,
-        message: `Invalid channel '${String(ch)}'; expected one of A, B, C, D`,
+        message: `Invalid channel '${describe(ch)}'; expected one of A, B, C, D`,
       });
       continue;
     }
@@ -154,7 +162,7 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
     errors.push({
       code: "UNSUPPORTED_SCHEMA_VERSION",
       path: "$.schemaVersion",
-      message: `Expected schemaVersion ${ROOM_SCHEMA_VERSION}, got ${String(input.schemaVersion)}`,
+      message: `Expected schemaVersion ${ROOM_SCHEMA_VERSION}, got ${describe(input.schemaVersion)}`,
     });
   }
 
@@ -189,6 +197,7 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
     width >= MIN_ROOM_WIDTH && height >= MIN_ROOM_HEIGHT && x >= 0 && x < width && y >= 0 && y < height;
 
   const pieces: RoomPiece[] = [];
+  const piecePaths: string[] = [];
   const wallCoords = new Set<string>();
   const emittedChannels = new Set<ChannelId>();
   const seenPieceIds = new Set<string>();
@@ -227,7 +236,7 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
         errors.push({
           code: "INVALID_PIECE_KIND",
           path: `${pPath}.kind`,
-          message: `Unknown piece kind '${String(raw.kind)}'`,
+          message: `Unknown piece kind '${describe(raw.kind)}'`,
         });
       }
 
@@ -237,7 +246,7 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
         errors.push({
           code: "OUT_OF_BOUNDS",
           path: pPath,
-          message: `Piece '${pid || i}' coordinates (${String(raw.x)}, ${String(raw.y)}) are out of bounds`,
+          message: `Piece '${pid || i}' coordinates (${describe(raw.x)}, ${describe(raw.y)}) are out of bounds`,
         });
       }
 
@@ -285,6 +294,7 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
       }
 
       pieces.push(piece);
+      piecePaths.push(pPath);
     }
   }
 
@@ -352,7 +362,7 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
       if (!emittedChannels.has(ch)) {
         errors.push({
           code: "DANGLING_CHANNEL",
-          path: `$.pieces[${i}].requiredChannels`,
+          path: `${piecePaths[i]}.requiredChannels`,
           message: `Gate '${piece.id}' requires channel '${ch}', but no plate or switch emits '${ch}'`,
         });
       }
