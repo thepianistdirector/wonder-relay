@@ -30,7 +30,7 @@ Wonder Relay separates pure deterministic rules from rendering, networking, and 
 3. Stay inside the quest's `scope_paths` and avoid unrelated refactors.
 4. Run the verification checks (or verify via GitHub Actions CI):
    - Always: `python3 scripts/validate_repo.py` and `python3 -m unittest discover -s scripts -v`
-   - Once `package.json` lands in M1: `npm run typecheck && npm test && npm run build`
+   - TypeScript workspace: `npm run typecheck && npm test && npm run build`
    - Apply the relevant domain checks from [`.agents/skills/wonder-relay-validation/SKILL.md`](.agents/skills/wonder-relay-validation/SKILL.md).
 5. Open a PR stating:
    - The quest ID (`WR-Qxx`) or problem solved
