@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate repository governance and manifests
+        run: python3 scripts/validate_repo.py
+
+      - name: Check for Node workspace
+        id: node_check
+        run: |
+          if [ -f package.json ]; then
+            echo "has_node=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_node=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.node_check.outputs.has_node == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.node_check.outputs.has_node == 'true'
+        run: npm ci
+
+      - name: Typecheck
+        if: steps.node_check.outputs.has_node == 'true'
+        run: npm run typecheck
+
+      - name: Test
+        if: steps.node_check.outputs.has_node == 'true'
+        run: npm test
+
+      - name: Build
+        if: steps.node_check.outputs.has_node == 'true'
+        run: npm run build

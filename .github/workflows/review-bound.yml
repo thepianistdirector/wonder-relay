@@ -1,0 +1,142 @@
+name: review-bound
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  statuses: write
+
+jobs:
+  verify-review-bound:
+    if: github.event_name == 'pull_request' || github.event.issue.pull_request != null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify cross-family review-bound verdict comments
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const prNumber = context.eventName === 'pull_request'
+              ? context.payload.pull_request.number
+              : context.payload.issue.number;
+
+            const { data: pr } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: prNumber,
+            });
+
+            const headSha = pr.head.sha;
+            const baseRef = pr.base.ref;
+
+            async function postStatus(state, description) {
+              const trimmed = description.slice(0, 140);
+              if (!pr.head.repo || pr.head.repo.full_name !== `${owner}/${repo}`) {
+                core.info(`External or deleted head repo; skipping commit status write (${state}: ${trimmed})`);
+                if (state !== 'success') core.setFailed(trimmed);
+                return;
+              }
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: headSha,
+                state,
+                context: 'review-bound',
+                description: trimmed,
+              });
+              if (state !== 'success') {
+                core.setFailed(trimmed);
+              }
+            }
+
+            let allowlist;
+            try {
+              const { data: fileData } = await github.rest.repos.getContent({
+                owner,
+                repo,
+                path: '.github/review-models.json',
+                ref: baseRef,
+              });
+              const decoded = Buffer.from(fileData.content, 'base64').toString('utf8');
+              allowlist = JSON.parse(decoded).models;
+            } catch (err) {
+              await postStatus('failure', `Base branch ${baseRef} missing valid .github/review-models.json`);
+              return;
+            }
+
+            if (!allowlist || typeof allowlist !== 'object') {
+              await postStatus('failure', 'Allowlist .github/review-models.json has no models map');
+              return;
+            }
+
+            const body = pr.body || '';
+            const builtByMatch = body.match(/^Built-by:\s*([^\s]+)\s*$/m);
+            if (!builtByMatch) {
+              await postStatus('failure', 'PR body missing Built-by: <model-id> line');
+              return;
+            }
+            const builtBy = builtByMatch[1].trim();
+            const authorFamily = allowlist[builtBy];
+            if (!authorFamily) {
+              await postStatus('failure', `Built-by model '${builtBy}' is not in base allowlist`);
+              return;
+            }
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: prNumber,
+              per_page: 100,
+            });
+
+            const validApprovers = new Map();
+            const marker = '<!-- review-bound v1 -->';
+
+            for (const c of comments) {
+              if (!c.user || c.user.login !== owner) continue;
+              const text = (c.body || '').replace(/\r\n/g, '\n').trim();
+              const firstLine = text.split('\n')[0].trim();
+              if (firstLine !== marker) continue;
+
+              const jsonMatch = text.match(/```json\s*\n([\s\S]*?)\n```/);
+              if (!jsonMatch) continue;
+
+              let rec;
+              try {
+                rec = JSON.parse(jsonMatch[1].trim());
+              } catch {
+                continue;
+              }
+
+              if (rec.head_sha !== headSha) continue;
+              if (typeof rec.round !== 'number' || rec.round < 1) continue;
+              if (rec.author_model !== builtBy) continue;
+
+              const reviewerFamily = allowlist[rec.reviewer_model];
+              if (!reviewerFamily) continue;
+              if (reviewerFamily === authorFamily) continue;
+
+              if (rec.verdict === 'APPROVE') {
+                validApprovers.set(reviewerFamily, rec.reviewer_model);
+              } else {
+                validApprovers.delete(reviewerFamily);
+              }
+            }
+
+            if (validApprovers.size < 2) {
+              const found = [...validApprovers.values()].join(', ') || 'none';
+              await postStatus(
+                'failure',
+                `Need 2 distinct cross-family APPROVEs for ${headSha.slice(0, 7)} (found: ${found})`
+              );
+              return;
+            }
+
+            const approverList = [...validApprovers.values()].join(' + ');
+            await postStatus('success', `Approved for ${headSha.slice(0, 7)} by ${approverList}`);
