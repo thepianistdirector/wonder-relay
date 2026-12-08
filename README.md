@@ -9,8 +9,8 @@ Wonder Relay is an open-source cooperative web puzzle network (**TypeScript + HT
 ## Status
 
 - **Stage:** Active v0.1 development (Q1 — *Play, Remix, Pass It On*).
-- **Live in the repo now:** Bold 12-month quarterly [vision & roadmap (M1–M8)](ROADMAP.md), CI governance & manifest validator (`scripts/validate_repo.py` + unit tests on free public GitHub `ubuntu-latest` runners), [12 scoped contributor quests](tanduna/quests.json), and the [domain validation skill](.agents/skills/wonder-relay-validation/SKILL.md).
-- **Building next (Q1 / v0.1):** Three-room design spec & TypeScript/Vite/Vitest scaffold (M1), deterministic 2D toy-physics simulation & Canvas client with authoritative WebSocket co-op sync (M1–M2), constrained remix editor, portable room packages, and basic accounts + hosted public gallery (M3).
+- **Live in the repo now:** Bold 12-month quarterly [vision & roadmap (M1–M8)](ROADMAP.md), CI governance & manifest validator (`scripts/validate_repo.py` + unit tests on free public GitHub `ubuntu-latest` runners), [12 scoped contributor quests](tanduna/quests.json) mirrored as [GitHub Issues labeled `quest`](https://github.com/thepianistdirector/wonder-relay/issues?q=is%3Aissue+label%3Aquest), the [three-room starter adventure spec](docs/design/three-room-adventure.md), the TypeScript + Vite + Vitest workspace with a strict bounded room validator (`src/engine/schema.ts`), and the [domain validation skill](.agents/skills/wonder-relay-validation/SKILL.md).
+- **Building next (Q1 / v0.1):** Deterministic 2D toy-physics simulation (M1) & Canvas client with authoritative WebSocket co-op sync (M1–M2), constrained remix editor, portable room packages, and basic accounts + hosted public gallery (M3).
 - **Honesty note:** The header image is an AI-generated concept reference ([provenance](assets/README.md)), not a game screenshot. Legacy planning tasks in [`TASKS.md`](TASKS.md) are superseded by [`ROADMAP.md`](ROADMAP.md) and [`tanduna/quests.json`](tanduna/quests.json).
 
 ## How to run
@@ -22,13 +22,13 @@ python3 scripts/validate_repo.py
 python3 -m unittest discover -s scripts -v
 ```
 
-Once the TypeScript + Vite + Vitest workspace (`package.json`) lands in M1:
+Then the TypeScript + Vite + Vitest workspace (Node 22):
 
 ```bash
-npm install
-npm run dev        # launch the local browser game client
+npm ci
+npm run dev        # local browser shell (the playable client lands in M2)
 npm run typecheck  # strict TypeScript check
-npm test           # deterministic simulation, editor, package & gallery tests
+npm test           # room schema tests today; simulation, editor, package & gallery tests as M1–M3 land
 npm run build      # production bundle check
 ```
 
@@ -36,8 +36,8 @@ npm run build      # production bundle check
 
 You can contribute via **Tanduna** or directly with a **GitHub Pull Request**:
 
-1. **Pick a scoped quest:** Browse [`tanduna/quests.json`](tanduna/quests.json) for all 12 active quests (`WR-Q01`–`WR-Q12`, including starter quests with zero code prerequisites marked `good_first_issue: true`). Matching GitHub Issues labeled `quest` will be mirrored right after this baseline merges; live publishing to [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) is tracked in [`BLOCKERS.md`](BLOCKERS.md) until MCP sync opens (legacy planning links remain archived in [`TASKS.md`](TASKS.md)).
-2. **Submit a GitHub PR:** Branch off `main`, keep your diff inside the quest's `scope_paths`, add tests or reproducible evidence, run `python3 scripts/validate_repo.py` (plus `npm test` once `package.json` lands), and open a PR naming the quest ID (`WR-Qxx`).
+1. **Pick a scoped quest:** Browse [`tanduna/quests.json`](tanduna/quests.json) for all 12 active quests (`WR-Q01`–`WR-Q12`, including starter quests with zero code prerequisites marked `good_first_issue: true`). Each quest is mirrored as a GitHub Issue labeled `quest` ([#4–#15](https://github.com/thepianistdirector/wonder-relay/issues?q=is%3Aissue+label%3Aquest)); live publishing to [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) is tracked in [`BLOCKERS.md`](BLOCKERS.md) until MCP sync opens (legacy planning links remain archived in [`TASKS.md`](TASKS.md)).
+2. **Submit a GitHub PR:** Branch off `main`, keep your diff inside the quest's `scope_paths`, add tests or reproducible evidence, run `python3 scripts/validate_repo.py` plus `npm run typecheck && npm test && npm run build`, and open a PR naming the quest ID (`WR-Qxx`).
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for architecture boundaries and PR guidelines, and [AGENTS.md](AGENTS.md) if you work with coding agents.
 
