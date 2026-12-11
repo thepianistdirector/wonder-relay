@@ -1,15 +1,15 @@
 # Wonder Relay — Three-Room Starter Adventure Design Spec
 
-This document specifies the v0.1 starter adventure (**The Clockwork Relay**) for **Wonder Relay** (2–4 players, TypeScript + HTML5 Canvas). Every contraption piece defined here is shared directly with the constrained in-browser remix editor (M3).
+This document specifies the v0.1 starter adventure (**The Clockwork Relay**) for **Wonder Relay** (2–4 players, TypeScript + HTML5 Canvas). Every contraption piece defined here is intended for use with the constrained in-browser remix editor (M3).
 
 ## Core Player Verbs
 
 1. **Move** — Navigate the 2D room grid smoothly with deterministic collision.
 2. **Grab / Release** — Pick up an adjacent `crate`, carry it while moving, and place it down (supports both hold-to-carry and toggle-grab assist).
-3. **Toss / Activate** — Toss a carried crate one tile forward in the facing direction, or flip an adjacent `switch`.
+3. **Toss / Activate** — Toss a carried crate up to two clear tiles forward in the facing direction, or flip an adjacent `switch`.
 4. **Room Reset (`R`)** — Immediately reset the current room's crates, switches, and player positions to clean initial state without losing progress in earlier rooms.
 
-## Proven Toy Piece Palette
+## Starter piece palette
 
 Every starter room and every community remix is composed from this bounded set of pieces:
 
@@ -21,7 +21,7 @@ Every starter room and every community remix is composed from this bounded set o
 | `switch` | Toggle trigger | Toggles `channel` (`A`–`D`) when a player activates it | Lever silhouette + ON/OFF angle + glyph |
 | `spring` | Directional launcher | Propels a player or crate along `direction` (`up`/`down`/`left`/`right`) | Coiled chevron arrow pointing in launch direction |
 | `gate` | Wired barrier | Solid until all `requiredChannels` are active | Slotted bars + required channel glyphs |
-| `exit` | Cooperative goal pad | Completes room when all active players stand on it and all `requiredChannels` are active | Checkerboard portal + player count pips |
+| `exit` | Cooperative goal pad | Completes room when all active players occupy distinct cells on the exit or its four orthogonal neighbors and all `requiredChannels` are active | Checkerboard portal + player count pips |
 
 ### Channel Accessibility Mapping
 
@@ -43,7 +43,7 @@ Every starter room and every community remix is composed from this bounded set o
 ## Room 2 — The Spring Relay
 
 - **Distinct interaction introduced:** Directional `spring` pads launching crates and players across separated lanes.
-- **Layout & shared discovery:** Two parallel chambers separated by a wall gap with two `spring` pads facing opposite directions. Player 1 places a `crate` onto the rightward `spring` to launch it into Player 2's chamber. Player 2 carries that crate onto `plate` B, unlocking the Channel `B` `gate` so Player 1 can take the return `spring` lane and join Player 2 on the `exit`.
+- **Layout & shared discovery:** Two parallel chambers separated by a wall with clear launch gaps with two `spring` pads facing opposite directions. Player 1 places a `crate` onto the rightward `spring` to launch it up to three clear tiles through a gap into Player 2's chamber. Player 2 carries that crate onto `plate` B, unlocking the Channel `B` `gate` so Player 1 can take the return `spring` lane and join Player 2 on the `exit`.
 - **Mistake & recovery:** Launching the crate into the wrong wall never destroys or permanently traps it; it lands within reach or can be restored with instant `R` reset.
 
 ## Room 3 — The Synchronized Workshop

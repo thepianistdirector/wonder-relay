@@ -115,7 +115,40 @@ def validate_quests(data: dict[str, Any], errors: list[str]) -> int:
             if not isinstance(val, list) or not val or not all(isinstance(x, str) and x.strip() for x in val):
                 errors.append(f"{prefix} ({qid}) '{list_field}' must be a non-empty list of strings")
 
+    if data.get("schemaVersion") == 3 and not errors:
+        validate_plan(data, errors)
     return len(quests)
+
+
+def validate_plan(data: dict[str, Any], errors: list[str]) -> None:
+    """Each active quest belongs to one demo and depends on earlier work."""
+    quests = {q["id"]: q for q in data["quests"]}
+    seen: set[str] = set()
+    task_ids: set[str] = set()
+    for wave in data.get("waves", []):
+        if not wave.get("quests"):
+            errors.append("Empty demo wave")
+        for key in wave.get("quests", []):
+            q = quests.get(key)
+            if not q or key in seen or q.get("wave") != wave.get("key"):
+                errors.append(f"{key}: invalid or duplicate demo assignment")
+                continue
+            if not set(q["depends_on"]) <= seen:
+                errors.append(f"{key}: unknown, retired or out-of-order prerequisite")
+            for field in ("first_step", "excludes", "revision_hash", "manual_checks"):
+                if not q.get(field):
+                    errors.append(f"{key}: missing {field}")
+            seen.add(key)
+    if seen != set(quests):
+        errors.append("Every active quest must appear in a demo")
+    for q in data["quests"] + data.get("replaced", []):
+        task = q.get("tanduna_task_id")
+        if not task or task in task_ids:
+            errors.append(f"Missing or duplicate Tanduna ID: {task}")
+        task_ids.add(task)
+    for q in data.get("replaced", []):
+        if q.get("id") in quests or q.get("replaced_by") not in quests:
+            errors.append(f"Invalid replacement for {q.get('id')}")
 
 
 def validate_license(errors: list[str]) -> None:
