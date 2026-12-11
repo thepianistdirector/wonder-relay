@@ -1,6 +1,420 @@
-import { ROOM_SCHEMA_VERSION } from "./engine/schema";
+import "./client/clockwork.css";
+import { draw } from "./client/board";
+import { chapter, threshold } from "./content/clockwork";
+import { createHistory } from "./editor/history";
+import { createInitialState } from "./engine/state";
+import { turn, onPad } from "./engine/clockwork";
+import { renderAscii } from "./engine/ascii";
+import { hashState } from "./engine/hash";
+import {
+  type Leg,
+  encodeRelay,
+  readRelay,
+  maxLegs,
+  maxTurns,
+} from "./packages/relay";
 
-const app = document.getElementById("app");
-if (app) {
-  app.dataset.schemaVersion = String(ROOM_SCHEMA_VERSION);
+const el = (id: string) => document.getElementById(id)!;
+const label = (id: string, text: string) => {
+  el(id).textContent = text;
+};
+const ctx = (el("game-canvas") as HTMLCanvasElement).getContext("2d")!;
+const controls: Record<string, string> = {
+  w: "w",
+  a: "a",
+  s: "s",
+  d: "d",
+  f: "f",
+  e: "e",
+  arrowup: "W",
+  arrowleft: "A",
+  arrowdown: "S",
+  arrowright: "D",
+  k: "F",
+  l: "E",
+};
+const names = ["North", "South", "Far south"];
+const goals = [
+  "Who holds the gate?",
+  "Send the crate across.",
+  "Open the vault.",
+];
+const tips = [
+  "Stand on ● A. Your partner can now fetch the crate from the alcove. Bring it back through the gate before stepping off.",
+  "Amber, face the crate and pick it up. Put it on the double arrow. Coral, catch it on your side and set it on ▲ B.",
+  "Take the upward spring to flip ● A. Send the crate along the lower spring to hold ▲ B. Meet at the exit.",
+];
+let legs: Leg[] = [];
+let index = 0;
+let history = createHistory(0);
+let mode: "chapter" | "received" | "edit" | "test" = "chapter";
+let state = createInitialState(chapter[0]!, 2);
+let run = "";
+let alias = "Moss";
+let timer: number | undefined;
+const original = () => legs.at(-1)?.slot ?? 0;
+function button(
+  name: string,
+  click: () => void,
+  primary = false,
+  disabled = false,
+) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = click;
+  b.disabled = disabled;
+  if (primary) b.className = "primary";
+  el("actions").append(b);
 }
+function field(title: string, value: string, readOnly = false) {
+  const wrap = document.createElement("label");
+  wrap.textContent = title;
+  const input = document.createElement("input");
+  input.value = value;
+  input.readOnly = readOnly;
+  if (!readOnly) input.maxLength = 16;
+  wrap.append(input);
+  el("actions").append(wrap);
+  return input;
+}
+function begin() {
+  clearInterval(timer);
+  timer = undefined;
+  state = createInitialState(
+    mode === "chapter" ? chapter[index]! : threshold(history.present),
+    2,
+  );
+  run = "";
+  label("note", "");
+  render();
+}
+function edit() {
+  if (mode !== "test") history = createHistory(original());
+  mode = "edit";
+  index = 0;
+  begin();
+}
+function share() {
+  const input = field("Credit · use a nickname", alias);
+  button(
+    "Make relay link",
+    () => {
+      try {
+        alias = input.value.trim();
+        const code = encodeRelay(legs, history.present, alias, run);
+        const link = new URL(location.href);
+        link.search = "";
+        link.hash = code;
+        el("actions").replaceChildren();
+        const output = field(
+          "Send this link to the next pair",
+          link.href,
+          true,
+        );
+        output.select();
+        button(
+          "Copy link",
+          async () => {
+            output.select();
+            try {
+              await navigator.clipboard.writeText(output.value);
+              label("note", "Link copied.");
+            } catch {
+              label("note", "Link selected. Press Ctrl+C or ⌘C.");
+            }
+          },
+          true,
+        );
+        button("Save relay file", () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(
+            new Blob([code], { type: "text/plain" }),
+          );
+          a.download = "clockwork.relay";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        });
+        button("Edit again", edit);
+        label(
+          "note",
+          "Includes the credited routes. Recipients need access to this build.",
+        );
+      } catch (e) {
+        label("note", String(e));
+      }
+    },
+    true,
+  );
+  button("Edit again", edit);
+}
+function paint() {
+  draw(ctx, state);
+  label("board-text", renderAscii(state));
+  const app = el("app");
+  app.dataset.roomId = state.room.id;
+  app.dataset.state = hashState(state);
+  app.dataset.complete = String(state.completed);
+  const count = state.players.filter((p) => onPad(state.room, p)).length;
+  label(
+    "signals",
+    state.room.exit
+      .requiredChannels!.map(
+        (c) =>
+          (c === "A" ? "● A" : "▲ B") +
+          (state.activeChannels.includes(c) ? " on" : " off"),
+      )
+      .join("  ·  ") +
+      "   /   Exit " +
+      count +
+      " of 2",
+  );
+}
+function render() {
+  paint();
+  el("actions").replaceChildren();
+  el("progress").replaceChildren();
+  label(
+    "progress",
+    mode === "chapter" ? "Room " + (index + 1) + " / 3" : "Room 1 remix",
+  );
+  if (mode === "chapter")
+    for (let i = 0; i < 3; i++) {
+      const mark = document.createElement("span");
+      if (i <= index) mark.className = "lit";
+      el("progress").append(mark);
+    }
+  label(
+    "chapter",
+    mode === "chapter"
+      ? "The Clockwork Relay"
+      : "The Clockwork Relay  /  " + names[history.present] + " plate",
+  );
+  label("title", state.room.title);
+  label(
+    "mode",
+    mode === "test"
+      ? "Test your change"
+      : mode === "received"
+        ? "Passed to you"
+        : "Two players · One keyboard",
+  );
+  label("goal", goals[index]!);
+  label("tip", tips[index]!);
+  label(
+    "credit",
+    legs.length
+      ? "Original by Wonder Relay → " + legs.map((p) => p.by).join(" → ")
+      : "",
+  );
+  const watching = timer !== undefined;
+  (el("reset") as HTMLButtonElement).disabled = mode === "edit";
+  (el("replay") as HTMLButtonElement).disabled = watching || !run;
+  if (watching) {
+    label("goal", "Replaying your turns");
+    label("tip", "Reset to stop the replay.");
+    return;
+  }
+  if (mode === "edit") {
+    label("mode", "Remix a room");
+    label("goal", "Where should A go?");
+    label(
+      "tip",
+      "Move the plate. The next pair must carry the crate back to your new spot. Finish the changed room to unlock sharing.",
+    );
+    names.forEach((name, i) =>
+      button(
+        name,
+        () => {
+          history = history.push(i);
+          begin();
+        },
+        false,
+        i === history.present,
+      ),
+    );
+    button(
+      "Undo",
+      () => {
+        history = history.undo();
+        begin();
+      },
+      false,
+      !history.canUndo,
+    );
+    button(
+      "Redo",
+      () => {
+        history = history.redo();
+        begin();
+      },
+      false,
+      !history.canRedo,
+    );
+    button(
+      "Test this route",
+      () => {
+        mode = "test";
+        begin();
+      },
+      true,
+      history.present === original(),
+    );
+  } else if (state.completed) {
+    label(
+      "goal",
+      mode === "test" ? "New route proven!" : "Together at the exit!",
+    );
+    if (mode === "chapter" && index < 2) {
+      label("tip", "Both players made it. Your next room is ready.");
+      button(
+        "Next room",
+        () => {
+          index++;
+          begin();
+        },
+        true,
+      );
+    } else if (mode === "test") {
+      label(
+        "tip",
+        "Your recording travels with this change. Give your pair a credit.",
+      );
+      share();
+    } else {
+      label(
+        "tip",
+        "Pass the first room on with a new plate position. The next pair will need a different route.",
+      );
+      if (legs.length < maxLegs) button("Remix a room", edit, true);
+      else
+        label(
+          "tip",
+          "Four pairs have passed this chapter. Start a fresh relay.",
+        );
+      button("Start over", () => {
+        legs = [];
+        index = 0;
+        mode = "chapter";
+        history = createHistory(0);
+        window.history.replaceState(null, "", location.pathname);
+        begin();
+      });
+    }
+  } else {
+    if (index === 0 && state.players.some((p) => p.carrying))
+      label(
+        "tip",
+        "Carry it out before your friend steps aside. Stop one tile short of A, facing the plate. Press F or K to set it down.",
+      );
+    if (
+      index === 0 &&
+      state.players.some((p) => p.y === 1 && p.x === 5) &&
+      !state.activeChannels.includes("A")
+    )
+      label(
+        "tip",
+        "Your friend is locked inside. Step back onto ● A to reopen the gate, or press R to reset this room.",
+      );
+    if (
+      state.room.exit.requiredChannels!.every((c) =>
+        state.activeChannels.includes(c),
+      ) &&
+      !state.players.some((p) => p.carrying) &&
+      state.crates.some((c) =>
+        state.room.pieces.some(
+          (p) => p.kind === "plate" && p.x === c.x && p.y === c.y,
+        ),
+      )
+    ) {
+      label(
+        "tip",
+        "Both of you can leave now. Stand on separate mint tiles at the checkered exit, including its four edges.",
+      );
+    }
+    if (mode === "test") button("Back to edit", edit);
+  }
+}
+function reset() {
+  if (mode === "edit") return;
+  begin();
+  label("note", "Room reset. Earlier rooms are safe.");
+}
+el("reset").onclick = reset;
+el("replay").onclick = () => {
+  if (!run || timer !== undefined) return;
+  let frame = 0;
+  state = createInitialState(state.room, 2);
+  label("note", "");
+  timer = window.setInterval(() => {
+    state = turn(state, run[frame++]!);
+    paint();
+    if (frame === run.length) {
+      clearInterval(timer);
+      timer = undefined;
+      render();
+      label("note", "Replay complete.");
+    }
+  }, 130);
+  render();
+};
+window.addEventListener("keydown", (event) => {
+  if (
+    event.target instanceof HTMLInputElement ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.repeat
+  )
+    return;
+  const key = event.key.toLowerCase();
+  if (key === "r") return reset();
+  const code = controls[key];
+  if (!code || mode === "edit" || timer !== undefined || state.completed)
+    return;
+  event.preventDefault();
+  if (run.length >= maxTurns) {
+    label("note", "Recording full. Reset this room to try again.");
+    return;
+  }
+  run += code;
+  state = turn(state, code);
+  label("note", "");
+  render();
+});
+function openRelay(raw: string, fromFile = false) {
+  try {
+    const code =
+      !fromFile && raw.includes("#") ? raw.slice(raw.indexOf("#") + 1) : raw;
+    const checked = readRelay(code);
+    window.history.replaceState(null, "", location.pathname + "#" + code);
+    legs = checked;
+    index = 0;
+    history = createHistory(original());
+    mode = "received";
+    label("error", "");
+    (el("import") as HTMLDetailsElement).open = false;
+    begin();
+  } catch (e) {
+    (el("import") as HTMLDetailsElement).open = true;
+    label("error", String(e) + " Your current board is safe.");
+  }
+}
+const picker = el("file") as HTMLInputElement;
+picker.onchange = async () => {
+  const file = picker.files?.[0];
+  picker.value = "";
+  if (!file) return;
+  if (file.size > 1500) {
+    label("error", "File too large. Your current board is safe.");
+    return;
+  }
+  try {
+    openRelay(await file.text(), true);
+  } catch {
+    label("error", "Cannot read this file. Your current board is safe.");
+  }
+};
+el("load").onclick = () =>
+  openRelay((el("incoming") as HTMLInputElement).value.trim());
+render();
+if (location.hash) openRelay(location.hash);

@@ -7,6 +7,10 @@
 - **License check:** `gh api repos/thepianistdirector/wonder-relay/license --jq .license.spdx_id` returns `AGPL-3.0` on `main`.
 - **Tracking issue:** [#1 Wonder Relay v0.1 Execution Plan & Task Contracts](https://github.com/thepianistdirector/wonder-relay/issues/1).
 
+## Local handoff demonstration · December 11
+
+This branch combines the unmerged state and editor foundations from [#19](https://github.com/thepianistdirector/wonder-relay/pull/19) and [#20](https://github.com/thepianistdirector/wonder-relay/pull/20). [Try the three-room demo](docs/clockwork-demo.md). The Cloud build passed 31 TypeScript tests. Automated Chromium sessions finished the changed layout by file and link with final fingerprint `1049f4e72bf40517`. No multiplayer service or human study ran. No quest completion is implied.
+
 ## Completed Milestones
 
 - Founding vision, concept art, legacy planning archive, and validation skill published on `main` (`4259163`).

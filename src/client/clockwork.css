@@ -1,0 +1,257 @@
+:root {
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  color: #163f40;
+  background: #faf2db;
+  --ink: #163f40;
+  --accent: #ffb83e;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 1220px;
+  padding: 0 4vw 28px;
+  background-image: radial-gradient(#bfa57238 0.8px, transparent 0.9px);
+  background-size: 8px 8px;
+}
+header,
+.brand,
+.tools,
+.controls > div,
+#progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 2px solid #163f402b;
+}
+.brand {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+svg {
+  width: 38px;
+}
+#progress,
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+#progress span {
+  background: #d9d3b9;
+  width: 30px;
+  height: 8px;
+  border-radius: 10px;
+}
+#progress .lit {
+  background: #167060;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 4%;
+  margin-top: 30px;
+}
+#table {
+  min-width: 0;
+}
+.eyebrow {
+  color: #796038;
+}
+h1,
+h2 {
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  margin: 8px 0 20px;
+}
+h1 {
+  font-size: clamp(25px, 3.1vw, 42px);
+}
+h2 {
+  font-size: 30px;
+  margin: 10px 0 14px;
+}
+canvas {
+  width: 100%;
+  display: block;
+  background: #175453;
+  border: 10px solid #184849;
+  outline: 2px solid #0d3338;
+  border-radius: 18px;
+  box-shadow:
+    0 7px 0 #102f31,
+    0 15px 18px #352e1e22;
+}
+aside {
+  align-self: center;
+  background: #fffbeb;
+  border: 2px solid #234b47;
+  padding: 23px;
+  border-radius: 20px;
+  box-shadow: 0 5px #234b47;
+}
+p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 10px 0 16px;
+}
+#note,
+#error {
+  font-size: 14px;
+  font-weight: bold;
+  color: #963d25;
+}
+#note:empty,
+#error:empty {
+  display: none;
+}
+.controls {
+  border-block: 1px dashed #a4a48b;
+  padding: 12px 0;
+  margin: 18px 0;
+}
+.controls > div {
+  margin: 7px 0;
+  font-size: 14px;
+}
+.controls p,
+#credit {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 0 0;
+}
+.controls span {
+  margin-left: auto;
+}
+b {
+  display: inline-grid;
+  place-items: center;
+  background: #ffba39;
+  color: #132f33;
+  border-radius: 100%;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #173e3f;
+}
+.two {
+  background: #ff8068;
+  border-radius: 8px;
+}
+kbd {
+  font: 700 13px monospace;
+  border: 1px solid #8c937b;
+  background: #faf2db;
+  padding: 3px 5px;
+  border-radius: 5px;
+  box-shadow: 0 2px #9b987c;
+  white-space: nowrap;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1.5px solid var(--ink);
+  border-radius: 9px;
+  padding: 9px 12px;
+  max-width: 100%;
+}
+button {
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #fff9e9;
+  box-shadow: 0 2px var(--ink);
+}
+button:hover {
+  background: #ffe5a1;
+}
+button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #aa4114;
+  outline-offset: 3px;
+}
+button.primary {
+  background: #ffbc40;
+  font-size: 16px;
+  width: 100%;
+  padding: 12px;
+}
+button.primary:hover {
+  background: #ffd371;
+}
+#actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tools {
+  margin-top: 23px;
+  flex-wrap: wrap;
+}
+#signals {
+  margin-right: auto;
+  font-weight: 800;
+  font-size: 14px;
+}
+summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+label {
+  font-size: 14px;
+  font-weight: bold;
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  margin: 6px 0;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 850px) {
+  main {
+    display: block;
+    margin-top: 20px;
+  }
+  aside {
+    margin-top: 22px;
+  }
+  header {
+    padding: 12px 0;
+  }
+  #progress span {
+    display: none;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .tools {
+    gap: 7px;
+  }
+  #signals {
+    width: 100%;
+  }
+}
