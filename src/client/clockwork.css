@@ -255,3 +255,36 @@ input {
     width: 100%;
   }
 }
+#tap,
+#readout {
+  margin-top: 16px;
+}
+#tap fieldset {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  min-width: 0;
+  border: 1px dashed var(--ink);
+  border-radius: 12px;
+  margin: 10px 0;
+  padding: 8px;
+}
+#tap legend {
+  font-weight: bold;
+}
+#tap button {
+  min-height: 44px;
+  padding: 4px;
+  touch-action: manipulation;
+}
+#tap button:nth-of-type(-n + 4) {
+  font-size: 22px;
+}
+#description {
+  font-size: 14px;
+}
+@media (max-width: 540px) {
+  #tap fieldset {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

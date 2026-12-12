@@ -28,3 +28,9 @@ Run `npm run typecheck && npm test && npm run build`. Start `npx vite preview --
 The script drives real key presses, strands a carrier, resets, replays the win, reaches the vault, moves the plate, checks undo and redo, and rejects a bad version without changing the draft. It verifies that the old route fails, then compares the new win with results from two independent browser contexts opening the file and link. A separate oversized file must leave the original board untouched. The TypeScript tests compare per-turn hashes across three runs of each authored room.
 
 These are scripted checks. They measure neither enjoyment nor the time a pair needs to discover the solution. Independent network clients, loss of connection and a human two-pair study remain untested.
+
+### Make the shared gate readable
+
+Choose **Rings** in the remix editor to draw a persistent border around plates and gates. The pattern identifies the channel. A check marks power and a short bar marks idle. A crate cannot cover these marks. Use Undo and Redo to compare. The marker choice travels with the room. Open **Read board positions** for text descriptions and **Tap controls for both players** for separate buttons with no held inputs. Use Grab to pick up or place, and Use to toss or flip.
+
+Run `python3 scripts/check_cues.py` against the preview for a two-seat touch check in Chromium. This scripted check does not establish screen reader usability or replace an accessibility study.

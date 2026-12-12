@@ -40,3 +40,13 @@ In this branch the shared A plate must be held at pickup. The sender checks thei
 The repeat pickup after stepping off A failed its new check. The room now names the required channel for every lift. Reoccupying A restores the action, including when the pieces have generated IDs.
 
 The validator now retains the hold channel through a JSON round trip and an editor move. A carrier in the closed gate can step out. The rescue message appears only inside the alcove.
+
+## Carry an accessible variation · draft
+
+The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport completed the south variation using the separate tap pads. Checked the text description with the plate occupied. Human accessibility testing is pending.
+
+In a 360px viewport the occupied ring hid the facing pointer and the finished board consumed arrow keys. Pointers now paint last with a contrasting outline. A channel keeps its line pattern when powered. Only the mark changes.
+
+The vault previously combined two requirements into one state. The rim now uses each channel's pattern, with separate power marks and a text equivalent. A Chromium check follows the gate from A alone to both channels and finishes the room.
+
+Rings now repeats the channel shape alongside its letter and state after painting the players and crate. The browser check samples the circle on occupied A and checks both vault badges.

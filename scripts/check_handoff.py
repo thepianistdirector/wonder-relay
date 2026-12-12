@@ -61,12 +61,12 @@ def run(browser):
     assert fingerprint(first) == start
     press(first, "Redo")
     assert fingerprint(first) == changed
-    first.locator("summary").press("Enter")
+    first.locator("#import summary").press("Enter")
     first.locator("#incoming").fill("wr9~1.Moss.a")
     press(first, "Check and open")
     expect(first.locator("#error")).to_contain_text("Unsupported")
     assert fingerprint(first) == changed
-    first.locator("summary").press("Enter")
+    first.locator("#import summary").press("Enter")
     press(first, "Test this route")
     move(first, NORTH)
     expect(first.locator("#app")).to_have_attribute("data-complete", "false")
@@ -84,7 +84,7 @@ def run(browser):
         assert file.read_text() == link.split("#")[1]
         receiver = browser.new_page()
         receiver.goto(URL)
-        receiver.locator("summary").press("Enter")
+        receiver.locator("#import summary").press("Enter")
         upload = receiver.locator('input[type="file"]')
         upload.set_input_files({"name": "large.relay", "mimeType": "text/plain", "buffer": b"x"*1501})
         expect(receiver.locator("#error")).to_contain_text("too large")

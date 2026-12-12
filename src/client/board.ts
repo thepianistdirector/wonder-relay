@@ -5,7 +5,11 @@ const ink = "#123c3d",
   ivory = "#fff4ce",
   coral = "#ff8064",
   amber = "#ffbc35";
-export function draw(ctx: CanvasRenderingContext2D, s: SimState) {
+export function draw(
+  ctx: CanvasRenderingContext2D,
+  s: SimState,
+  rings = false,
+) {
   const { room } = s;
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.lineCap = "round";
@@ -171,22 +175,72 @@ export function draw(ctx: CanvasRenderingContext2D, s: SimState) {
       box(-23, -23, 46, 43, p.seat ? 12 : 22, color, 3);
       line(-10, -16, 4, -16, "#fff2c6", 3);
       text(String(p.seat + 1), 0, 1, 24);
-      ctx.save();
-      ctx.rotate(
-        ({ right: 0, down: 1, left: 2, up: 3 }[p.facing] * Math.PI) / 2,
-      );
-      ctx.beginPath();
-      ctx.moveTo(34, 0);
-      ctx.lineTo(24, -7);
-      ctx.lineTo(24, 7);
-      ctx.closePath();
-      ctx.fillStyle = ink;
-      ctx.fill();
-      ctx.restore();
       if (p.carrying) {
         ctx.translate(18, -18);
         ctx.scale(0.6, 0.6);
         crate();
       }
+    });
+
+  // Draw after the bodies so the operator and the weight never hide the signal.
+  for (const p of room.pieces) {
+    if (p.kind !== "plate" && p.kind !== "gate") continue;
+    const channels = p.kind === "gate" ? p.requiredChannels! : [p.channel!];
+    if (!rings && channels.length === 1) continue;
+    at(p.x, p.y, () => {
+      const pattern = { A: [], B: [6, 3], C: [1, 3], D: [7, 3, 1, 3] };
+      const up = s.players.some(
+        (seat) => seat.x === p.x && seat.y === p.y && seat.facing === "up",
+      );
+      const width = 72 / channels.length;
+      channels.forEach((channel, i) => {
+        // Each required channel owns a segment of the rim, even while inactive.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-36 + width * i, -36, width, 72);
+        ctx.clip();
+        ctx.lineCap = "butt";
+        ctx.setLineDash(pattern[channel]);
+        ctx.beginPath();
+        ctx.roundRect(-32, -32, 64, 64, 14);
+        ctx.strokeStyle = ivory;
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      });
+      channels.forEach((channel, i) => {
+        const single = channels.length === 1;
+        const w = single ? 54 : 33;
+        const x = channels.length === 1 ? 0 : i % 2 ? 17 : -17;
+        const y = (up ? 27 : -28) * (i < 2 ? 1 : -1);
+        const active = s.activeChannels.includes(channel);
+        box(x - w / 2, y - 7, w, 15, 5, ink);
+        const shape = { A: "●", B: "▲", C: "■", D: "◆" }[channel];
+        text(shape, x - (single ? 16 : 10), y, single ? 15 : 11, ivory);
+        text(channel + (active ? " ✓" : " –"), x + (single ? 7 : 5), y, single ? 13 : 10, ivory);
+      });
+    });
+  }
+  // Paint facing above the occupied tile, with a light edge against dark marks.
+  for (const p of s.players)
+    at(p.x, p.y, () => {
+      ctx.save();
+      ctx.rotate(
+        ({ right: 0, down: 1, left: 2, up: 3 }[p.facing] * Math.PI) / 2,
+      );
+      ctx.beginPath();
+      ctx.moveTo(33, 0);
+      ctx.lineTo(22, -9);
+      ctx.lineTo(22, 9);
+      ctx.closePath();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ivory;
+      ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.fill();
+      ctx.restore();
     });
 }

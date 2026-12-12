@@ -1,4 +1,5 @@
 import "./client/clockwork.css";
+import { describeBoard, tapControls } from "./client/cues";
 import { draw } from "./client/board";
 import { chapter, threshold } from "./content/clockwork";
 import { createHistory } from "./editor/history";
@@ -7,6 +8,7 @@ import { renderAscii } from "./engine/ascii";
 import { hashState } from "./engine/hash";
 import {
   type Leg,
+  type Design,
   encodeRelay,
   readRelay,
   maxLegs,
@@ -45,7 +47,7 @@ const tips = [
 ];
 let legs: Leg[] = [];
 let index = 0;
-let history = createHistory(0);
+let history = createHistory<Design>({ slot: 0, cue: "plain" });
 let mode: "chapter" | "received" | "edit" | "test" = "chapter";
 let state = startRoom(chapter[0]!, 2);
 let run = "";
@@ -54,7 +56,10 @@ let lastSent = "";
 let isReturn = false;
 let selection = 0;
 let timer: number | undefined;
-const original = () => legs.at(-1)?.slot ?? 0;
+const original = (): Design => ({
+  slot: legs.at(-1)?.slot ?? 0,
+  cue: legs.at(-1)?.cue ?? "plain",
+});
 function button(
   name: string,
   click: () => void,
@@ -84,7 +89,7 @@ function begin() {
   clearInterval(timer);
   timer = undefined;
   state = startRoom(
-    mode === "chapter" ? chapter[index]! : threshold(history.present),
+    mode === "chapter" ? chapter[index]! : threshold(history.present.slot),
     2,
   );
   run = "";
@@ -104,7 +109,13 @@ function share() {
     () => {
       try {
         const alias = input.value.trim();
-        const code = encodeRelay(legs, history.present, alias, run);
+        const code = encodeRelay(
+          legs,
+          history.present.slot,
+          alias,
+          run,
+          history.present.cue,
+        );
         lastSent = code;
         const link = new URL(location.href);
         link.search = "";
@@ -141,7 +152,7 @@ function share() {
         button("Edit again", edit);
         label(
           "note",
-          "Only the rule, plate positions and credits travel. Open their reply here when it comes back.",
+          "Only the rule, plate positions, markers and credits travel. Open their reply here when it comes back.",
         );
       } catch (e) {
         label("note", String(e));
@@ -152,7 +163,8 @@ function share() {
   button("Edit again", edit);
 }
 function paint() {
-  draw(ctx, state);
+  draw(ctx, state, history.present.cue === "rings");
+  label("description", describeBoard(state));
   label("board-text", renderAscii(state));
   const app = el("app");
   app.dataset.roomId = state.room.id;
@@ -170,7 +182,8 @@ function paint() {
       .join("  ·  ") +
       "   /   Exit " +
       count +
-      " of 2",
+      " of 2" +
+      (history.present.cue === "rings" ? " · Rings" : ""),
   );
 }
 function render() {
@@ -191,7 +204,7 @@ function render() {
     "chapter",
     mode === "chapter"
       ? "The Clockwork Relay"
-      : "The Clockwork Relay  /  " + names[history.present] + " plate",
+      : "The Clockwork Relay  /  " + names[history.present.slot] + " plate",
   );
   label("title", state.room.title);
   label(
@@ -214,6 +227,10 @@ function render() {
   );
   const watching = timer !== undefined;
   (el("reset") as HTMLButtonElement).disabled = mode === "edit";
+  for (const pad of document.querySelectorAll<HTMLFieldSetElement>(
+    "#tap fieldset",
+  ))
+    pad.disabled = mode === "edit" || watching || state.completed;
   (el("replay") as HTMLButtonElement).disabled = watching || !run;
   if (watching) {
     label("goal", "Replaying your turns");
@@ -223,20 +240,31 @@ function render() {
   if (mode === "edit") {
     label("mode", "Remix a room");
     label("goal", "Where should A go?");
-    label(
-      "tip",
-      "Keep one rule together. One friend must hold A while the other lifts the crate. Choose a new home for A and finish your version.",
-    );
     names.forEach((name, i) =>
       button(
         name,
         () => {
-          history = history.push(i);
+          history = history.push({ ...history.present, slot: i });
           begin();
         },
         false,
-        i === history.present,
+        i === history.present.slot,
       ),
+    );
+    for (const cue of ["plain", "rings"] as const) {
+      button(
+        cue === "plain" ? "Plain" : "Rings",
+        () => {
+          history = history.push({ ...history.present, cue });
+          begin();
+        },
+        false,
+        history.present.cue === cue,
+      );
+    }
+    label(
+      "tip",
+      "One holds A while the other lifts. Move the plate. Rings keep the channel pattern and show a check when powered, even under a crate.",
     );
     button(
       "Undo",
@@ -263,7 +291,7 @@ function render() {
         begin();
       },
       true,
-      history.present === original(),
+      history.present.slot === original().slot,
     );
   } else if (state.completed) {
     label(
@@ -300,7 +328,7 @@ function render() {
         legs = [];
         index = 0;
         mode = "chapter";
-        history = createHistory(0);
+        history = createHistory<Design>({ slot: 0, cue: "plain" });
         activeFragment = "";
         window.history.replaceState(null, "", location.pathname);
         begin();
@@ -341,7 +369,7 @@ function render() {
     ) {
       label(
         "tip",
-        "Both of you can leave now. Stand on separate mint tiles at the checkered exit, including its four edges.",
+        "Both of you can leave now. Stand on separate squares of the checkered exit cross.",
       );
     }
     if (mode === "test") button("Back to edit", edit);
@@ -385,6 +413,11 @@ window.addEventListener("keydown", (event) => {
   if (!code || mode === "edit" || timer !== undefined || state.completed)
     return;
   event.preventDefault();
+  act(code);
+});
+tapControls(el("tap"), act);
+function act(code: string) {
+  if (mode === "edit" || timer !== undefined || state.completed) return;
   if (run.length >= maxTurns) {
     label("note", "Recording full. Reset this room to try again.");
     return;
@@ -393,7 +426,7 @@ window.addEventListener("keydown", (event) => {
   state = turn(state, code);
   label("note", "");
   render();
-});
+}
 function openRelay(raw: string, fromFile = false) {
   selection++;
   try {
