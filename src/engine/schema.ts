@@ -46,6 +46,9 @@ export interface RoomDefinition {
   spawns: GridPoint[];
   exit: RoomExit;
   pieces: RoomPiece[];
+  // A player can enter this launch spring after a crate powers its plate.
+  crossing?: GridPoint & { channel: ChannelId };
+  holdOnLift?: ChannelId;
 }
 
 export interface RoomValidationError {
@@ -380,6 +383,25 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
     }
   }
 
+  const hasPlate = (channel: unknown): channel is ChannelId =>
+    typeof channel === "string" && pieces.some((p) => p.kind === "plate" && p.channel === channel);
+  const hold = input.holdOnLift;
+  if (hold !== undefined && !hasPlate(hold)) {
+    errors.push({ code: "INVALID_HOLD", path: "$.holdOnLift", message: "Choose a plate for the partner to hold" });
+  }
+  const crossing = input.crossing;
+  let launch: RoomDefinition["crossing"];
+  if (crossing !== undefined) {
+    if (isPlainObject(crossing) && isInt(crossing.x) && isInt(crossing.y) &&
+        hasPlate(crossing.channel) &&
+        pieces.some((p) => p.kind === "spring" && p.x === crossing.x && p.y === crossing.y)) {
+      checkUnsafeKeys(crossing, "$.crossing", errors);
+      launch = { x: crossing.x, y: crossing.y, channel: crossing.channel };
+    } else {
+      errors.push({ code: "INVALID_CROSSING", path: "$.crossing", message: "Choose a spring and a plate channel" });
+    }
+  }
+
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -393,6 +415,8 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
       width,
       height,
       spawns,
+      ...(hasPlate(hold) && { holdOnLift: hold }),
+      ...(launch && { crossing: launch }),
       exit,
       pieces,
     },
