@@ -35,9 +35,17 @@ Only a complete, owner-attested `BUILDER_FIXED` record for round 3 can record a 
 - `corrections` covers every finding ID exactly once. Record the `id`, `change`, `before` and `after`. Each observation needs `sha`, `command`, `result` and `observation`. Demonstrate FAIL on the last reviewed SHA carrying that finding and PASS on the current corrected SHA.
 - A valid correction by itself leaves review-bound pending. The two independent current-head approvals remain mandatory. The prior technical outcomes do not supply votes. Missing approvals at the cap leave integration blocked.
 
+## Withdrawals and missing comments
+
+Withdraw by appending an owner record. Leave every earlier record intact. A later legitimate vote must still meet the same round, scope, evidence and effort checks. Removing a withdrawal cannot reinstate an earlier approval.
+
+For a blocked decision with readable records, the single `review-bound` status retains the PR number, record count and SHA-256 of the ordered owner records. A pending preflight keeps its existing ticket. A receipt edit or deletion reported by GitHub leaves a failure for that PR and head. Before accepting ordinary or archived evidence, the reader checks prior status history for missing or changed records. It also reads all pages of GitHub's PR comment deletion events, including events that preceded a queued run. These reads can only block a decision.
+
+GitHub omits deleted bodies. During the evidence window, an owner deletion, a deletion of unknown authorship or an edited owner comment can therefore block reuse even if it concerned unrelated text. The window starts at the first owner record for this head or its referenced archived rounds. An incomplete history blocks verification. Preserve the records for the coordinator and keep integration on hold. Neither a fresh status nor a correction creates another review round.
+
 ## Execution boundary
 
-CI runs separately with read access. After CI completes, the default-branch workflow selects affected open PRs from the live API. PR comment creation, editing and deletion also trigger a fresh read. The status writer checks out only trusted files from the event's default-branch SHA. It uses no candidate checkout, dependency installation, cache or PR artifact. A permissionless PR edit or reopen notification also wakes the reader. It checks for ambiguous heads and rereads owner evidence, the default tip, target and PR before accepting a result. It emits one review-bound status per verified head. The coordinator must verify the exact refs again before integration.
+CI runs separately with read access. After CI completes, the default-branch workflow selects affected open PRs from the live API. PR comment creation, editing and deletion also trigger a fresh read. The status writer checks out only trusted files from the event's default-branch SHA. It uses no candidate checkout, dependency installation, cache or PR artifact. Permissionless notifications cover PR edits, reopens and pushes to non-main branches that carry the metadata workflow. Main pushes run CI. The selector reads each distinct live target branch and includes children when the cached target is stale or the live lookup fails. The verifier independently resolves the target and merge base. It checks for ambiguous heads and rereads owner evidence, the default tip, target and PR before accepting a result. It emits one review-bound status per verified head. The coordinator must verify the exact refs again before integration.
 
 Run `npm test -- tests/review-policy.test.ts tests/review-receipts.test.js` to exercise the reader, workflow entry and preflight against local fixtures. These tests never publish a status.
 

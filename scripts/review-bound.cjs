@@ -56,10 +56,18 @@ function record(comment, owner) {
   return value;
 }
 
-function ownerRecords(comments, owner) {
+function ownerRecords(comments, owner, windowStart) {
   const rows = new Map();
   let last = 0;
   for (const comment of comments) {
+    // A later edit may have removed the marker from a withdrawal.
+    if (
+      windowStart !== undefined &&
+      comment.id >= windowStart &&
+      comment.user?.id === owner.id &&
+      comment.updated_at !== comment.created_at
+    )
+      throw Error("Owner history contains an edit");
     const entry = record(comment, owner);
     if (!entry) continue;
     if (comment.id <= last) throw Error("Invalid owner comment order");

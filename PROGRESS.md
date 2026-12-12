@@ -35,6 +35,10 @@ The preflight blocks audit launch until the installed reader acknowledges the ow
 
 The proposed [historical path](docs/review-bound.md#pinned-historical-reviews) checks four pinned candidates against original owner comments. It separates an unchanged reviewed head from a correction with one reviewed parent, three recorded rounds, a regression for every finding and successful CI. The fixtures exercise the workflow without issuing verdicts. The archive proves neither model identity nor effort. A generic builder declaration remains insufficient. The policy PR cannot use this path.
 
+### Final policy corrections · draft
+
+Regression fixtures reproduced the loss of withdrawals after deletion or marker removal and a missed stacked PR with an outdated cached target. The proposed reader now checks owner record continuity and live target branches. Only the installed default branch can issue a live result. These builder corrections supply no approval.
+
 ## Up Next
 
 - **T4:** Deterministic 2D toy-physics and cooperative contraption simulation (`src/engine/sim.ts`).

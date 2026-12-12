@@ -28,9 +28,31 @@ jobs:
             const open = await github.paginate(github.rest.pulls.list, {
               owner, repo, state: "open", per_page: 100
             });
-            // Include stacked children when a target advances. Fork runs can omit pull_requests.
-            return open.filter(pr => pr.head.sha === run.head_sha || pr.base.sha === run.head_sha ||
-              run.pull_requests?.some(p => p.number === pr.number)).map(pr => pr.number);
+            // A stacked child's cached base SHA may predate its parent's push.
+            // Resolve each distinct target once. Unknown or moving targets
+            // must reach the verifier even if the run metadata is empty.
+            const targets = new Map();
+            const selected = [];
+            for (const pr of open) {
+              const branch = pr.base.ref;
+              if (!targets.has(branch)) {
+                let tip;
+                try {
+                  const response = await github.rest.repos.getBranch({ owner, repo, branch });
+                  tip = response.data.commit.sha;
+                } catch {
+                  // The verifier retries the read and fails closed if still unavailable.
+                }
+                targets.set(branch, tip);
+              }
+              const tip = targets.get(branch);
+              if (!tip || tip !== pr.base.sha || tip === run.head_sha ||
+                  pr.head.sha === run.head_sha || pr.base.sha === run.head_sha ||
+                  run.pull_requests?.some(p => p.number === pr.number)) {
+                selected.push(pr.number);
+              }
+            }
+            return selected;
 
   verify-review-bound:
     needs: select
