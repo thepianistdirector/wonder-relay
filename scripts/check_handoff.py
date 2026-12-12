@@ -6,6 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 URL = os.environ.get("RELAY_URL", "http://localhost:4173")
+FAR = "ssDDWWFSwwAASSAFWW" + "D"*7 + "d"*7
 KEYS = dict(W="ArrowUp", A="ArrowLeft", S="ArrowDown", D="ArrowRight", F="k", E="l")
 NORTH = "wDDWWFSsAAWAFS" + "D"*7 + "d"*7
 SOUTH = "sDDWWFSwAASAFW" + "D"*7 + "d"*7
@@ -73,6 +74,7 @@ def run(browser):
     finish(first, SOUTH)
     press(first, "Make relay link")
     link = first.locator("#actions input").input_value()
+    assert link.split("#")[1] == "wr2~hold~1.Moss"
     with first.expect_download(timeout=3000) as transfer:
         press(first, "Save relay file")
     with TemporaryDirectory() as folder:
@@ -100,6 +102,24 @@ def run(browser):
     finish(second, SOUTH)
     assert fingerprint(first) == fingerprint(second)
     expect(second.locator("#goal")).to_contain_text("Together")
+    press(second, "Remix a room")
+    press(second, "Far south")
+    press(second, "Test this route")
+    move(second, SOUTH)
+    expect(second.locator("#app")).to_have_attribute("data-complete", "false")
+    move(second, "r")
+    finish(second, FAR)
+    press(second, "Make relay link")
+    returned = second.locator("#actions input").input_value()
+    assert returned.split("#")[1] == "wr2~hold~1.Moss~2.Fern"
+    first.locator("#import summary").press("Enter")
+    first.locator("#incoming").fill(returned)
+    press(first, "Check and open")
+    expect(first.locator("#mode")).to_have_text("Your room came home")
+    expect(first.locator("#credit")).to_contain_text("Moss → Fern")
+    expect(first.locator("#replay")).to_be_disabled()
+    finish(first, FAR)
+    assert fingerprint(first) == fingerprint(second)
     second.set_viewport_size({"width": 375, "height": 760})
     assert second.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors

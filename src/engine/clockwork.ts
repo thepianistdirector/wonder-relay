@@ -46,6 +46,17 @@ function interact(s: SimState, seat: number, key: string) {
   } else if (key === "f") {
     const box = s.crates.find((c) => c.carriedBy === null && same(c, front));
     if (box) {
+      // A player can still be standing inside a gate after it closes.
+      // Require their partner on the plate at the moment of the lift.
+      const alcove = s.room.pieces.find((piece) => piece.id === "alcove");
+      if (alcove && box.x === alcove.x && box.y < alcove.y) {
+        const plate = s.room.pieces.find((piece) => piece.id === "pad");
+        if (
+          !plate ||
+          !s.players.some((other) => other.seat !== seat && same(other, plate))
+        )
+          return;
+      }
       box.carriedBy = seat;
       p.carrying = box.id;
     }

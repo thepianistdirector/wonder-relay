@@ -15,11 +15,11 @@ To strand the carrier, take the crate one step farther into the alcove before re
 
 1. After the vault, choose **Remix a room**. Move the first plate to **South**, undo and redo. Start **Test this route**.
 2. Try the old route. The gate stays shut. Reset and send Amber down instead of up. When Coral returns, step up with Amber and approach A from the right, one row below the start. Solve together.
-3. Choose a nickname, make the link and save a relay file. Links contain the nicknames and turn recordings. Anyone with the link can read and change them. Use a fictional credit. No identity check is provided.
+3. Choose a nickname, make the link and save a relay file. Links contain the shared gate rule, plate positions and pair nicknames. The sender checks the win locally. The recording stays in memory and is excluded from the link and file. Anyone can edit the credits. Use a fictional credit. No identity check is provided.
 4. Give the second pair the file and access to this same build. They choose **Open a relay** and select the file. A link also works when both pairs can reach the same origin. A localhost link only works on a computer serving the same build at that address.
-5. Verify the new plate, the credit and a fresh two-seat start. Try another remix. Each recorded solution must finish its own layout. The parent route and credit travel with the child.
+5. Verify the new plate, the credit and a fresh two-seat start. Try another remix. The holder must still be on A when their partner lifts the crate. Try Far south and send a second version back. The original pair can open the reply in their sending tab to see **Your room came home**. This compares the branch prefix in that tab only. The new room always starts fresh.
 
-The draft supports one plate, three sockets, four changes per chain and 300 turns per room between resets. It loads only built-in content. Its short code is specific to this demo. It cannot import arbitrary assets or general room packages. Closing a tab loses unsaved progress. Remote multiplayer, rejoin, a full editor, remapping, accounts and gallery publishing remain open.
+The draft supports one plate, three sockets, four changes per chain and 300 turns per room between resets. It loads only built-in content. Version 2 rejects older files containing moves. The receiver checks structure and the fixed rule, with no proof of authorship or verification of a stranger’s win. Its short code is specific to this demo. It cannot import arbitrary assets or general room packages. Closing a tab loses unsaved progress. Remote multiplayer, rejoin, a full editor, remapping, accounts and gallery publishing remain open.
 
 ## Reproduce the automated evidence
 

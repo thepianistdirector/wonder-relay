@@ -24,3 +24,7 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 - **T5:** Authored 3-room starter adventure (`src/content/starter-adventure.ts`) and playable HTML5 Canvas client (`src/client/`).
 - **T6–T9:** Authoritative WebSocket co-op sync, constrained remix editor, portable share/replay packages, and basic accounts + hosted public gallery.
 - Publish project and quests to `tanduna.com` once MCP access is live (tracked in `BLOCKERS.md`).
+
+## A reply without spoilers · draft
+
+In this branch the shared A plate must be held at pickup. The sender checks their win locally. The player file contains the rule, socket choices and pair credits. The handoff check moved the plate south and back to the original pair via a second change to Far south. The two scripted return runs ended at `e63109102396d478`. Recognition is local to the sending tab. No real pair, network session or release was tested.

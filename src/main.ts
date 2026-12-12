@@ -51,6 +51,8 @@ let mode: "chapter" | "received" | "edit" | "test" = "chapter";
 let state = createInitialState(chapter[0]!, 2);
 let run = "";
 let alias = "Moss";
+let lastSent = "";
+let isReturn = false;
 let timer: number | undefined;
 const original = () => legs.at(-1)?.slot ?? 0;
 function button(
@@ -95,13 +97,14 @@ function edit() {
   begin();
 }
 function share() {
-  const input = field("Credit · use a nickname", alias);
+  const input = field("Pair credit · use a nickname", alias);
   button(
     "Make relay link",
     () => {
       try {
         alias = input.value.trim();
         const code = encodeRelay(legs, history.present, alias, run);
+        lastSent = code;
         const link = new URL(location.href);
         link.search = "";
         link.hash = code;
@@ -137,7 +140,7 @@ function share() {
         button("Edit again", edit);
         label(
           "note",
-          "Includes the credited routes. Recipients need access to this build.",
+          "Only the rule, plate positions and credits travel. Open their reply here when it comes back.",
         );
       } catch (e) {
         label("note", String(e));
@@ -195,7 +198,9 @@ function render() {
     mode === "test"
       ? "Test your change"
       : mode === "received"
-        ? "Passed to you"
+        ? isReturn
+          ? "Your room came home"
+          : "Passed to you"
         : "Two players · One keyboard",
   );
   label("goal", goals[index]!);
@@ -219,7 +224,7 @@ function render() {
     label("goal", "Where should A go?");
     label(
       "tip",
-      "Move the plate. The next pair must carry the crate back to your new spot. Finish the changed room to unlock sharing.",
+      "Keep one rule together. One friend must hold A while the other lifts the crate. Choose a new home for A and finish your version.",
     );
     names.forEach((name, i) =>
       button(
@@ -275,15 +280,14 @@ function render() {
         true,
       );
     } else if (mode === "test") {
-      label(
-        "tip",
-        "Your recording travels with this change. Give your pair a credit.",
-      );
+      label("tip", "Your moves stay here. Choose one nickname for your pair.");
       share();
     } else {
       label(
         "tip",
-        "Pass the first room on with a new plate position. The next pair will need a different route.",
+        mode === "received"
+          ? "You solved their change. Move the plate and send back your own surprise."
+          : "Pass the first room on with a new plate position. The next pair will need a different route.",
       );
       if (legs.length < maxLegs) button("Remix a room", edit, true);
       else
@@ -301,6 +305,13 @@ function render() {
       });
     }
   } else {
+    if (mode === "received") {
+      label("goal", isReturn ? "What did they change?" : "Pass it back.");
+      label(
+        "tip",
+        "One holds ● A while the other lifts. Meet on separate spaces of the exit cross.",
+      );
+    }
     if (index === 0 && state.players.some((p) => p.carrying))
       label(
         "tip",
@@ -308,7 +319,7 @@ function render() {
       );
     if (
       index === 0 &&
-      state.players.some((p) => p.y === 1 && p.x === 5) &&
+      state.players.some((p) => p.y <= 2 && p.x === 5) &&
       !state.activeChannels.includes("A")
     )
       label(
@@ -387,7 +398,10 @@ function openRelay(raw: string, fromFile = false) {
       !fromFile && raw.includes("#") ? raw.slice(raw.indexOf("#") + 1) : raw;
     const checked = readRelay(code);
     window.history.replaceState(null, "", location.pathname + "#" + code);
+    isReturn = !!lastSent && code.startsWith(lastSent + "~");
     legs = checked;
+    alias = "Fern";
+    (el("incoming") as HTMLInputElement).value = "";
     index = 0;
     history = createHistory(original());
     mode = "received";
