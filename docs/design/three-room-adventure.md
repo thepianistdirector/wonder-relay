@@ -43,7 +43,7 @@ Every starter room and every community remix is composed from this bounded set o
 ## Room 2 — The Spring Relay
 
 - **Distinct interaction introduced:** Directional `spring` pads launching crates and players across separated lanes.
-- **Layout & shared discovery:** Two parallel chambers separated by a wall with clear launch gaps with two `spring` pads facing opposite directions. Player 1 places a `crate` onto the rightward `spring` to launch it up to three clear tiles through a gap into Player 2's chamber. Player 2 carries that crate onto `plate` B, unlocking the Channel `B` `gate` so Player 1 can take the return `spring` lane and join Player 2 on the `exit`.
+- **Layout & shared discovery:** Clear gaps in the dividing wall connect two chambers. Two `spring` pads face opposite directions. Player 1 places a `crate` onto the rightward `spring` to launch it up to three clear tiles through a gap into Player 2's chamber. Player 2 carries that crate onto `plate` B, unlocking the Channel `B` `gate` so Player 1 can take the return `spring` lane and join Player 2 on the `exit`.
 - **Mistake & recovery:** Launching the crate into the wrong wall never destroys or permanently traps it; it lands within reach or can be restored with instant `R` reset.
 
 ## Room 3 — The Synchronized Workshop

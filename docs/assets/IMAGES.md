@@ -49,3 +49,7 @@ Landscape branching chapter map for Wonder Relay, viewed directly from above. On
 ```
 
 Alt text: A branching tree of room tiles connected by paths, each tile flagged with the color of the group that remixed it.
+
+## Runtime capture
+
+`clockwork-runtime.png` is separate from the four illustrations above. Chromium 156 captured the opening board of the Vite build at commit `8345770` in a 1280 × 900 viewport. The board is drawn by the game. There are no participant observations in this capture.

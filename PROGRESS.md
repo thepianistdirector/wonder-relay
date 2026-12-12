@@ -17,3 +17,14 @@
 ## December 11 review
 
 [PR #17](https://github.com/thepianistdirector/wonder-relay/pull/17) supplied the concept illustrations and earlier plan. Its 57 records predate the latest public replacements. The revised [manifest](tanduna/quests.json) retains 49 replacements and three later proposals separately from 36 open contracts. No game milestone has been certified. See the [demo checks](ROADMAP.md) and [access limits](BLOCKERS.md).
+
+## Submitted work · December 12
+
+| Draft | What to check | Evidence in Cloud |
+| --- | --- | --- |
+| [#19 · WR-Q64](https://github.com/thepianistdirector/wonder-relay/pull/19) | Seat state, input validation, board text and hash | Nine focused tests on `8515af0` |
+| [#20 · WR-Q70](https://github.com/thepianistdirector/wonder-relay/pull/20) | Reject a broken edit and fork after undo | Four focused tests on `d50eff8` |
+| [#21 · Clockwork demo](https://github.com/thepianistdirector/wonder-relay/pull/21) | Combine #19 and #20 for a local two-seat pass | 31 TypeScript tests on `8345770`. Chromium finished the changed route in separate file and link sessions |
+| [#22 · WR-Q02](https://github.com/thepianistdirector/wonder-relay/pull/22) | Follow a gate by letter, shape and pattern | Five token pairs checked on `523c723` |
+
+These are unmerged proposals. The three quest drafts stay inside their published path lists. Neither a draft nor an automated browser pass establishes completion on Tanduna. The demo is an integration experiment. The remaining contracts still require merged prerequisites.
