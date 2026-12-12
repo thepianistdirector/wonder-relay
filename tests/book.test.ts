@@ -36,3 +36,18 @@ test("lookalike credits, other rules, injected sequences and excess replies fail
   await expect(pack({ home, replies: [one, one] })).rejects.toThrow();
   await expect(unpack("x".repeat(4097))).rejects.toThrow();
 });
+
+import { encodeRelay, readRelay } from "../src/packages/relay";
+
+test("two identical layouts and credits have independent origins", () => {
+  const south = "sDDWWFSwAASAFW" + "D".repeat(7) + "d".repeat(7);
+  const a = encodeRelay([], 1, "Tide", south);
+  const b = encodeRelay([], 1, "Tide", south);
+  expect(a).not.toBe(b);
+  expect(a).toMatch(/^wr3~hold~[a-f0-9]{32}~1\.Tide$/);
+  const far = "ssDDWWFSwwAASSAFWW" + "D".repeat(7) + "d".repeat(7);
+  const reply = encodeRelay(readRelay(b), 2, "Dune", far);
+  expect(reply).toBe(b + "~2.Dune");
+  expect(() => addReply({ home: a, replies: [] }, reply)).toThrow();
+  expect(() => readRelay("wr3~hold~bad~1.Tide")).toThrow();
+});

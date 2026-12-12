@@ -6,6 +6,10 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", which("chromium")))
     page = browser.new_page()
     page.goto(URL+"/#wr2~hold~1.Moss~2.Fern.rings")
+    move(page, "ssDDWWFWw")
+    expect(page.locator("#tip")).to_contain_text("reset", timeout=1200)
+    assert "Stop one tile short" not in page.locator("#tip").inner_text()
+    move(page, "r")
     move(page, FAR[:7])
     tip = page.locator("#tip")
     assert "Stop one tile short" not in tip.inner_text(), "Automatic route advice leaked"

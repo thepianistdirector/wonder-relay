@@ -8,6 +8,7 @@ export function createBook(open: (code: string) => void) {
   const save = panel.querySelector<HTMLButtonElement>("#save-book")!;
   const upload = panel.querySelector<HTMLInputElement>("input")!;
   let book: Book | undefined;
+  let lastSent = "";
   const message = (text: string) => {
     status.textContent = text;
     panel.open = true;
@@ -63,8 +64,13 @@ export function createBook(open: (code: string) => void) {
   render();
   return {
     sent(code: string) {
-      if (!book || book.home === code) {
-        book ??= { home: code, replies: [] };
+      lastSent = code;
+      if (
+        !book ||
+        book.home === code ||
+        (!book.replies.length && !code.startsWith(book.home + "~"))
+      ) {
+        if (book?.home !== code) book = { home: code, replies: [] };
         render();
         message("Save your book to recognize replies after closing this tab.");
       } else if (code.startsWith(book.home + "~")) {
@@ -76,7 +82,17 @@ export function createBook(open: (code: string) => void) {
         message("Your earlier book is safe. Save this new relay separately.");
     },
     receive(code: string) {
-      if (!book || !code.startsWith(book.home + "~")) return false;
+      if (
+        !book ||
+        !code.startsWith(book.home + "~") ||
+        !readRelay(book.home)[0]?.origin
+      ) {
+        if (!lastSent || !code.startsWith(lastSent + "~")) return false;
+        message(
+          "A reply to your latest send arrived. Save the relay separately to keep your earlier book intact.",
+        );
+        return true;
+      }
       try {
         book = addReply(book, code);
         render();

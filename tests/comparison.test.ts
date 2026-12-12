@@ -23,3 +23,11 @@ test("compare the same local inputs on the parent without returning actions", ()
   });
   expect(compare(incoming, "ad" + far)?.turn).toBe(3);
 });
+test("report the parent outcome even when the signals never differ", () => {
+  // Exercise the comparison directly on an identical control layout.
+  const control = [
+    { slot: 1, by: "Tide" },
+    { slot: 1, by: "Dune" },
+  ];
+  expect(compare(control, south)).toEqual({ turn: null, alsoWon: true });
+});

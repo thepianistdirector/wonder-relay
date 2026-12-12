@@ -19,5 +19,7 @@ export function compare(legs: Leg[], run: string) {
       difference ??= { turn: current.tick, here };
   }
   if (!current.completed) throw Error("Finish the reply first.");
-  return difference ? { ...difference, alsoWon: parent.completed } : null;
+  return difference
+    ? { ...difference, alsoWon: parent.completed }
+    : { turn: null, alsoWon: parent.completed };
 }

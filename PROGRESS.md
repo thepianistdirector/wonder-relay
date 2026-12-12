@@ -25,30 +25,48 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 - **T6–T9:** Authoritative WebSocket co-op sync, constrained remix editor, portable share/replay packages, and basic accounts + hosted public gallery.
 - Publish project and quests to `tanduna.com` once MCP access is live (tracked in `BLOCKERS.md`).
 
+### Correct the local handoff
+
+The spring room accepted a route around both launchers. The lane now requires the receiving player to secure the weight before the sender crosses. A browser check found a prefilled credit. Senders now enter their own nickname. Same-tab fragment changes validate a new chapter and retain the board on an invalid link. The editor carries the WR-Q70 collision and wiring checks.
+
 ## A reply without spoilers · draft
 
 In this branch the shared A plate must be held at pickup. The sender checks their win locally. The player file contains the rule, socket choices and pair credits. The handoff check moved the plate south and back to the original pair via a second change to Far south. The two scripted return runs ended at `e63109102396d478`. Recognition is local to the sending tab. No real pair, network session or release was tested.
+
+The repeat pickup after stepping off A failed its new check. The room now names the required channel for every lift. Reoccupying A restores the action, including when the pieces have generated IDs.
 
 ## Carry an accessible variation · draft
 
 The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport completed the south variation using the separate tap pads. Checked the text description with the plate occupied. Human accessibility testing is pending.
 
+In a 360px viewport the occupied ring hid the facing pointer and the finished board consumed arrow keys. Pointers now paint last with a contrasting outline. A channel keeps its line pattern when powered. Only the mark changes.
+
 ## Local author review · draft
 
 An on-device search compares pickup cost for both seat assignments. JSON and Markdown allow offline review. Chromium rejected a solo proposal and an obsolete reply, preserved the manual plate edit and tested a corrected cue through undo, redo and a new win. No remote inference or participant test ran.
+
+A test run and reset invalidated a pending proposal without changing the design. Reopening the same room now keeps its revision. An edit, undo or redo still retires it.
 
 ## Interoperable author operations · draft
 
 CLI, loopback HTTP and an MCP stdio server reuse the browser's planner. The official SDK client exercised four read-only operations. Chromium exported a selective JSON brief, previewed a real CLI reply and compared it with the offline Markdown sample and local suggestion. Individual vendor clients and remote inference remain untested.
 
+CLI parity now covers every local operation. The HTTP client received 400 for a normal UTF-8 JSON header before the fix. UTF-8 and bare JSON now pass. Other types and browser origins remain refused.
+
 ### Keep two replies when the first tab closes
 
 A local reply book retains one sent room and up to eight distinct replies. Its checksum covers only the version and playable codes. Moves stay out of both exports. The first book check failed to import the missing codec. The new tests reject foreign ancestry, duplicate replies, extra fields and corruption. Chromium on successive loopback origins shut down the source, opened the saved room, returned two different branches, restored the book and rejected a damaged copy with the in-progress state intact. See [the rehearsal](docs/clockwork-demo.md#come-home-after-the-tab-closes). This draft supplies partial M8 evidence only.
+
+A second send in one tab failed to recognize its reply. Two unrelated pairs using identical layouts and credits also produced the same code. New version 3 chains carry a random 128-bit origin. A tab with no replies follows the new send, and populated books are preserved.
 
 ### Resume a review after closing the editor
 
 The first Chromium check timed out waiting for Save working copy. The private working copy now recovers the exact proposal revision and parent chain. The separate exported brief still omits nicknames by default. A fresh profile rejected a damaged save, cancelled a preview, restored the draft and accepted the local CLI response. Another edit invalidated the proposal. A fresh win retained both credits. The checksum is a corruption check only.
 
+Restoring a second working copy while the first editor was open exported parent credits without a new opt-in. Replacement now clears the checkbox, text and pending decision. Resetting a play attempt preserves a pending restore preview. Test exports retain their own origin and revision.
+
 ### Discover what changed on the way home
 
 The first browser check caught unsolicited placement advice while carrying the weight in a received chapter. Incoming rooms now offer an optional question about the board. Only after a win can a pair compare their own turns against the parent. Tests and Chromium checked a failed route, a first divergence at turn one and a clean reset. This scripted result measures no human discovery.
+
+A received room now offers a reset reminder when the carrier is stranded, without placing the weight for the pair. The comparison reports the parent outcome even on a control layout with identical signals.
