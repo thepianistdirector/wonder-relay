@@ -1,0 +1,35 @@
+"""A changed board can be investigated only after this pair solves it."""
+import os
+from check_handoff import sync_playwright, expect, which, URL, press, move, FAR, SOUTH, finish, fingerprint
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", which("chromium")))
+    page = browser.new_page()
+    page.goto(URL+"/#wr2~hold~1.Moss~2.Fern.rings")
+    move(page, FAR[:7])
+    tip = page.locator("#tip")
+    assert "Stop one tile short" not in tip.inner_text(), "Automatic route advice leaked"
+    compare = page.get_by_role("button", name="Compare with the parent")
+    expect(compare).to_have_count(0)
+    before = fingerprint(page)
+    press(page, "Ask for a clue")
+    expect(page.locator("#note")).to_contain_text("weight")
+    assert before == fingerprint(page)
+    move(page, "r"+SOUTH)
+    expect(page.locator("#app")).to_have_attribute("data-complete", "false")
+    expect(compare).to_have_count(0)
+    move(page, "r")
+    finish(page, FAR)
+    after = fingerprint(page)
+    press(page, "Compare with the parent")
+    note = page.locator("#note")
+    expect(note).to_contain_text("Moss")
+    expect(note).to_contain_text("Fern")
+    expect(note).to_contain_text("turn 1")
+    expect(note).to_contain_text("South → Far south")
+    assert after == fingerprint(page)
+    move(page, "r")
+    expect(note).not_to_contain_text("turn 1")
+    expect(compare).to_have_count(0)
+    print("PASS: no automatic route, optional clue, parent comparison gated on own win, reset")
+    browser.close()

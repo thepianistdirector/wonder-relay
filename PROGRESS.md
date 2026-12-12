@@ -48,3 +48,7 @@ A local reply book retains one sent room and up to eight distinct replies. Its c
 ### Resume a review after closing the editor
 
 The first Chromium check timed out waiting for Save working copy. The private working copy now recovers the exact proposal revision and parent chain. The separate exported brief still omits nicknames by default. A fresh profile rejected a damaged save, cancelled a preview, restored the draft and accepted the local CLI response. Another edit invalidated the proposal. A fresh win retained both credits. The checksum is a corruption check only.
+
+### Discover what changed on the way home
+
+The first browser check caught unsolicited placement advice while carrying the weight in a received chapter. Incoming rooms now offer an optional question about the board. Only after a win can a pair compare their own turns against the parent. Tests and Chromium checked a failed route, a first divergence at turn one and a clean reset. This scripted result measures no human discovery.
