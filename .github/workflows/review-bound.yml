@@ -95,6 +95,16 @@ jobs:
               return;
             }
 
+            const astra = 'gpt-6.3-astra';
+            const sufficient = effort => effort === 'high' || effort === 'xhigh';
+            if (builtBy === astra) {
+              const lines = body.split(/\r?\n/).filter(line => line.startsWith('Built-effort:'));
+              if (lines.length !== 1 || !sufficient(lines[0].slice('Built-effort:'.length).trim())) {
+                await postStatus('failure', 'Astra requires one Built-effort: high or xhigh declaration');
+                return;
+              }
+            }
+
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner,
               repo,
@@ -130,7 +140,9 @@ jobs:
               if (!reviewerFamily) continue;
               if (reviewerFamily === authorFamily) continue;
 
-              if (rec.verdict === 'APPROVE') {
+              // A withdrawal still clears the family even without an effort field.
+              const eligible = rec.reviewer_model !== astra || sufficient(rec.reviewer_effort);
+              if (rec.verdict === 'APPROVE' && eligible) {
                 validApprovers.set(reviewerFamily, rec.reviewer_model);
               } else {
                 validApprovers.delete(reviewerFamily);

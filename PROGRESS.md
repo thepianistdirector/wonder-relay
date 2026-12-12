@@ -13,6 +13,13 @@
 - **T1 ([#2](https://github.com/thepianistdirector/wonder-relay/pull/2), `273a932`):** Repository governance (`AGENTS.md`, `PROGRESS.md`, `BLOCKERS.md`), deterministic repo validation (`scripts/validate_repo.py` + unit tests), GitHub Actions CI, and `review-bound` verification workflow.
 - **T2 ([#3](https://github.com/thepianistdirector/wonder-relay/pull/3), `a2fbd79`):** Ambitious 12-month quarterly `ROADMAP.md` (M1–M8), updated `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `TASKS.md` superseded banner, 12 scoped contributor quests in `tanduna/quests.json` (mirrored to GitHub Issues labeled `quest` / `good first issue`), and quest schema validation.
 - **T3 ([#16](https://github.com/thepianistdirector/wonder-relay/pull/16)):** Three-room cooperative design spec (`docs/design/three-room-adventure.md`), TypeScript + Vite + Vitest workspace (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`), strict bounded room schema validator (`src/engine/schema.ts`) with unit tests (`tests/schema.test.ts`), and Node typecheck/test/build steps in CI.
+## Proposed Astra policy · December 12
+
+The proposed OpenAI key is `gpt-6.3-astra`. Use the exact model ID in `Built-by` and declare its effort on a separate `Built-effort: high` or `Built-effort: xhigh` line. For an Astra reviewer, record the same effort values in `reviewer_effort`. Only report an observed run. The reader checks the declaration. It cannot attest to the runtime.
+
+The base branch still controls eligibility. Keep historical records intact. A new head requires two independent approvals from different families outside the author's family. An Astra author requires Opus 5.5 and Gemini 4 Neon. Keep green CI and root inspection of this policy change as separate requirements.
+
+The previous reader rejected the proposed key. Replacing the key alone admitted missing effort. Run `npm test -- tests/review-policy.test.ts` to exercise the workflow script with synthetic events and an in-memory GitHub client. These tests issue no verdicts.
 
 ## Up Next
 
