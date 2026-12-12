@@ -18,10 +18,12 @@ beforeAll(() => {
 }, 20000);
 
 test("the CLI returns the same proposal, refusing extra fields", () => {
-  const result = execFileSync(process.execPath, [command, "room.remix"], {
-    input: text,
-  });
-  expect(JSON.parse(result.toString())).toEqual(operate("room.remix", input));
+  for (const op of Object.keys(operations)) {
+    const result = execFileSync(process.execPath, [command, op], {
+      input: text,
+    });
+    expect(JSON.parse(result.toString())).toEqual(operate(op, input));
+  }
   for (const data of [
     text + "x",
     JSON.stringify({ ...input, trace: "do not echo" }),
@@ -48,6 +50,20 @@ test("loopback API answers all operations and rejects browser requests", async (
         headers: { "Content-Type": "application/json" },
       });
       expect(await response.json()).toEqual(operate(op, input));
+    }
+    for (const [type, status] of [
+      ["application/json; charset=utf-8", 200],
+      ['Application/JSON; Charset="UTF-8"', 200],
+      ["application/json; charset=utf-16", 400],
+      ["application/jsonp", 400],
+      ["text/plain", 400],
+    ] as const) {
+      const res = await fetch(base + "/v1/room.remix", {
+        method: "POST",
+        headers: { "Content-Type": type },
+        body: text,
+      });
+      expect(res.status, type).toBe(status);
     }
     for (const origin of ["https://example.org", "null"]) {
       const r = await fetch(base + "/v1/room.remix", {

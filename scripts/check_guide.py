@@ -57,6 +57,7 @@ with sync_playwright() as pw:
     press(page,"Redo")
     press(page,"Test this route")
     finish(page,FAR)
+    page.locator("#actions input").fill("Fern")
     press(page,"Make relay link")
     assert page.locator("#actions input").input_value().endswith("#wr2~hold~1.First~2.Fern.rings")
     print("PASS: portable draft, rejected solo and stale changes, preserved edit, applied local cue, undo/redo, new win")
