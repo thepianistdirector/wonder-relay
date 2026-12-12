@@ -56,3 +56,9 @@ Rings now repeats the channel shape alongside its letter and state after paintin
 An on-device search compares pickup cost for both seat assignments. JSON and Markdown allow offline review. Chromium rejected a solo proposal and an obsolete reply, preserved the manual plate edit and tested a corrected cue through undo, redo and a new win. No remote inference or participant test ran.
 
 A test run and reset invalidated a pending proposal without changing the design. Reopening the same room now keeps its revision. An edit, undo or redo still retires it.
+
+## Interoperable author operations · draft
+
+CLI, loopback HTTP and an MCP stdio server reuse the browser's planner. The official SDK client exercised four read-only operations. Chromium exported a selective JSON brief, previewed a real CLI reply and compared it with the offline Markdown sample and local suggestion. Individual vendor clients and remote inference remain untested.
+
+CLI parity now covers every local operation. The HTTP client received 400 for a normal UTF-8 JSON header before the fix. UTF-8 and bare JSON now pass. Other types and browser origins remain refused.
