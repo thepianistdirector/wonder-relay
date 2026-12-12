@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": 2,
   "project": {
     "slug": "wonder-relay",
     "name": "Wonder Relay",
@@ -24,7 +24,9 @@
       ],
       "test_command": "python3 scripts/validate_repo.py && test -s docs/design/paperplay-protocol.md",
       "expected_deliverable": "Reusable Markdown paper-play and soft-lock recovery protocol at docs/design/paperplay-protocol.md.",
-      "depends_on": []
+      "depends_on": [],
+      "wave": "W1",
+      "tanduna_task_id": "tsk_f1f5db95d312315b017119d481c967c5"
     },
     {
       "id": "WR-Q02",
@@ -44,7 +46,9 @@
       ],
       "test_command": "python3 scripts/validate_repo.py && python3 -c \"import json; d=json.load(open('docs/design/accessibility-tokens.json')); assert len(set(d['channels'][c]['glyph'] for c in d['channels']))==4\"",
       "expected_deliverable": "Accessibility visual specification at docs/design/accessibility-symbols.md plus docs/design/accessibility-tokens.json.",
-      "depends_on": []
+      "depends_on": [],
+      "wave": "W1",
+      "tanduna_task_id": "tsk_d4427595090ea30ac8e47ee586c43893"
     },
     {
       "id": "WR-Q03",
@@ -63,7 +67,9 @@
       ],
       "test_command": "python3 scripts/validate_repo.py && test -s docs/design/coop-pings.md",
       "expected_deliverable": "Concise non-verbal co-op ping design spec at docs/design/coop-pings.md.",
-      "depends_on": []
+      "depends_on": [],
+      "wave": "W1",
+      "tanduna_task_id": "tsk_8d56114591886095a127dda635cbfff2"
     },
     {
       "id": "WR-Q04",
@@ -83,7 +89,9 @@
       ],
       "test_command": "python3 scripts/validate_repo.py && python3 -c \"import json; a=json.load(open('docs/i18n/en.json')); b=json.load(open('docs/i18n/es.json')); assert set(a)==set(b) and all(a.values()) and all(b.values())\"",
       "expected_deliverable": "Parity-checked English and Spanish UI string catalogs at docs/i18n/en.json and docs/i18n/es.json.",
-      "depends_on": []
+      "depends_on": [],
+      "wave": "W1",
+      "tanduna_task_id": "tsk_8c7e58ca8d5320dba5d14c9f2d423f94"
     },
     {
       "id": "WR-Q05",
@@ -105,94 +113,1304 @@
       "expected_deliverable": "JSON fixtures under tests/fixtures/rooms/ plus table-driven assertions in tests/schema.test.ts.",
       "depends_on": [
         "M1 scaffold (src/engine/schema.ts)"
-      ]
+      ],
+      "wave": "W1",
+      "tanduna_task_id": "tsk_15b8db84b136ab21f79d226da1e66c12"
+    },
+    {
+      "id": "WR-Q13",
+      "title": "Define the simulation state and input contract",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Every later engine, network and editor quest needs one shared description of a running room and of a player's input. Fixing it first lets several contributors build movement, crates, springs and gates in parallel without colliding, and makes every game replayable from a list of inputs.",
+      "instructions": "Create `src/engine/input.ts` and `src/engine/state.ts` with exactly these exported types:\n\n```ts\n// src/engine/input.ts\nexport const ACTIONS = [\"none\", \"up\", \"down\", \"left\", \"right\", \"grab\", \"use\", \"reset\"] as const;\nexport type Action = (typeof ACTIONS)[number];\nexport interface TickInput { tick: number; seat: number; action: Action }\nexport interface InputLog { roomId: string; playerCount: number; inputs: TickInput[] }\n\n// src/engine/state.ts\nexport interface PlayerState { seat: number; x: number; y: number; facing: Direction; carrying: string | null }\nexport interface CrateState { id: string; x: number; y: number; carriedBy: number | null }\nexport interface SimState {\n  room: RoomDefinition; tick: number; players: PlayerState[]; crates: CrateState[];\n  switchesOn: string[];        // ids of switches that are on, sorted\n  activeChannels: ChannelId[]; // sorted, unique\n  completed: boolean;\n}\n```\n\nAlso export:\n- `parseInputLog(raw: unknown): { ok: true; log: InputLog } | { ok: false; error: string }`: rejects non-integer or negative `tick`/`seat`, `seat >= playerCount`, unknown actions, two inputs for the same seat in the same tick, ticks out of ascending order, `playerCount` outside 2-4, and more than 100000 inputs.\n- `createInitialState(room, playerCount)`: players stand on `room.spawns[0..playerCount-1]` facing `\"down\"`, carrying nothing; crates come from `crate` pieces in room order; `switchesOn` holds switches with `initialActive: true` (sorted); `activeChannels` holds the channels of those switches (sorted, unique); `tick` 0; `completed` false. Throws `RangeError` when `playerCount` is below 2 or above `room.spawns.length`.\n- `isGateOpen(state, gate)`: true when every channel in `gate.requiredChannels` is in `state.activeChannels`.\n- `isBlocked(state, x, y)`: true when the tile is outside the room, holds a wall, a closed gate, a crate that is not carried, or a player.",
+      "acceptance_criteria": [
+        "`src/engine/state.ts` and `src/engine/input.ts` export the types and functions named in the task body with the exact field names.",
+        "`parseInputLog` rejects each listed malformed case with `ok: false`, and accepts a valid two-player log.",
+        "`createInitialState` places players on spawns, copies crates and initially-on switches as specified, and throws `RangeError` for 1 player or more players than spawns.",
+        "`isBlocked` is covered by tests for out of bounds, wall, closed gate, open gate, free crate, carried crate and player tiles."
+      ],
+      "scope_paths": [
+        "src/engine/state.ts",
+        "src/engine/input.ts",
+        "tests/engine/state.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/state.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/state.ts, src/engine/input.ts, tests/engine/state.test.ts: define the simulation state and input contract.",
+      "depends_on": [],
+      "tanduna_task_id": "tsk_e15df0e06045ad0ea7f5f9ec7ded3b54"
+    },
+    {
+      "id": "WR-Q14",
+      "title": "Give every game state a stable fingerprint",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "A short fingerprint of the game state lets two computers check they see the same room, lets tests compare whole games in one line, and later proves that a shared room was really solved. Without it, online play and verified rooms cannot be trusted.",
+      "instructions": "Create `src/engine/hash.ts` exporting:\n- `canonicalize(state: SimState): string`: JSON with a fixed key order containing `roomId` (not the whole room), `tick`, `players` (by seat), `crates` (sorted by id), `switchesOn`, `activeChannels` and `completed`.\n- `hashState(state: SimState): string`: 64-bit FNV-1a over the UTF-8 bytes of `canonicalize`, as 16 lowercase hex characters (use `BigInt`, no dependencies).\n\nTests: two states built with different key insertion order hash the same; moving one crate one tile changes the hash; a pinned expected hash for a small hand-built state guards against accidental format changes.",
+      "acceptance_criteria": [
+        "`hashState` returns 16 lowercase hex characters and is identical for equal states regardless of object key insertion order.",
+        "Changing any one of tick, a player position, a crate position, a switch or `completed` changes the hash (one test per field).",
+        "A golden test pins the hash of one hand-built state."
+      ],
+      "scope_paths": [
+        "src/engine/hash.ts",
+        "tests/engine/hash.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/hash.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/hash.ts, tests/engine/hash.test.ts: give every game state a stable fingerprint.",
+      "depends_on": [
+        "WR-Q13"
+      ],
+      "tanduna_task_id": "tsk_512e7764deb1c9f99044571e5ac9a63b"
+    },
+    {
+      "id": "WR-Q15",
+      "title": "Move players around the room and stop them at walls",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Walking is the first thing every player does, so it must feel predictable and never let two players overlap or pass through walls and closed gates. This quest makes the most basic verb of the game work for 2 to 4 players.",
+      "instructions": "Create `src/engine/movement.ts` exporting `applyMove(state, seat, direction): SimState`.\n- The player turns to face `direction` even when the move is blocked.\n- The player moves one tile when `isBlocked` is false for the target tile; otherwise stays.\n- A crate the player carries moves with them (its `x`/`y` always equal the carrier's).\n- The function returns a new state and leaves the input untouched.\n\nTests cover: free move in all four directions, wall, room edge, closed gate, open gate, another player, a free crate, carrying a crate, and two players trying to enter the same tile when called in seat order (seat 0 wins, seat 1 stays).",
+      "acceptance_criteria": [
+        "`applyMove` moves one tile into free tiles and refuses walls, room edges, closed gates, free crates and other players.",
+        "Facing updates even when the move is blocked, and a carried crate keeps the carrier's position.",
+        "The input state is unchanged after the call (checked with a deep-equal against a copy).",
+        "When seat 0 and seat 1 target the same tile in seat order, only seat 0 moves."
+      ],
+      "scope_paths": [
+        "src/engine/movement.ts",
+        "tests/engine/movement.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/movement.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/movement.ts, tests/engine/movement.test.ts: move players around the room and stop them at walls.",
+      "depends_on": [
+        "WR-Q13"
+      ],
+      "tanduna_task_id": "tsk_a66222b027d48c6ae83f834dcc51eb11"
+    },
+    {
+      "id": "WR-Q16",
+      "title": "Make plates and switches power gates through channels",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "The heart of every co-op puzzle is one player holding something down so another can pass. This quest makes plates, switches and gates talk to each other through the four channels, so rooms can ask friends to cooperate.",
+      "instructions": "Create `src/engine/signals.ts` exporting `computeActiveChannels(state): ChannelId[]` (sorted, unique).\n- A plate's channel is active while a player or a crate that is not carried stands on the plate's tile.\n- A switch's channel is active while the switch id is in `state.switchesOn`.\n- Two sources on the same channel: the channel is active if either is.\n\nTests cover: empty plate, plate under a player, plate under a free crate, plate under a carried crate (inactive), switch on and off, two sources on one channel, and a gate with `requiredChannels: [\"A\", \"B\"]` that opens (via `isGateOpen`) only when both are active.",
+      "acceptance_criteria": [
+        "`computeActiveChannels` returns the sorted unique active channels for every case listed in the task body.",
+        "A plate under a carried crate does not activate its channel.",
+        "A dual-channel gate is open only when both of its channels are active."
+      ],
+      "scope_paths": [
+        "src/engine/signals.ts",
+        "tests/engine/signals.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/signals.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/signals.ts, tests/engine/signals.test.ts: make plates and switches power gates through channels.",
+      "depends_on": [
+        "WR-Q13"
+      ],
+      "tanduna_task_id": "tsk_3c59c964eecc71271c1f81a0f4b1e23f"
+    },
+    {
+      "id": "WR-Q17",
+      "title": "Let players grab, carry, place and toss crates and flip switches",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Crates are how players help each other: one carries, another catches, and a crate can hold a plate down for the team. This quest adds the hands-on verbs of the game so rooms can be solved by passing objects around.",
+      "instructions": "Create `src/engine/carry.ts` exporting:\n- `applyGrab(state, seat): SimState`: when carrying, place the crate on the tile in front (the facing direction) if that tile is not blocked, otherwise do nothing; when not carrying, pick up a free crate standing on the tile in front.\n- `applyUse(state, seat): SimState`: when carrying, toss the crate up to 2 tiles forward, stopping before the first blocked tile (if the first tile in front is blocked, do nothing); when not carrying and a switch is on the tile in front, toggle its id in `switchesOn` (keep it sorted).\n\nWhen two players try to grab the same crate in seat order, the lower seat gets it. Tests cover each branch plus the competing grab.",
+      "acceptance_criteria": [
+        "Grab picks up a free crate in front, places a carried crate on a free tile in front, and does nothing when the front tile is blocked.",
+        "Use tosses a carried crate up to two tiles and stops before walls, closed gates, crates and players.",
+        "Use toggles a switch in front, keeping `switchesOn` sorted.",
+        "A competing grab between seat 0 and seat 1 gives the crate to seat 0 and leaves seat 1 empty-handed."
+      ],
+      "scope_paths": [
+        "src/engine/carry.ts",
+        "tests/engine/carry.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/carry.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/carry.ts, tests/engine/carry.test.ts: let players grab, carry, place and toss crates and flip switches.",
+      "depends_on": [
+        "WR-Q13"
+      ],
+      "tanduna_task_id": "tsk_5336fe74138bdbbd63af535be9412ec6"
+    },
+    {
+      "id": "WR-Q18",
+      "title": "Launch players and crates with springs",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Springs give rooms surprise and reach: a crate flies over a wall to a friend, or a player bounces up to a ledge. This quest adds the launcher so the second starter room can work.",
+      "instructions": "Create `src/engine/springs.ts` exporting `applySprings(state): SimState`.\n- For each spring piece in room order, a player or free crate standing on its tile at the start of the call moves up to 3 tiles in the spring's `direction`, stopping before the first blocked tile.\n- Each player or crate is launched at most once per call, even if it lands on another spring.\n- A carried crate is never launched on its own (it follows its carrier).\n\nTests cover: player launch, crate launch, launch stopped by a wall after 1 tile, landing on a second spring (no chain in the same call), and an empty spring.",
+      "acceptance_criteria": [
+        "A player or free crate on a spring moves up to 3 tiles in the spring's direction and stops before the first blocked tile.",
+        "Nothing is launched twice in one call, including when it lands on another spring.",
+        "Tests cover every case listed in the task body."
+      ],
+      "scope_paths": [
+        "src/engine/springs.ts",
+        "tests/engine/springs.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/springs.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/springs.ts, tests/engine/springs.test.ts: launch players and crates with springs.",
+      "depends_on": [
+        "WR-Q13"
+      ],
+      "tanduna_task_id": "tsk_a55f412837f9b22ffb2dfc471b883a31"
+    },
+    {
+      "id": "WR-Q19",
+      "title": "Run one game tick: inputs, completion and instant reset",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "This joins all the rules into one step the game, the server and the tests share, so a room plays exactly the same on every computer. It also adds the instant reset that lets friends recover from any mistake without losing their progress.",
+      "instructions": "Create `src/engine/sim.ts` exporting `step(state, inputs: TickInput[]): SimState`. Inputs for other ticks are ignored. Order inside one tick:\n1. If `state.completed`, only increase `tick`.\n2. If any input is `reset`, return `createInitialState(room, players.length)` with `tick` = old tick + 1.\n3. For each seat in ascending order: `up/down/left/right` call `applyMove`, `grab` calls `applyGrab`, `use` calls `applyUse`.\n4. `applySprings`, then `activeChannels = computeActiveChannels(state)`.\n5. `completed` becomes true when every channel in `room.exit.requiredChannels` is active and every player stands on the exit tile or one of its 8 neighbours.\n6. `tick` increases by 1.\n\nExport `EXIT_RADIUS = 1`. Tests: a tiny hand-built room solved in a few ticks, reset restoring the initial layout while keeping the tick count, completion not triggered with one player away, and inputs for the wrong tick ignored.",
+      "acceptance_criteria": [
+        "`step` applies the phases in the documented order and returns a new state.",
+        "Reset restores players, crates, switches and channels to the initial layout and increases the tick.",
+        "Completion requires the exit channels and every player within one tile of the exit, and stays true afterwards.",
+        "A hand-built test room is solved by a short scripted input list."
+      ],
+      "scope_paths": [
+        "src/engine/sim.ts",
+        "tests/engine/sim.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/sim.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/sim.ts, tests/engine/sim.test.ts: run one game tick: inputs, completion and instant reset.",
+      "depends_on": [
+        "WR-Q15",
+        "WR-Q16",
+        "WR-Q17",
+        "WR-Q18"
+      ],
+      "tanduna_task_id": "tsk_80892fcf2c087a49aaaa8840d4c6d2ab"
+    },
+    {
+      "id": "WR-Q20",
+      "title": "Replay a game from its input log and prove it is deterministic",
+      "wave": "W2",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Replays are how Wonder Relay proves a room can be solved, catches bugs and keeps online players in sync. This quest turns a list of inputs into the same game every time, and adds the check that guards it.",
+      "instructions": "Create `src/engine/replay.ts` exporting:\n- `replay(room, log: InputLog, extraTicks = 0): { finalState: SimState; hashes: string[] }`: start from `createInitialState(room, log.playerCount)`, step from tick 0 through the last input tick plus `extraTicks`, and record `hashState` after every step.\n- `checkDeterminism(room, log, runs = 3): boolean`: true when every run gives identical hash lists.\n\nTests: a solution log for the hand-built room in `tests/engine/sim.test.ts` replays to `completed`; three runs give identical hashes; changing one input changes the final hash; a log whose `roomId` differs from the room throws.",
+      "acceptance_criteria": [
+        "`replay` returns one hash per tick and the final state of the run.",
+        "`checkDeterminism` returns true for repeated runs of the same log.",
+        "Changing one input changes the final hash, and a mismatched `roomId` throws an error."
+      ],
+      "scope_paths": [
+        "src/engine/replay.ts",
+        "tests/engine/replay.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/replay.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/replay.ts, tests/engine/replay.test.ts: replay a game from its input log and prove it is deterministic.",
+      "depends_on": [
+        "WR-Q14",
+        "WR-Q19"
+      ],
+      "tanduna_task_id": "tsk_2dbe92c969df0bf85efdfda5fee91c79"
+    },
+    {
+      "id": "WR-Q21",
+      "title": "Build Room 1, The Counterweight Threshold, with a proven solution",
+      "wave": "W3",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Room 1 teaches the core idea of the game: one friend holds a plate so the other can fetch a crate, then the crate takes over. Building it as data with a scripted solution proves the first minute of play works before anyone draws a pixel.",
+      "instructions": "Create `src/content/rooms/room-1.ts` exporting `room1: RoomDefinition` and `room1Solution: InputLog` (2 players). Follow the layout described for Room 1 (The Counterweight Threshold) in `docs/design/three-room-adventure.md` and keep the room between 8x6 and 24x14 tiles.\n\nTests in `tests/content/room-1.test.ts`:\n- `validateRoomDefinition(room1)` returns `ok: true`.\n- `replay(room1, room1Solution).finalState.completed` is true within 600 ticks.\n- With an empty input log, the room is not completed after 600 ticks.\n- A one-player-only log (seat 1 idle) does not complete the room, proving it needs both players.\n\nAdd a short comment block at the top of the file describing the intended solution in plain words.",
+      "acceptance_criteria": [
+        "`room1` passes `validateRoomDefinition` and matches the Room 1 layout in the design spec.",
+        "`room1Solution` completes the room within 600 ticks via `replay`.",
+        "The room cannot be completed with no inputs or with only one player acting."
+      ],
+      "scope_paths": [
+        "src/content/rooms/room-1.ts",
+        "tests/content/room-1.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/content/room-1.test.ts",
+      "expected_deliverable": "One PR touching only src/content/rooms/room-1.ts, tests/content/room-1.test.ts: build room 1, the counterweight threshold, with a proven solution.",
+      "depends_on": [
+        "WR-Q20"
+      ],
+      "tanduna_task_id": "tsk_fd96d8739a4bbfffa0655d2ced59f797"
+    },
+    {
+      "id": "WR-Q22",
+      "title": "Build Room 2, The Spring Relay, with a proven solution",
+      "wave": "W3",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Room 2 adds the joy of throwing: one friend launches a crate across a wall to the other, who uses it to open the way back. It proves springs and crates combine into a real two-person puzzle.",
+      "instructions": "Create `src/content/rooms/room-2.ts` exporting `room2: RoomDefinition` and `room2Solution: InputLog` (2 players). Follow the layout described for Room 2 (The Spring Relay) in `docs/design/three-room-adventure.md` and keep the room between 8x6 and 24x14 tiles.\n\nTests in `tests/content/room-2.test.ts`:\n- `validateRoomDefinition(room2)` returns `ok: true`.\n- `replay(room2, room2Solution).finalState.completed` is true within 600 ticks.\n- With an empty input log, the room is not completed after 600 ticks.\n- The solution uses at least one spring launch of a crate (assert a crate changes chamber in a single tick).\n\nAdd a short comment block at the top of the file describing the intended solution in plain words.",
+      "acceptance_criteria": [
+        "`room2` passes `validateRoomDefinition` and matches the Room 2 layout in the design spec.",
+        "`room2Solution` completes the room within 600 ticks via `replay` and launches a crate with a spring.",
+        "The room cannot be completed with no inputs."
+      ],
+      "scope_paths": [
+        "src/content/rooms/room-2.ts",
+        "tests/content/room-2.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/content/room-2.test.ts",
+      "expected_deliverable": "One PR touching only src/content/rooms/room-2.ts, tests/content/room-2.test.ts: build room 2, the spring relay, with a proven solution.",
+      "depends_on": [
+        "WR-Q20"
+      ],
+      "tanduna_task_id": "tsk_748fedb665eb247cac29013adf78c063"
+    },
+    {
+      "id": "WR-Q23",
+      "title": "Build Room 3, The Synchronized Workshop, with a proven solution",
+      "wave": "W3",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Room 3 is the finale: both friends must act at once on different channels to open the vault. It proves the game can build to a satisfying ending and sets up the invitation to remix.",
+      "instructions": "Create `src/content/rooms/room-3.ts` exporting `room3: RoomDefinition` and `room3Solution: InputLog` (2 players). Follow the layout described for Room 3 (The Synchronized Workshop) in `docs/design/three-room-adventure.md` and keep the room between 8x6 and 24x14 tiles.\n\nTests in `tests/content/room-3.test.ts`:\n- `validateRoomDefinition(room3)` returns `ok: true`.\n- `replay(room3, room3Solution).finalState.completed` is true within 600 ticks.\n- With an empty input log, the room is not completed after 600 ticks.\n- The exit requires channels A and B; assert both are active on the tick the room completes.\n\nAdd a short comment block at the top of the file describing the intended solution in plain words.",
+      "acceptance_criteria": [
+        "`room3` passes `validateRoomDefinition` and matches the Room 3 layout in the design spec, with an exit requiring channels A and B.",
+        "`room3Solution` completes the room within 600 ticks via `replay`.",
+        "The room cannot be completed with no inputs."
+      ],
+      "scope_paths": [
+        "src/content/rooms/room-3.ts",
+        "tests/content/room-3.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/content/room-3.test.ts",
+      "expected_deliverable": "One PR touching only src/content/rooms/room-3.ts, tests/content/room-3.test.ts: build room 3, the synchronized workshop, with a proven solution.",
+      "depends_on": [
+        "WR-Q20"
+      ],
+      "tanduna_task_id": "tsk_44b214b86c829079d36b929e5b34b140"
+    },
+    {
+      "id": "WR-Q24",
+      "title": "Chain the three rooms into the starter adventure",
+      "wave": "W3",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Players should flow from one room to the next and keep their progress when they reset a room. This quest turns three separate rooms into one short adventure, The Clockwork Relay.",
+      "instructions": "Create `src/content/adventure.ts` exporting:\n- `starterAdventure = { id: \"clockwork-relay\", title: \"The Clockwork Relay\", rooms: [room1, room2, room3] }`.\n- `interface AdventureProgress { roomIndex: number; completedRoomIds: string[] }` and `startAdventure(): AdventureProgress`.\n- `completeRoom(progress, roomId): AdventureProgress`: records the room once and moves to the next index; completing the last room sets `roomIndex` to `rooms.length` (finished).\n- `isFinished(progress): boolean`.\n\nTests: the three rooms in order, duplicate completion ignored, wrong room id ignored, finished after room 3.",
+      "acceptance_criteria": [
+        "`starterAdventure` lists room 1, 2 and 3 in order with the title The Clockwork Relay.",
+        "`completeRoom` advances once per room, ignores duplicates and mismatched ids, and finishes after the third room.",
+        "Functions are pure and tested."
+      ],
+      "scope_paths": [
+        "src/content/adventure.ts",
+        "tests/content/adventure.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/content/adventure.test.ts",
+      "expected_deliverable": "One PR touching only src/content/adventure.ts, tests/content/adventure.test.ts: chain the three rooms into the starter adventure.",
+      "depends_on": [
+        "WR-Q21",
+        "WR-Q22",
+        "WR-Q23"
+      ],
+      "tanduna_task_id": "tsk_3b227a6bc611a9b87dda03ee285221a7"
+    },
+    {
+      "id": "WR-Q25",
+      "title": "Prove every starter room recovers from mistakes with one reset",
+      "wave": "W3",
+      "milestone": "M1",
+      "difficulty": "medium",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Friends must never get stuck and have to restart the whole game. This quest scripts a real mistake in each room, such as a crate thrown into a corner, and proves one reset brings the room back to a solvable state.",
+      "instructions": "Create `tests/content/softlock.test.ts`. For each starter room write a short input log that makes a mistake listed in `docs/design/paperplay-protocol.md` (WR-Q01) or, if that file is not merged yet, one of: trapped crate, players split by a closed gate, crate thrown out of reach. Then append a `reset` input followed by the room's solution shifted to start after the reset. Assert the room completes, and that the state right after the reset hashes the same as a fresh `createInitialState` except for the tick.",
+      "acceptance_criteria": [
+        "Each of the three rooms has at least one scripted mistake followed by a reset and its solution, and completes.",
+        "The state right after reset matches a fresh initial state except for the tick.",
+        "Each mistake is named in a test description in plain words."
+      ],
+      "scope_paths": [
+        "tests/content/softlock.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/content/softlock.test.ts",
+      "expected_deliverable": "One PR touching only tests/content/softlock.test.ts: prove every starter room recovers from mistakes with one reset.",
+      "depends_on": [
+        "WR-Q24"
+      ],
+      "tanduna_task_id": "tsk_79dcb1c0dd4b1e13d2efa150267d21b9"
+    },
+    {
+      "id": "WR-Q26",
+      "title": "Keep the engine fast enough for phones and servers",
+      "wave": "W3",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "A room must run smoothly on an old phone and a server must host many rooms at once. This quest adds a speed check so a slow change is caught before players feel it.",
+      "instructions": "Create `tests/engine/budget.test.ts`. Build a 40x24 room with 4 spawns and 128 pieces (walls, crates, plates, springs, gates, switches), generate 10000 ticks of inputs for 4 players with a small seeded generator written in the test (no `Math.random`), and assert that `replay` finishes in under 3 seconds and that two runs give the same final hash. Print the measured time with `console.info` so CI logs show the trend.",
+      "acceptance_criteria": [
+        "The test builds a maximum-size room (40x24, 128 pieces, 4 players) that passes `validateRoomDefinition`.",
+        "10000 ticks replay in under 3 seconds on the CI runner and two runs give the same final hash.",
+        "Inputs come from a seeded generator, not `Math.random`."
+      ],
+      "scope_paths": [
+        "tests/engine/budget.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/budget.test.ts",
+      "expected_deliverable": "One PR touching only tests/engine/budget.test.ts: keep the engine fast enough for phones and servers.",
+      "depends_on": [
+        "WR-Q20"
+      ],
+      "tanduna_task_id": "tsk_66c06db9b95d0b6be03ae75e45b0e194"
+    },
+    {
+      "id": "WR-Q27",
+      "title": "Write the visual style guide for the game board",
+      "wave": "W3",
+      "milestone": "M2",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": true,
+      "objective": "Contributors who draw pieces, menus and screens need one shared look so the game feels made by one hand. This guide turns the project images and the accessible symbols into rules anyone can follow.",
+      "instructions": "Create `docs/design/visual-style.md` with these sections: `## Mood`, `## Palette`, `## Pieces`, `## Players`, `## Motion`, `## Sizes and scaling`, `## Do and do not`. Base it on the shared visual language of the images in `docs/assets/` (warm paper-cut toybox, deep teal, amber, coral, cream, charcoal outlines, round faceless toy figures) and on the channel symbols in `docs/design/three-room-adventure.md` (and `docs/design/accessibility-symbols.md` when merged). Give hex values, outline widths in pixels at a 32-pixel tile, and how each piece looks in each state. No new image files.",
+      "acceptance_criteria": [
+        "The guide has all seven sections named in the task body.",
+        "Every piece kind (wall, crate, plate, spring, gate, switch, exit) has a described look for each of its states.",
+        "Colors are given as hex values and never carry meaning alone (each state also changes shape or pattern)."
+      ],
+      "scope_paths": [
+        "docs/design/visual-style.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && python3 -c \"t=open('docs/design/visual-style.md').read(); assert all(h in t for h in ['## Mood','## Palette','## Pieces','## Players','## Motion','## Sizes and scaling','## Do and do not'])\"",
+      "expected_deliverable": "One PR touching only docs/design/visual-style.md: write the visual style guide for the game board.",
+      "depends_on": [],
+      "tanduna_task_id": "tsk_1b78b6455b1a700c9f5212bafb74fc1a"
+    },
+    {
+      "id": "WR-Q28",
+      "title": "Print any room as text for tests and bug reports",
+      "wave": "W3",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "When a test fails or a player reports a bug, a picture of the room in plain text makes the problem obvious in seconds. This small tool helps every contributor debug the engine without a browser.",
+      "instructions": "Create `src/engine/ascii.ts` exporting `renderAscii(state: SimState): string`: one line per row, one character per tile. Legend (export it as `ASCII_LEGEND`): `#` wall, `C` free crate, `_` plate, `^ v < >` spring by direction, `|` closed gate, `:` open gate, `s`/`S` switch off/on, `E` exit, `1`-`4` players (a player carrying a crate is shown as the player), `.` floor. Players draw over everything; crates over plates and springs. Tests: a golden string for a small room and the same room after a few steps.",
+      "acceptance_criteria": [
+        "`renderAscii` returns one line per row with the exact characters of the exported legend.",
+        "Golden tests cover a room before and after steps that open a gate and move a crate.",
+        "Drawing priority (players, then crates, then pieces) is tested."
+      ],
+      "scope_paths": [
+        "src/engine/ascii.ts",
+        "tests/engine/ascii.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/engine/ascii.test.ts",
+      "expected_deliverable": "One PR touching only src/engine/ascii.ts, tests/engine/ascii.test.ts: print any room as text for tests and bug reports.",
+      "depends_on": [
+        "WR-Q13"
+      ],
+      "tanduna_task_id": "tsk_1fe6994b983faa95a2f63a7a43384b7c"
+    },
+    {
+      "id": "WR-Q29",
+      "title": "Draw the room, pieces and players on the canvas",
+      "wave": "W4",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "This is the moment the game becomes visible: walls, crates, plates, springs, gates and players drawn on the page from the live game state. Everything else in the browser builds on it.",
+      "instructions": "Create `src/client/render.ts` exporting `interface CanvasLike` (the subset of `CanvasRenderingContext2D` you use: `fillStyle`, `strokeStyle`, `lineWidth`, `fillRect`, `strokeRect`, `beginPath`, `moveTo`, `lineTo`, `arc`, `closePath`, `fill`, `stroke`, `setLineDash`, `save`, `restore`) and `renderRoom(ctx: CanvasLike, state: SimState, opts: { tileSize: number; palette: Palette })`.\n- Draw order: floor, plates and exit, wires from plates and switches to gates, walls and gates, springs and switches, crates, players.\n- Every piece state differs by shape, not only color (closed gate shows bars, open gate shows an empty frame; switch lever angle shows on/off).\n- Define `Palette` in the same file with default values from the style guide (WR-Q27) or the cover image colors.\n\nTests use a fake context that records calls and assert draw order, the number of crates and players drawn, and that an open and a closed gate produce different shapes.",
+      "acceptance_criteria": [
+        "`renderRoom` draws every piece kind and every player from a `SimState` using only the `CanvasLike` interface.",
+        "Draw order follows the task body and is asserted with a recording fake context.",
+        "Open and closed gates, and on and off switches, draw different shapes, not just different colors."
+      ],
+      "scope_paths": [
+        "src/client/render.ts",
+        "tests/client/render.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/render.test.ts",
+      "expected_deliverable": "One PR touching only src/client/render.ts, tests/client/render.test.ts: draw the room, pieces and players on the canvas.",
+      "depends_on": [
+        "WR-Q19"
+      ],
+      "tanduna_task_id": "tsk_af1cf50b17d10af12d72d313638d074a"
+    },
+    {
+      "id": "WR-Q30",
+      "title": "Draw channel symbols and wire patterns so color is never needed",
+      "wave": "W4",
+      "milestone": "M2",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": true,
+      "objective": "About one in twelve men cannot tell some colors apart, so every channel must also have its own shape and line pattern. This quest draws them so every player can read which plate opens which gate.",
+      "instructions": "Create `src/client/glyphs.ts` exporting `drawChannelGlyph(ctx, channel, cx, cy, size)` (A circle, B triangle, C square, D diamond, matching `docs/design/three-room-adventure.md` and the tokens from WR-Q02 when merged) and `wireDash(channel): number[]` (A solid `[]`, B dashed, C dotted, D dash-dot). Use the `CanvasLike` interface from WR-Q29 if merged, otherwise declare the same minimal interface locally. Tests assert four different shapes (by recorded path calls) and four different dash arrays.",
+      "acceptance_criteria": [
+        "Each channel A-D draws a distinct shape and uses a distinct dash pattern.",
+        "The mapping matches the channel table in the design spec.",
+        "Tests assert both the shapes and the dash arrays."
+      ],
+      "scope_paths": [
+        "src/client/glyphs.ts",
+        "tests/client/glyphs.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/glyphs.test.ts",
+      "expected_deliverable": "One PR touching only src/client/glyphs.ts, tests/client/glyphs.test.ts: draw channel symbols and wire patterns so color is never needed.",
+      "depends_on": [
+        "WR-Q02 (accessible symbols) is helpful but not required."
+      ],
+      "tanduna_task_id": "tsk_ab6991604d7a74444ac2ebcde061fd5a"
+    },
+    {
+      "id": "WR-Q31",
+      "title": "Load the accessible color tokens and check their contrast in tests",
+      "wave": "W4",
+      "milestone": "M2",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": true,
+      "objective": "Colors chosen in a design document drift once code copies them by hand. Loading the token file directly and testing contrast keeps the board readable for low-vision players as the look evolves.",
+      "instructions": "Create `src/client/tokens.ts` that imports `docs/design/accessibility-tokens.json` (from WR-Q02), validates its shape at load, and exports typed tokens plus `contrastRatio(hexA, hexB): number` (WCAG 2.x relative luminance). Tests: `contrastRatio('#000000', '#ffffff')` is 21; every game-object color reaches at least 3:1 against the floor color, and every text color at least 4.5:1 against its background.",
+      "acceptance_criteria": [
+        "`tokens.ts` imports the token JSON and fails loudly on a malformed file.",
+        "`contrastRatio` matches the WCAG formula (black on white is 21).",
+        "Tests enforce 3:1 for game objects against the floor and 4.5:1 for text."
+      ],
+      "scope_paths": [
+        "src/client/tokens.ts",
+        "tests/client/tokens.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/tokens.test.ts",
+      "expected_deliverable": "One PR touching only src/client/tokens.ts, tests/client/tokens.test.ts: load the accessible color tokens and check their contrast in tests.",
+      "depends_on": [
+        "WR-Q02 (accessible color tokens) must be merged first."
+      ],
+      "tanduna_task_id": "tsk_35eb8b87a43fe73b0f4b18d9a3459b9a"
+    },
+    {
+      "id": "WR-Q32",
+      "title": "Run the game at a steady pace and read two players from one keyboard",
+      "wave": "W4",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Two friends on one laptop is the fastest way to start playing. This quest gives the game a steady heartbeat that is the same on fast and slow computers, and turns key presses into inputs for two players.",
+      "instructions": "Create:\n- `src/client/loop.ts` exporting `createFixedStepLoop({ tickMs, onTick, now, schedule })`: accumulates elapsed time from the injected `now()`, runs whole ticks of `tickMs` (default 50), caps catch-up at 5 ticks per frame, and exposes `start()`/`stop()`.\n- `src/client/keyboard.ts` exporting `createKeyboardInput(defaultBindings)` with `keyDown(code)`, `keyUp(code)` and `readTick(tick): TickInput[]`. Defaults: seat 0 `KeyW/KeyA/KeyS/KeyD`, grab `KeyF`, use `KeyG`; seat 1 arrows, grab `Period`, use `Slash`; `KeyR` resets. A held direction repeats every tick; grab and use fire once per press.\n\nTests use a fake clock and fake key events; no real timers.",
+      "acceptance_criteria": [
+        "The loop runs exactly floor(elapsed / tickMs) ticks, capped at 5 per frame, with a fake clock.",
+        "Keyboard input produces at most one `TickInput` per seat per tick with the default bindings in the task body.",
+        "Grab and use fire once per key press; directions repeat while held."
+      ],
+      "scope_paths": [
+        "src/client/loop.ts",
+        "src/client/keyboard.ts",
+        "tests/client/loop.test.ts",
+        "tests/client/keyboard.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/loop.test.ts tests/client/keyboard.test.ts",
+      "expected_deliverable": "One PR touching only src/client/loop.ts, src/client/keyboard.ts, tests/client/loop.test.ts, tests/client/keyboard.test.ts: run the game at a steady pace and read two players from one keyboard.",
+      "depends_on": [
+        "WR-Q19"
+      ],
+      "tanduna_task_id": "tsk_7a54128befe5630436f1db5a051afdc0"
     },
     {
       "id": "WR-Q06",
-      "title": "Implement keyboard remapping and toggle-grab assist mode",
+      "title": "Let players remap keys and carry crates without holding a key",
+      "wave": "W4",
       "milestone": "M2",
       "difficulty": "medium",
+      "size": "M",
       "good_first_issue": false,
-      "objective": "Support full key remapping for Player 1 and Player 2 plus a toggle-grab assist option so players never have to hold down a key continuously to carry contraption pieces.",
+      "objective": "Some players cannot hold a key down for long, and some keyboards make the default keys awkward. Remapping and a toggle-grab assist let everyone play comfortably, which is part of making the game for everyone from the start.",
+      "instructions": "Create `src/client/bindings.ts` exporting `Bindings` (per seat: up, down, left, right, grab, use; plus a shared reset), `DEFAULT_BINDINGS` (same keys as WR-Q32), `rebind(bindings, seat, action, code): Bindings` (when the key is already used, swap the two actions so no action is ever left unbound), `serializeBindings` and `parseBindings(text): Bindings` (falls back to defaults on malformed JSON or unknown keys), and `grabMode: \"hold\" | \"toggle\"` per seat. In hold mode releasing grab places the crate; in toggle mode one press picks up and the next press places. Integrate with `keyboard.ts` only through its public options; do not edit `keyboard.ts`.",
       "acceptance_criteria": [
-        "Rebinding a key rejects or cleanly swaps conflicting bindings without leaving an action unbound.",
-        "Toggle-grab assist lets press-once pick up a crate and press-again release it, verified via deterministic input sequences.",
-        "Bindings serialize/deserialize cleanly with safe fallback on malformed JSON."
+        "Rebinding to an already used key swaps the two actions and never leaves an action unbound.",
+        "Toggle-grab picks up with one press and places with the next; hold mode places on release; both verified with scripted key sequences.",
+        "Malformed or unknown saved bindings fall back to defaults without throwing."
       ],
       "scope_paths": [
-        "src/client/input.ts",
-        "tests/input.test.ts"
+        "src/client/bindings.ts",
+        "tests/client/bindings.test.ts"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/input.test.ts",
-      "expected_deliverable": "Remapping and assist-mode logic in src/client/input.ts with unit tests in tests/input.test.ts.",
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/bindings.test.ts",
+      "expected_deliverable": "One PR touching only src/client/bindings.ts, tests/client/bindings.test.ts: let players remap keys and carry crates without holding a key.",
       "depends_on": [
-        "M2 Canvas client (src/client/input.ts)"
-      ]
+        "WR-Q32"
+      ],
+      "tanduna_task_id": "tsk_e76ad3aa1ebf3f016b00932e0d8083f0"
+    },
+    {
+      "id": "WR-Q33",
+      "title": "Show room name, channel lights, reset hint and a completion banner",
+      "wave": "W4",
+      "milestone": "M2",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Players need to know where they are, which channels are on and how to undo a mistake, without reading a manual. A small heads-up display gives that at a glance in English or Spanish.",
+      "instructions": "Create `src/client/strings.ts` exporting `t(key, params?, locale?)` backed by `docs/i18n/en.json` and `docs/i18n/es.json` (WR-Q04), falling back to English and then to the key. Create `src/client/hud.ts` exporting `buildHud(state, t): HudModel` (room title, list of the four channels with on/off and glyph, reset hint, completion banner when `completed`) and `drawHud(ctx, model)`. Tests cover the model for a fresh room, a room with channel A on, a completed room, and the Spanish locale.",
+      "acceptance_criteria": [
+        "`buildHud` returns room title, four channel indicators, reset hint and a banner only when completed.",
+        "`t` falls back to English and then to the key, and Spanish strings appear with the Spanish locale.",
+        "Channel indicators show the glyph as well as on/off, never color alone."
+      ],
+      "scope_paths": [
+        "src/client/hud.ts",
+        "src/client/strings.ts",
+        "tests/client/hud.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/hud.test.ts",
+      "expected_deliverable": "One PR touching only src/client/hud.ts, src/client/strings.ts, tests/client/hud.test.ts: show room name, channel lights, reset hint and a completion banner.",
+      "depends_on": [
+        "WR-Q29",
+        "WR-Q04 (English and Spanish strings) must be merged first."
+      ],
+      "tanduna_task_id": "tsk_66a8c5071af687afba0cea0650c68042"
+    },
+    {
+      "id": "WR-Q34",
+      "title": "Make the web page playable from the first room to the last",
+      "wave": "W4",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "This is the first time anyone can open the page and play the whole starter adventure with a friend. It ties the engine, drawing, keyboard and HUD into one experience.",
+      "instructions": "Create `src/client/app.ts` exporting `startApp({ canvas, root, now, schedule, addKeyListener })` and a testable `createGame()` with `tick(inputs)` that steps the current room, and 40 ticks after completion moves to the next room via `completeRoom`. After room 3 show a finish screen. Keep `root.dataset.roomId` set to the current room id and `root.dataset.finished` to `\"true\"` at the end (the browser test relies on it). Update `src/main.ts` to call `startApp`, and `index.html` only if the canvas needs resizing. Tests drive `createGame()` with each room's solution and assert it reaches room 2, room 3 and the finish.",
+      "acceptance_criteria": [
+        "Opening the page starts room 1, and finishing a room moves to the next after 40 ticks.",
+        "Feeding the three room solutions through `createGame().tick` reaches the finish state in tests.",
+        "`root.dataset.roomId` and `root.dataset.finished` reflect progress."
+      ],
+      "scope_paths": [
+        "src/main.ts",
+        "src/client/app.ts",
+        "index.html",
+        "tests/client/app.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/app.test.ts && npm run build",
+      "expected_deliverable": "One PR touching only src/main.ts, src/client/app.ts, index.html, tests/client/app.test.ts: make the web page playable from the first room to the last.",
+      "depends_on": [
+        "WR-Q24",
+        "WR-Q29",
+        "WR-Q32",
+        "WR-Q33"
+      ],
+      "tanduna_task_id": "tsk_86642dd2936b459bd1b0da91051582a3"
+    },
+    {
+      "id": "WR-Q35",
+      "title": "Test the game in a real browser on every change",
+      "wave": "W4",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Unit tests cannot catch a blank page or a broken key handler. A browser test that actually plays room 1 protects the first minute every new player sees.",
+      "instructions": "Add Playwright as a dev dependency and an `e2e` script in `package.json`. Create `playwright.config.ts` (Chromium only, `webServer` runs `npm run build && npx vite preview --port 4173`) and `tests/e2e/room-1.spec.ts` that opens the page, presses the keys of `room1Solution` tick by tick, and waits for `#app[data-room-id]` to change to room 2. Keep e2e files named `*.spec.ts` so Vitest does not pick them up. Do not edit `.github/`; a maintainer wires the job into CI.",
+      "acceptance_criteria": [
+        "`npm run e2e` runs Playwright in Chromium against a production build.",
+        "The spec plays room 1 with key presses and observes the move to room 2.",
+        "`npm test` (Vitest) does not run the e2e spec."
+      ],
+      "scope_paths": [
+        "package.json",
+        "package-lock.json",
+        "playwright.config.ts",
+        "tests/e2e/room-1.spec.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm ci && npx playwright install --with-deps chromium && npm run e2e",
+      "expected_deliverable": "One PR touching only package.json, package-lock.json, playwright.config.ts, tests/e2e/room-1.spec.ts: test the game in a real browser on every change.",
+      "depends_on": [
+        "WR-Q34"
+      ],
+      "tanduna_task_id": "tsk_ec81fa80c98d572b1db3fc71d96d00dc"
+    },
+    {
+      "id": "WR-Q36",
+      "title": "Define the messages players and the server exchange",
+      "wave": "W5",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Online play needs one small, strict language between browsers and the server. Strict checking keeps a bad or hostile message from breaking a room for everyone.",
+      "instructions": "Create `src/net/protocol.ts` exporting `PROTOCOL_VERSION = 1`, the message types and `encode(msg): string` / `decode(raw: string): { ok: true; msg } | { ok: false; code }`.\n- Client to server: `hello { version }`, `create {}`, `join { code }`, `rejoin { code, token }`, `input { seq, action }`, `ping { t }`.\n- Server to client: `welcome { seat, code, token, roomId }`, `snapshot { tick, hash, state }`, `error { code }`, `pong { t }`.\n- `decode` rejects messages over 64 KB (`TOO_LARGE`), invalid JSON (`BAD_JSON`), unknown `type` (`UNKNOWN_TYPE`), wrong field types (`BAD_FIELD`) and `__proto__`/`constructor` keys (`UNSAFE_KEY`).\n\nTests: round trip for every message type and every rejection code.",
+      "acceptance_criteria": [
+        "Every message type round-trips through `encode`/`decode` unchanged.",
+        "Each rejection code in the task body has a test.",
+        "`decode` never throws, whatever string it receives."
+      ],
+      "scope_paths": [
+        "src/net/protocol.ts",
+        "tests/net/protocol.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/net/protocol.test.ts",
+      "expected_deliverable": "One PR touching only src/net/protocol.ts, tests/net/protocol.test.ts: define the messages players and the server exchange.",
+      "depends_on": [
+        "WR-Q13"
+      ],
+      "tanduna_task_id": "tsk_70e13e6c6beaaac62607d3e9802c93f2"
+    },
+    {
+      "id": "WR-Q37",
+      "title": "Build the server that owns the true state of each room",
+      "wave": "W5",
+      "milestone": "M2",
+      "difficulty": "hard",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "When the server decides what happened, two friends never see different rooms and nobody can cheat their way through. This is the core of fair online co-op.",
+      "instructions": "Create `src/server/room-server.ts` exporting `class RoomServer` with `addPlayer(clientId): seat`, `removePlayer(clientId)`, `receiveInput(clientId, seq, action)` and `tick(): Array<{ clientId; snapshot }>`.\n- Inputs are applied on the next tick, at most one per seat per tick (the latest received wins).\n- Duplicate or older `seq` values from a client are ignored.\n- Every tick runs `step` and returns a snapshot (`tick`, `hashState`, state) for every connected client.\n- The server owns time: tests call `tick()` directly; no timers in this class.\n\nTests with two in-memory clients: both receive identical hashes every tick; duplicated inputs do not double-move; the room completes exactly once.",
+      "acceptance_criteria": [
+        "`RoomServer` applies each client's newest input once on the next tick and ignores duplicate or older sequence numbers.",
+        "Both clients receive identical snapshot hashes every tick in tests.",
+        "Completion is reported exactly once even when completion inputs are duplicated."
+      ],
+      "scope_paths": [
+        "src/server/room-server.ts",
+        "tests/server/room-server.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/server/room-server.test.ts",
+      "expected_deliverable": "One PR touching only src/server/room-server.ts, tests/server/room-server.test.ts: build the server that owns the true state of each room.",
+      "depends_on": [
+        "WR-Q19",
+        "WR-Q36"
+      ],
+      "tanduna_task_id": "tsk_a8439e2aa384cc4f3e3381e269236cf6"
+    },
+    {
+      "id": "WR-Q38",
+      "title": "Create rooms with a four-letter code and fill seats",
+      "wave": "W5",
+      "milestone": "M2",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "A short code you can read out loud is the easiest way to bring a friend into your room. This quest makes codes that are hard to mistype and keeps seats fair.",
+      "instructions": "Create `src/server/lobby.ts` exporting `class Lobby` with an injected random source: `create(): { code }` makes a 4-letter code from `ABCDEFGHJKLMNPQRSTUVWXYZ` (no I or O) that is not in use; `join(code, clientId)` returns the lowest free seat or an error `UNKNOWN_ROOM` / `ROOM_FULL` (4 seats); `leave(code, clientId)`; empty rooms are removed. Codes are case-insensitive on join.",
+      "acceptance_criteria": [
+        "Codes are 4 letters from the alphabet in the task body and never collide with a live room.",
+        "`join` gives the lowest free seat and returns `UNKNOWN_ROOM` or `ROOM_FULL` as appropriate.",
+        "Lowercase codes join the same room and empty rooms are removed."
+      ],
+      "scope_paths": [
+        "src/server/lobby.ts",
+        "tests/server/lobby.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/server/lobby.test.ts",
+      "expected_deliverable": "One PR touching only src/server/lobby.ts, tests/server/lobby.test.ts: create rooms with a four-letter code and fill seats.",
+      "depends_on": [
+        "WR-Q36"
+      ],
+      "tanduna_task_id": "tsk_54556df4a248f0498e7d79267754e1e2"
+    },
+    {
+      "id": "WR-Q39",
+      "title": "Keep each browser in step with the server",
+      "wave": "W5",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Each player's browser must send key presses reliably and show the room the server says is true. This quest is the browser half of online play.",
+      "instructions": "Create `src/net/client-session.ts` exporting `class ClientSession` built on an injected transport (`send(text)`, `onMessage(cb)`): `sendInput(action)` assigns increasing `seq` numbers and keeps unacknowledged inputs; `handle(text)` decodes server messages; a `snapshot` replaces the local state only when its `tick` is newer; `welcome` stores seat, code and token; errors are exposed as `lastError`. No client-side prediction in v0.1.\n\nTests with a fake transport: sequence numbers increase, old snapshots are ignored, malformed messages set `lastError` without throwing.",
+      "acceptance_criteria": [
+        "Inputs carry strictly increasing sequence numbers.",
+        "Only snapshots newer than the current tick replace the local state.",
+        "Malformed or unknown server messages are reported without throwing."
+      ],
+      "scope_paths": [
+        "src/net/client-session.ts",
+        "tests/net/client-session.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/net/client-session.test.ts",
+      "expected_deliverable": "One PR touching only src/net/client-session.ts, tests/net/client-session.test.ts: keep each browser in step with the server.",
+      "depends_on": [
+        "WR-Q36"
+      ],
+      "tanduna_task_id": "tsk_e3d8a9d88454bed1e8a7eb20b87ef283"
+    },
+    {
+      "id": "WR-Q40",
+      "title": "Serve rooms over WebSockets with one command",
+      "wave": "W5",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Friends need a real server to meet on. This quest puts the lobby and room server behind WebSockets and adds one command to run it locally.",
+      "instructions": "Add the `ws` package and a `server` script to `package.json`. Create `src/server/ws-server.ts` exporting `startServer({ port, tickMs }): Promise<{ port; close() }>` that wires `protocol`, `Lobby` and one `RoomServer` per room, ticking every `tickMs` (default 50), and `src/server/main.ts` that starts it on `PORT` or 8787. Tests start the server on port 0, connect two `ws` clients, create and join a room, and receive matching snapshots; close everything after each test.",
+      "acceptance_criteria": [
+        "`npm run server` starts a WebSocket server on `PORT` or 8787.",
+        "Two test clients create and join a room and receive matching snapshot hashes.",
+        "Tests close the server and clients so the run exits cleanly."
+      ],
+      "scope_paths": [
+        "package.json",
+        "package-lock.json",
+        "src/server/ws-server.ts",
+        "src/server/main.ts",
+        "tests/server/ws-server.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/server/ws-server.test.ts",
+      "expected_deliverable": "One PR touching only package.json, package-lock.json, src/server/ws-server.ts, src/server/main.ts, tests/server/ws-server.test.ts: serve rooms over websockets with one command.",
+      "depends_on": [
+        "WR-Q37",
+        "WR-Q38"
+      ],
+      "tanduna_task_id": "tsk_a8b3aa917f4fbe8a6d1586e46ef641ab"
+    },
+    {
+      "id": "WR-Q41",
+      "title": "Let a player who lost connection rejoin the same seat",
+      "wave": "W5",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Wi-Fi drops in the middle of a puzzle should not end the evening. This quest keeps a dropped player's seat for 30 seconds and puts them back exactly where they were.",
+      "instructions": "Create `src/server/rejoin.ts` exporting `class SeatReservations` with an injected clock: `issueToken(code, seat)` returns a random token; `markDisconnected(code, seat)`; `rejoin(code, token)` returns the seat if within 30 seconds of disconnect, otherwise `REJOIN_EXPIRED`; unknown tokens return `REJOIN_INVALID`. While disconnected, the player's avatar stays still and keeps any carried crate. Tests use a fake clock.",
+      "acceptance_criteria": [
+        "A player who rejoins within 30 seconds gets the same seat back.",
+        "After 30 seconds the seat is released and rejoin returns `REJOIN_EXPIRED`; a wrong token returns `REJOIN_INVALID`.",
+        "Tests use an injected clock, never real time."
+      ],
+      "scope_paths": [
+        "src/server/rejoin.ts",
+        "tests/server/rejoin.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/server/rejoin.test.ts",
+      "expected_deliverable": "One PR touching only src/server/rejoin.ts, tests/server/rejoin.test.ts: let a player who lost connection rejoin the same seat.",
+      "depends_on": [
+        "WR-Q37",
+        "WR-Q38"
+      ],
+      "tanduna_task_id": "tsk_2dea367e2d3ecf97df4ec4caa2f93dec"
     },
     {
       "id": "WR-Q07",
-      "title": "Build deterministic network-chaos tests for authoritative co-op sync",
+      "title": "Prove online play survives lag, repeats and dropped connections",
+      "wave": "W5",
       "milestone": "M2",
-      "difficulty": "medium",
+      "difficulty": "hard",
+      "size": "M",
       "good_first_issue": false,
-      "objective": "Stress-test the authoritative co-op sync protocol against duplicated packets, out-of-order inputs, competing grabs, and mid-puzzle disconnects without diverging or double-completing rooms.",
+      "objective": "Real networks repeat, reorder and lose messages. These tests prove two friends still see the same room and finish it exactly once when the network misbehaves.",
+      "instructions": "Create `tests/net/chaos.test.ts` connecting two `ClientSession`s to one `RoomServer` through an in-memory network you write in the test, with a seeded generator that duplicates, delays and reorders messages. Cases: room 1 solved under 20% duplication and reordering completes exactly once; a client disconnecting mid-carry and rejoining (via `SeatReservations`) converges to the server hash; 50 seeds all converge. No real timers.",
       "acceptance_criteria": [
-        "Simulates two independent clients with duplicated and reordered input packets and asserts exactly one room completion.",
-        "Simulates a client disconnecting mid-carry and reconnecting, proving exact convergence with the authoritative snapshot.",
-        "Runs deterministically with zero flaky wall-clock timers."
+        "Two clients with duplicated and reordered messages finish room 1 with exactly one completion.",
+        "A client that disconnects while carrying a crate and rejoins ends with the server's hash.",
+        "Runs over 50 seeds deterministically with no wall-clock timers."
       ],
       "scope_paths": [
-        "tests/sync-chaos.test.ts"
+        "tests/net/chaos.test.ts"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/sync-chaos.test.ts",
-      "expected_deliverable": "Deterministic sync resilience test suite in tests/sync-chaos.test.ts.",
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/net/chaos.test.ts",
+      "expected_deliverable": "One PR touching only tests/net/chaos.test.ts: prove online play survives lag, repeats and dropped connections.",
       "depends_on": [
-        "M2 co-op sync protocol (src/net/sync.ts)"
-      ]
+        "WR-Q37",
+        "WR-Q39",
+        "WR-Q41"
+      ],
+      "tanduna_task_id": "tsk_24768e014f577bc34bb9e72b3afdfc44"
+    },
+    {
+      "id": "WR-Q42",
+      "title": "Add the screens to create or join an online room",
+      "wave": "W5",
+      "milestone": "M2",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Starting an online game should take one click and four letters. These screens let a player create a room, share its code and see when the friend has arrived.",
+      "instructions": "Create `src/client/lobby-ui.ts` exporting a pure `lobbyReducer(state, event)` with screens `start` (Play here / Create online room / Join with code), `joining` (code entry, uppercase, 4 letters from the lobby alphabet), `waiting` (code shown, seats filled) and `playing`, plus `renderLobby(root: HTMLElement, state, t)` that builds the DOM with `textContent` only. Strings come from `t` (WR-Q33). Tests cover every reducer transition and code validation; DOM rendering is checked manually.",
+      "acceptance_criteria": [
+        "The reducer covers start, joining, waiting and playing with tested transitions.",
+        "Code entry accepts only 4 letters from the lobby alphabet and shows an error otherwise.",
+        "Rendering uses `textContent`, never `innerHTML`."
+      ],
+      "scope_paths": [
+        "src/client/lobby-ui.ts",
+        "tests/client/lobby-ui.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/lobby-ui.test.ts",
+      "expected_deliverable": "One PR touching only src/client/lobby-ui.ts, tests/client/lobby-ui.test.ts: add the screens to create or join an online room.",
+      "depends_on": [
+        "WR-Q34",
+        "WR-Q39"
+      ],
+      "tanduna_task_id": "tsk_f0e530c2dd88ab4dc1767016b1d28752"
+    },
+    {
+      "id": "WR-Q43",
+      "title": "Write the guide to run your own Wonder Relay server",
+      "wave": "W5",
+      "milestone": "M8",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Schools, clubs and friend groups should be able to host their own server from day one. A clear guide makes that possible and keeps the project independent of any single host.",
+      "instructions": "Create `docs/self-hosting.md` with sections `## What you need`, `## Run it locally`, `## Run it on a small server`, `## Put it behind HTTPS`, `## Update and back up`, `## Limits and safety`. Cover Node 22, `npm ci`, `npm run build`, `npm run server`, the `PORT` variable, a reverse proxy example for WebSockets, and that no data leaves the server. Mention no paid service by name as a requirement.",
+      "acceptance_criteria": [
+        "The guide has the six sections named in the task body.",
+        "Following `## Run it locally` on a fresh checkout starts the server.",
+        "No step requires a paid service."
+      ],
+      "scope_paths": [
+        "docs/self-hosting.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && python3 -c \"t=open('docs/self-hosting.md').read(); assert all(h in t for h in ['## What you need','## Run it locally','## Run it on a small server','## Put it behind HTTPS','## Update and back up','## Limits and safety'])\"",
+      "expected_deliverable": "One PR touching only docs/self-hosting.md: write the guide to run your own wonder relay server.",
+      "depends_on": [
+        "WR-Q40"
+      ],
+      "tanduna_task_id": "tsk_4b3d8d1841a719a7b48b2f767e84744f"
+    },
+    {
+      "id": "WR-Q44",
+      "title": "Build the editor's safe edit operations",
+      "wave": "W6",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Remixing must feel like playing with toys, never like breaking a file. Safe edit operations that refuse impossible changes are the foundation of an editor a first-time player can trust.",
+      "instructions": "Create `src/editor/model.ts` exporting `interface EditorDoc { room: RoomDefinition }` and pure operations returning `{ ok: true; doc } | { ok: false; reason }`: `placePiece(doc, kind, x, y, opts?)`, `movePiece(doc, id, x, y)`, `removePiece(doc, id)`, `setChannel(doc, id, channel)`, `setDirection(doc, id, direction)`, `moveSpawn(doc, index, x, y)`, `moveExit(doc, x, y)`. Refuse out-of-bounds tiles, two solid pieces on one tile, more than `MAX_PIECES`, and spawns on walls. New ids are `<kind>-<n>` with the smallest unused `n`. Inputs are never mutated.",
+      "acceptance_criteria": [
+        "Every operation returns a new doc on success and a reason on refusal, never mutating its input.",
+        "Out-of-bounds, overlapping solid pieces, too many pieces and spawns on walls are refused with tested reasons.",
+        "Generated piece ids are unique and follow `<kind>-<n>`."
+      ],
+      "scope_paths": [
+        "src/editor/model.ts",
+        "tests/editor/model.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/editor/model.test.ts",
+      "expected_deliverable": "One PR touching only src/editor/model.ts, tests/editor/model.test.ts: build the editor's safe edit operations.",
+      "depends_on": [],
+      "tanduna_task_id": "tsk_6268cf41e5623404a9e43234b3990ffa"
+    },
+    {
+      "id": "WR-Q45",
+      "title": "Add undo and redo to the editor",
+      "wave": "W6",
+      "milestone": "M3",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Undo is what makes people brave enough to experiment. With it, a first-time remixer can try anything and step back in one key press.",
+      "instructions": "Create `src/editor/history.ts` exporting a generic `createHistory<T>(initial, limit = 200)` with `present`, `push(next)`, `undo()`, `redo()`, `canUndo`, `canRedo`. Pushing clears the redo stack; the oldest entries drop past the limit. Pure and immutable.",
+      "acceptance_criteria": [
+        "Undo and redo restore exact previous and next values.",
+        "Pushing after an undo clears redo, and history never exceeds the limit.",
+        "Edge cases (undo at start, redo at end) are no-ops and are tested."
+      ],
+      "scope_paths": [
+        "src/editor/history.ts",
+        "tests/editor/history.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/editor/history.test.ts",
+      "expected_deliverable": "One PR touching only src/editor/history.ts, tests/editor/history.test.ts: add undo and redo to the editor.",
+      "depends_on": [
+        "WR-Q44"
+      ],
+      "tanduna_task_id": "tsk_6fd81e0c247e1ce083824815fef0b3b6"
     },
     {
       "id": "WR-Q08",
-      "title": "Implement pre-save room lint diagnostics for the remix editor",
+      "title": "Warn about broken rooms in plain words before saving",
+      "wave": "W6",
       "milestone": "M3",
-      "difficulty": "easy",
+      "difficulty": "medium",
+      "size": "M",
       "good_first_issue": false,
-      "objective": "Diagnose common broken room edits (missing spawn, spawn inside wall, missing exit, unwired gate blocking exit) and return plain-English fix guidance before a creator saves or publishes.",
+      "objective": "A remix that cannot be finished ruins the next group's evening. Plain-language warnings tell creators what is wrong and how to fix it before they share.",
+      "instructions": "Create `src/editor/diagnostics.ts` exporting `diagnoseRoom(room): Diagnostic[]` where `Diagnostic = { code; severity: \"error\" | \"warning\"; pieceId?; message; fix }` and `canSave(diags)`. Report: every `validateRoomDefinition` error (severity error), `GATE_UNWIRED` (a gate channel with no plate or switch), `EXIT_UNREACHABLE` (no walkable path from any spawn to the exit tile, treating every gate as open; error), `CRATE_BOXED_IN` (a crate with walls on all four sides; warning), `NO_COOPERATION` (no plate, switch or channel-gated exit; warning). Messages and fixes are plain English sentences. Tests: one broken room per code and a clean result for the three starter rooms.",
       "acceptance_criteria": [
-        "Returns structured diagnostics with severity (error or warning), entity ID, and concrete fix hint.",
-        "Blocks saving on fatal errors while permitting non-fatal warnings.",
-        "Unit tests cover every broken-room case plus a clean pass on all three starter rooms."
+        "Each diagnostic code in the task body is produced by a dedicated broken-room test.",
+        "`canSave` is false when any error is present and true with only warnings.",
+        "The three starter rooms produce no errors."
       ],
       "scope_paths": [
         "src/editor/diagnostics.ts",
-        "tests/editor-diagnostics.test.ts"
+        "tests/editor/diagnostics.test.ts"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/editor-diagnostics.test.ts",
-      "expected_deliverable": "Room diagnostic analyzer in src/editor/diagnostics.ts and unit tests in tests/editor-diagnostics.test.ts.",
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/editor/diagnostics.test.ts",
+      "expected_deliverable": "One PR touching only src/editor/diagnostics.ts, tests/editor/diagnostics.test.ts: warn about broken rooms in plain words before saving.",
       "depends_on": [
-        "M2 starter rooms (src/content/starter-adventure.ts)"
-      ]
+        "WR-Q24"
+      ],
+      "tanduna_task_id": "tsk_464ceb7ea2c515ef86833a8fdc85f52c"
+    },
+    {
+      "id": "WR-Q46",
+      "title": "Draw the editor board and the piece tray",
+      "wave": "W6",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Creators need to see their room and pick pieces the way they would pick toys from a box. This quest gives the editor its board, tray and cursor, usable with a mouse or a keyboard.",
+      "instructions": "Create `src/editor/tray.ts` (`TRAY = [\"wall\", \"crate\", \"plate\", \"spring\", \"gate\", \"switch\"]` plus spawn and exit tools) and `src/editor/view.ts` exporting a pure `editorReducer(ui, doc, event)` (select tool, pointer down on a tile, arrow keys move a cursor, Enter places, Delete removes, Ctrl+Z / Ctrl+Shift+Z map to undo/redo commands) that returns the next UI state plus an optional edit command, `pointerToTile(px, py, tileSize)`, and `renderEditor(ctx, doc, ui, opts)` reusing `renderRoom` from WR-Q29 with a grid overlay and cursor.",
+      "acceptance_criteria": [
+        "Every reducer event in the task body is tested, including keyboard-only placement.",
+        "`pointerToTile` maps pixel coordinates to tiles at any tile size and rejects points outside the room.",
+        "`renderEditor` reuses `renderRoom` and adds the grid and cursor."
+      ],
+      "scope_paths": [
+        "src/editor/view.ts",
+        "src/editor/tray.ts",
+        "tests/editor/view.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/editor/view.test.ts",
+      "expected_deliverable": "One PR touching only src/editor/view.ts, src/editor/tray.ts, tests/editor/view.test.ts: draw the editor board and the piece tray.",
+      "depends_on": [
+        "WR-Q29",
+        "WR-Q44"
+      ],
+      "tanduna_task_id": "tsk_de438b59c43692d3f60ee11e0592e768"
+    },
+    {
+      "id": "WR-Q47",
+      "title": "Wire plates and switches to gates in the editor",
+      "wave": "W6",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Wiring is where the puzzle idea lives: this plate opens that gate. A simple wiring tool lets creators make that link by pointing, with the channel symbol shown so it stays readable.",
+      "instructions": "Create `src/editor/wiring.ts` exporting `connect(doc, sourceId, gateId)` (the source is a plate or switch; if it has no channel, give it the lowest channel not yet used, else reuse its channel; add that channel to the gate's `requiredChannels`), `disconnect(doc, sourceId, gateId)`, and `wiresFor(doc): Array<{ sourceId; gateId; channel }>` for drawing. Refuse a fifth channel with a clear reason. Pure functions on `EditorDoc`.",
+      "acceptance_criteria": [
+        "Connecting assigns or reuses a channel and adds it to the gate's required channels.",
+        "Disconnecting removes the channel from the gate only when no other source on that channel still feeds it.",
+        "A fifth channel is refused with a reason, and `wiresFor` lists every link."
+      ],
+      "scope_paths": [
+        "src/editor/wiring.ts",
+        "tests/editor/wiring.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/editor/wiring.test.ts",
+      "expected_deliverable": "One PR touching only src/editor/wiring.ts, tests/editor/wiring.test.ts: wire plates and switches to gates in the editor.",
+      "depends_on": [
+        "WR-Q44"
+      ],
+      "tanduna_task_id": "tsk_8fb9feb0e676f1c912f6efcb90e98693"
+    },
+    {
+      "id": "WR-Q48",
+      "title": "Test a remix instantly and return to editing",
+      "wave": "W6",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Creators learn by trying. Jumping from editing to playing and back in one key press, without losing anything, is what makes a three-minute remix possible.",
+      "instructions": "Create `src/editor/playtest.ts` exporting `enterPlaytest(doc, playerCount): { ok: true; session } | { ok: false; diagnostics }` (refuses when `diagnoseRoom` reports errors, if WR-Q08 is merged; otherwise when `validateRoomDefinition` fails), `stepPlaytest(session, inputs)` and `exitPlaytest(session): EditorDoc` returning the exact doc that entered. Tests: edit, playtest a few ticks, exit, and the doc and undo history are unchanged.",
+      "acceptance_criteria": [
+        "Entering playtest on a valid doc starts a fresh game state; an invalid doc returns diagnostics instead.",
+        "Exiting returns a doc deep-equal to the one that entered.",
+        "Undo history is not affected by playtesting."
+      ],
+      "scope_paths": [
+        "src/editor/playtest.ts",
+        "tests/editor/playtest.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/editor/playtest.test.ts",
+      "expected_deliverable": "One PR touching only src/editor/playtest.ts, tests/editor/playtest.test.ts: test a remix instantly and return to editing.",
+      "depends_on": [
+        "WR-Q19",
+        "WR-Q44"
+      ],
+      "tanduna_task_id": "tsk_5e53352dafb3845ede455bc65aee3b3b"
+    },
+    {
+      "id": "WR-Q49",
+      "title": "Offer \"Remix a room\" when the adventure ends",
+      "wave": "W6",
+      "milestone": "M3",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "The moment friends finish the finale is when they most want to make something. This quest turns the ending into an invitation to remix any of the three rooms.",
+      "instructions": "Create `src/client/remix-entry.ts` exporting `startRemix(room, author?): EditorDoc` (deep copy, id `<room.id>-remix-<n>`, title `<title> (remix)`) and `remixChoices(adventure)` listing the three rooms. Wire the finish screen from WR-Q34 to show the choices only through the public API of `app.ts` (add one exported hook there if needed and include it in the PR's allowed files).",
+      "acceptance_criteria": [
+        "`startRemix` returns an independent copy with a new id and title, leaving the original untouched.",
+        "The finish screen lists the three rooms and opens the chosen one in the editor.",
+        "Tests cover the copy, the id scheme and the choices list."
+      ],
+      "scope_paths": [
+        "src/client/remix-entry.ts",
+        "src/client/app.ts",
+        "tests/client/remix-entry.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/remix-entry.test.ts",
+      "expected_deliverable": "One PR touching only src/client/remix-entry.ts, src/client/app.ts, tests/client/remix-entry.test.ts: offer \"remix a room\" when the adventure ends.",
+      "depends_on": [
+        "WR-Q34",
+        "WR-Q46",
+        "WR-Q48"
+      ],
+      "tanduna_task_id": "tsk_8ac32d50e14fce4703070b286880de10"
+    },
+    {
+      "id": "WR-Q50",
+      "title": "Design the editor's first-run hints and the three-minute remix test",
+      "wave": "W6",
+      "milestone": "M3",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": true,
+      "objective": "The promise is a remix in three minutes by someone who has never used an editor. This quest defines the hints they see and the test that tells us whether we kept the promise.",
+      "instructions": "Create `docs/design/editor-first-run.md` with sections `## First-run hints` (at most five hints, each with trigger, wording and how it disappears), `## Three-minute remix test` (setup, the task given to the player, what to time, success threshold), `## What to record` (time to first placed piece, undo count, time to first playtest, completion), and `## Privacy` (no names or recordings kept without consent).",
+      "acceptance_criteria": [
+        "The document has the four sections named in the task body.",
+        "There are at most five hints, each with trigger, wording and dismissal.",
+        "The test defines a measurable success threshold."
+      ],
+      "scope_paths": [
+        "docs/design/editor-first-run.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && python3 -c \"t=open('docs/design/editor-first-run.md').read(); assert all(h in t for h in ['## First-run hints','## Three-minute remix test','## What to record','## Privacy'])\"",
+      "expected_deliverable": "One PR touching only docs/design/editor-first-run.md: design the editor's first-run hints and the three-minute remix test.",
+      "depends_on": [],
+      "tanduna_task_id": "tsk_a1a4c39e4f0f37563dc715acc90a2c1e"
+    },
+    {
+      "id": "WR-Q51",
+      "title": "Define the room package with credits and remix history",
+      "wave": "W7",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "A shared room must carry who made it and what it was remixed from, so credit travels with the work. A small, strict package format is how rooms move between friends safely.",
+      "instructions": "Create `src/packages/package.ts` exporting `RoomPackage = { format: \"wonder-relay-room\"; version: 1; room; title; authors: string[]; remixOf: Array<{ roomId; title; authors }>; license; createdAt }`, `createPackage(room, meta)`, `remixPackage(pkg, newRoom, newAuthor)` (appends the parent to `remixOf`, keeps at most 32 ancestors) and `parsePackage(text): { ok: true; pkg } | { ok: false; code; message }`. `parsePackage` rejects text over 64 KB, unknown top-level keys, unsafe keys, 0 or more than 8 authors, author names over 40 characters, a license outside `[\"CC-BY-SA-4.0\", \"CC-BY-4.0\", \"CC0-1.0\"]` (default `CC-BY-SA-4.0`), and any room failing `validateRoomDefinition`.",
+      "acceptance_criteria": [
+        "`createPackage` and `remixPackage` produce packages that `parsePackage` accepts, with lineage capped at 32.",
+        "Each rejection rule in the task body has a test with its error code.",
+        "Parsing never throws and never mutates `Object.prototype`."
+      ],
+      "scope_paths": [
+        "src/packages/package.ts",
+        "tests/packages/package.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/packages/package.test.ts",
+      "expected_deliverable": "One PR touching only src/packages/package.ts, tests/packages/package.test.ts: define the room package with credits and remix history.",
+      "depends_on": [],
+      "tanduna_task_id": "tsk_dc4be70e0fb9a8ad10709236bd29c83a"
     },
     {
       "id": "WR-Q09",
-      "title": "Add adversarial security and bounds tests for untrusted room packages",
+      "title": "Prove hostile or broken room files are rejected safely",
+      "wave": "W7",
       "milestone": "M3",
       "difficulty": "medium",
+      "size": "M",
       "good_first_issue": false,
-      "objective": "Verify the portable package importer safely rejects unsupported schema versions, oversized payloads, excessive pieces, invalid references, and prototype-pollution keys without harming active state.",
+      "objective": "Anyone can send a file, so the game must treat every package as untrusted. These tests prove that oversized, malformed or malicious packages are refused without harming the player's game.",
+      "instructions": "Add fixtures under `tests/fixtures/packages/` and `tests/packages/security.test.ts`: unsupported version, oversized text, 129 pieces, dangling channels, deep nesting (1000 levels), `__proto__` and `constructor` keys at every level, script-like strings in titles and author names, non-UTF-8 bytes, and duplicate keys. Assert each is rejected with a specific code, that `Object.prototype` is unchanged afterwards, and that a game state hash taken before the import is unchanged after it.",
       "acceptance_criteria": [
-        "Rejects every adversarial fixture with a specific error code and message.",
-        "Active adventure state remains byte-for-byte unchanged after a rejected import.",
-        "Verifies no Object.prototype mutation or code execution occurs."
+        "Every hostile fixture is rejected with a specific error code and message.",
+        "`Object.prototype` and an active game state's hash are unchanged after each rejected import.",
+        "Script-like text is accepted only as plain data and never evaluated."
       ],
       "scope_paths": [
         "tests/fixtures/packages/**",
-        "tests/package-security.test.ts"
+        "tests/packages/security.test.ts"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/package-security.test.ts",
-      "expected_deliverable": "Adversarial package fixtures and security regression tests in tests/package-security.test.ts.",
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/packages/security.test.ts",
+      "expected_deliverable": "One PR touching only tests/fixtures/packages/**, tests/packages/security.test.ts: prove hostile or broken room files are rejected safely.",
       "depends_on": [
-        "M3 portable packages (src/packages/package.ts)"
-      ]
+        "WR-Q51"
+      ],
+      "tanduna_task_id": "tsk_432d274cab6b506a6466770f5888f3aa"
+    },
+    {
+      "id": "WR-Q52",
+      "title": "Share a room as a link",
+      "wave": "W7",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "A link is the easiest thing to send to a friend: no file, no account. This quest packs a room into a link and unpacks it safely on the other side.",
+      "instructions": "Create `src/packages/link.ts` exporting `async packageToFragment(pkg): string` (JSON, deflate-raw via `CompressionStream`, base64url, prefixed `room=`) and `async fragmentToPackage(fragment): { ok; pkg } | { ok: false; code }`. Refuse fragments over 6000 characters (`LINK_TOO_LONG`), invalid base64url (`LINK_BAD_ENCODING`), decompressed output over 64 KB while streaming (`LINK_TOO_LARGE`, stop reading at the limit), and then anything `parsePackage` rejects. Works in Node 22 and browsers without extra dependencies.",
+      "acceptance_criteria": [
+        "Packing then unpacking any valid package returns an equal package.",
+        "Each rejection code is tested, including a decompression bomb that stops at 64 KB.",
+        "A starter room remix fits in a link under 6000 characters."
+      ],
+      "scope_paths": [
+        "src/packages/link.ts",
+        "tests/packages/link.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/packages/link.test.ts",
+      "expected_deliverable": "One PR touching only src/packages/link.ts, tests/packages/link.test.ts: share a room as a link.",
+      "depends_on": [
+        "WR-Q51"
+      ],
+      "tanduna_task_id": "tsk_90cb6b590cdd0923b15706dbbf11c302"
+    },
+    {
+      "id": "WR-Q53",
+      "title": "Add export, import and copy-link to the game",
+      "wave": "W7",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "Finished remixes need a way out of the editor and into a friend's hands. These controls let a creator save a file, copy a link, and let a friend open either one.",
+      "instructions": "Create `src/client/share-ui.ts` exporting a pure `shareReducer(state, event)` (export file, copy link, import file, link opened, errors) and helpers `downloadName(pkg)` (`<slug>.wrroom.json`), `readRoomFromHash(location.hash)` and `importFile(text)`. On page load, a `#room=` link opens the shared room in play mode. Errors show the plain message from `parsePackage`. Connect it to the editor and app through their public APIs (add one exported hook in `src/client/app.ts` if needed).",
+      "acceptance_criteria": [
+        "Export produces a `.wrroom.json` file that import accepts.",
+        "Opening the page with a `#room=` link starts that room in play mode.",
+        "Invalid files and links show a plain error and leave the current game untouched."
+      ],
+      "scope_paths": [
+        "src/client/share-ui.ts",
+        "src/client/app.ts",
+        "tests/client/share-ui.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/share-ui.test.ts",
+      "expected_deliverable": "One PR touching only src/client/share-ui.ts, src/client/app.ts, tests/client/share-ui.test.ts: add export, import and copy-link to the game.",
+      "depends_on": [
+        "WR-Q49",
+        "WR-Q52"
+      ],
+      "tanduna_task_id": "tsk_566a324befffa4026d979bb907cd248f"
+    },
+    {
+      "id": "WR-Q54",
+      "title": "Show who made a room and what it was remixed from",
+      "wave": "W7",
+      "milestone": "M3",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": false,
+      "objective": "Seeing your name travel with your room is the reward that keeps the relay going. The credits panel shows the creator and the chain of remixes behind every shared room.",
+      "instructions": "Create `src/client/credits.ts` exporting `buildCredits(pkg, t): CreditsModel` (\"Made by …\", then \"Remixed from …\" for each ancestor, newest first, collapsing after 5 into \"and N more\") and `renderCredits(root, model)` using `textContent` only. Tests include names containing `<script>`, very long names and a 32-step chain.",
+      "acceptance_criteria": [
+        "Credits show authors and up to five ancestors, then \"and N more\".",
+        "Names with HTML or script text are shown as plain text.",
+        "Strings come from the English and Spanish catalogs through `t`."
+      ],
+      "scope_paths": [
+        "src/client/credits.ts",
+        "tests/client/credits.test.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm run typecheck && npm test -- tests/client/credits.test.ts",
+      "expected_deliverable": "One PR touching only src/client/credits.ts, tests/client/credits.test.ts: show who made a room and what it was remixed from.",
+      "depends_on": [
+        "WR-Q33",
+        "WR-Q51"
+      ],
+      "tanduna_task_id": "tsk_b84334ba09264071ed1a4eb24677469f"
+    },
+    {
+      "id": "WR-Q55",
+      "title": "Test the whole hand-off: open a shared link and finish the room",
+      "wave": "W7",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "The first release must prove one group can pass a room to another without friction. This browser test plays that hand-off on every change so it never silently breaks.",
+      "instructions": "Create `tests/e2e/shared-room.spec.ts` (Playwright, from WR-Q35) that builds a remix package of room 1 with a test author name, opens the page with its `#room=` link, plays the solution with key presses, and asserts completion and that the author's name appears in the credits.",
+      "acceptance_criteria": [
+        "The spec opens a shared link, plays the room to completion and sees the author's name in the credits.",
+        "It runs with `npm run e2e` alongside the room 1 spec.",
+        "It uses no network beyond the local preview server."
+      ],
+      "scope_paths": [
+        "tests/e2e/shared-room.spec.ts"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && npm ci && npx playwright install --with-deps chromium && npm run e2e",
+      "expected_deliverable": "One PR touching only tests/e2e/shared-room.spec.ts: test the whole hand-off: open a shared link and finish the room.",
+      "depends_on": [
+        "WR-Q35",
+        "WR-Q53",
+        "WR-Q54"
+      ],
+      "tanduna_task_id": "tsk_77c1221bdeae98e2e78253df4ae0fa76"
+    },
+    {
+      "id": "WR-Q56",
+      "title": "Write the playtest plan for the first real hand-off between groups",
+      "wave": "W7",
+      "milestone": "M1",
+      "difficulty": "easy",
+      "size": "S",
+      "good_first_issue": true,
+      "objective": "The first release is proven only when real friends play, remix and pass a room to another group. This plan makes that test honest, repeatable and respectful of the people who take part.",
+      "instructions": "Create `docs/playtests/v0.1-handoff.md` with sections `## Goal`, `## Who takes part`, `## Consent and privacy`, `## Session A: play and remix`, `## Session B: receive and play`, `## What we measure` (time to first move, time to finish each room, time to remix, did group B finish, where people got stuck), `## Report template`, and `## What counts as success`. Keep real findings separate from expectations.",
+      "acceptance_criteria": [
+        "The plan has the eight sections named in the task body.",
+        "Measures are concrete and timed, and success has a stated threshold.",
+        "Consent and privacy cover recordings, names and data deletion."
+      ],
+      "scope_paths": [
+        "docs/playtests/v0.1-handoff.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && python3 -c \"t=open('docs/playtests/v0.1-handoff.md').read(); assert all(h in t for h in ['## Goal','## Who takes part','## Consent and privacy','## Session A','## Session B','## What we measure','## Report template','## What counts as success'])\"",
+      "expected_deliverable": "One PR touching only docs/playtests/v0.1-handoff.md: write the playtest plan for the first real hand-off between groups.",
+      "depends_on": [],
+      "tanduna_task_id": "tsk_0e8ace1790fdc5d279d099160bf91def"
+    },
+    {
+      "id": "WR-Q57",
+      "title": "Design basic accounts and the public gallery",
+      "wave": "W7",
+      "milestone": "M3",
+      "difficulty": "medium",
+      "size": "M",
+      "good_first_issue": false,
+      "objective": "After the hand-off works, creators will want a public place to publish rooms with their name on them. This design note decides how accounts and the gallery work safely before any code is written in March.",
+      "instructions": "Create `docs/design/accounts-gallery.md` (at most about 1500 words) with sections `## What users can do`, `## Data model` (users, sessions, packages, lineage, reports), `## API` (endpoints with request and response shapes), `## Sign-in and sessions` (scrypt parameters, HTTP-only cookies, rate limits), `## Moderation` (report, hide with a placeholder, appeal), `## Storage and limits`, `## Self-hosting`, `## Threats and mitigations`, and `## Open questions`. Build on the package format from WR-Q51. No paid services required.",
+      "acceptance_criteria": [
+        "The note has the nine sections named in the task body.",
+        "Every endpoint lists method, path, request, response and error codes.",
+        "The threat section covers account takeover, spam, hostile packages and data export or deletion."
+      ],
+      "scope_paths": [
+        "docs/design/accounts-gallery.md"
+      ],
+      "test_command": "python3 scripts/validate_repo.py && python3 -c \"t=open('docs/design/accounts-gallery.md').read(); assert all(h in t for h in ['## What users can do','## Data model','## API','## Sign-in and sessions','## Moderation','## Storage and limits','## Self-hosting','## Threats and mitigations','## Open questions'])\"",
+      "expected_deliverable": "One PR touching only docs/design/accounts-gallery.md: design basic accounts and the public gallery.",
+      "depends_on": [
+        "WR-Q51"
+      ],
+      "tanduna_task_id": "tsk_61699c20ecf71e1745e1e78ab8aecce6"
     },
     {
       "id": "WR-Q10",
@@ -215,7 +1433,8 @@
       "expected_deliverable": "Deterministic counterweight pulley implementation in src/engine/ plus tests in tests/pulley.test.ts.",
       "depends_on": [
         "M1 deterministic sim (src/engine/sim.ts)"
-      ]
+      ],
+      "wave": "later"
     },
     {
       "id": "WR-Q11",
@@ -237,7 +1456,8 @@
       "expected_deliverable": "Trail schema and resolver in src/packages/trail.ts with unit tests in tests/trail.test.ts.",
       "depends_on": [
         "M3 portable packages (src/packages/package.ts)"
-      ]
+      ],
+      "wave": "later"
     },
     {
       "id": "WR-Q12",
@@ -260,7 +1480,58 @@
       "depends_on": [
         "M1 deterministic sim (src/engine/sim.ts)",
         "M3 portable packages (src/packages/package.ts)"
-      ]
+      ],
+      "wave": "later"
+    }
+  ],
+  "waves": [
+    {
+      "key": "W1",
+      "name": "Wave 1: Starter quests",
+      "dates": "Dec 8 - Dec 13",
+      "done": "The play rules, accessible symbols, co-op pings, English and Spanish strings and room test fixtures are written down, so the code waves build on agreed designs."
+    },
+    {
+      "key": "W2",
+      "name": "Wave 2: The puzzle rules run",
+      "dates": "Dec 14 - Dec 27",
+      "done": "Players can move, carry and toss crates, press plates, flip switches, ride springs, open gates and finish a room in automated tests, and the same inputs always give the same result."
+    },
+    {
+      "key": "W3",
+      "name": "Wave 3: Three rooms you can finish",
+      "dates": "Dec 28 - Jan 10",
+      "done": "The three starter rooms exist as checked data, an automated run proves two players can solve each one, and every room recovers from mistakes with one reset."
+    },
+    {
+      "key": "W4",
+      "name": "Wave 4: Play in a browser tab",
+      "dates": "Jan 11 - Jan 24",
+      "done": "Two people sharing one keyboard can open the web page and play all three rooms from start to finish, with every piece readable without color or sound."
+    },
+    {
+      "key": "W5",
+      "name": "Wave 5: Play together online",
+      "dates": "Jan 25 - Feb 7",
+      "done": "Two people on different computers join the same room with a four-letter code and finish the three rooms together, even through lag and a dropped connection."
+    },
+    {
+      "key": "W6",
+      "name": "Wave 6: Remix a room in three minutes",
+      "dates": "Feb 8 - Feb 21",
+      "done": "A player can open any starter room in the editor, place and wire pieces with undo, read plain-language warnings, and test the change instantly."
+    },
+    {
+      "key": "W7",
+      "name": "Wave 7: Pass it on",
+      "dates": "Feb 22 - Mar 7",
+      "done": "A group can share its remixed room as a file or a link, and another group opens it, plays it and sees who made it, while broken or hostile files are rejected safely."
+    },
+    {
+      "key": "later",
+      "name": "Later (Q2 2027 onward)",
+      "dates": "from Apr 2027",
+      "done": "Drafts for the next quarters; not yet published."
     }
   ]
 }

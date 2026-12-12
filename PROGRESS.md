@@ -39,9 +39,9 @@ The proposed [historical path](docs/review-bound.md#pinned-historical-reviews) c
 
 Regression fixtures reproduced the loss of withdrawals after deletion or marker removal and a missed stacked PR with an outdated cached target. The proposed reader now checks owner record continuity and live target branches. Only the installed default branch can issue a live result. These builder corrections supply no approval.
 
+- **Depth pass (this PR):** plain-language README and ROADMAP with the next 3 months as seven waves, the 12-month quarters and the 3-year and 5-year vision; 49 quarter quests in `tanduna/quests.json` (schema 2, with waves and Tanduna task ids), published on Tanduna; four Codex-made project images in `docs/assets/` with prompts in `docs/assets/IMAGES.md`.
+
 ## Up Next
 
-- **T4:** Deterministic 2D toy-physics and cooperative contraption simulation (`src/engine/sim.ts`).
-- **T5:** Authored 3-room starter adventure (`src/content/starter-adventure.ts`) and playable HTML5 Canvas client (`src/client/`).
-- **T6–T9:** Authoritative WebSocket co-op sync, constrained remix editor, portable share/replay packages, and basic accounts + hosted public gallery.
-- Publish project and quests to `tanduna.com` once MCP access is live (tracked in `BLOCKERS.md`).
+- Contributors and the maintainer work through waves 2 to 7 (see `ROADMAP.md`); wave 2 starts with `WR-Q13` (simulation state and input contract).
+- March 2027: basic accounts and the public gallery (design note `WR-Q57`), completing v0.1.

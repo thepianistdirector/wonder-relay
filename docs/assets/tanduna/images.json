@@ -1,0 +1,6 @@
+[
+  {"file": "cover.jpg", "altText": "Three toy figures cooperate in a puzzle room while a path of further rooms winds into the distance (illustration, not a screenshot)", "cover": true},
+  {"file": "coop-room.jpg", "altText": "Two toy figures cooperate: one holds a plate while a crate flies toward a spring and the exit (illustration, not a screenshot)"},
+  {"file": "remix-editor.jpg", "altText": "The remix editor: a grid room, a tray of pieces, undo and play buttons, and two cursors placing a spring (illustration, not a screenshot)"},
+  {"file": "relay-trail.jpg", "altText": "A branching tree of remixed rooms, each with the flag of the group that made it (illustration, not a screenshot)"}
+]

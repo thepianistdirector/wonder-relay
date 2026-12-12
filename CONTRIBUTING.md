@@ -4,9 +4,9 @@ Welcome! **Wonder Relay** is an open-source cooperative web puzzle network (**Ty
 
 ## Pick a quest
 
-1. **Browse active quests:** Read [`tanduna/quests.json`](tanduna/quests.json) for all 12 scoped quests (`WR-Q01`–`WR-Q12`) laddering into the [4-quarter roadmap](ROADMAP.md).
+1. **Browse active quests:** Pick a published quest on [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) or read [`tanduna/quests.json`](tanduna/quests.json), which holds every quest of the current quarter grouped into waves (see the [roadmap](ROADMAP.md)). Each quest lists its prerequisites; start with one whose prerequisites are merged.
 2. **Check prerequisites first:** Quests with `"depends_on": []` (including our `good_first_issue: true` starter quests) can be started right now. Quests listing a prerequisite in `depends_on` must wait until that named milestone deliverable is merged on `main`.
-3. **GitHub & Tanduna mirrors:** Matching GitHub Issues labeled `quest` are mirrored from `tanduna/quests.json` as soon as the quest manifest merges; live publishing to [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) is pending MCP sync (tracked in [`BLOCKERS.md`](BLOCKERS.md); legacy planning links remain archived in [`TASKS.md`](TASKS.md)).
+3. **Tanduna and GitHub:** Quests are published on [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay); the first twelve are also mirrored as GitHub Issues labeled `quest`. Legacy planning links remain archived in [`TASKS.md`](TASKS.md).
 4. **Coordinate cleanly:** Comment on the matching issue before starting overlapping work, and keep each PR focused on one quest.
 
 ## Architecture map
