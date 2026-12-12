@@ -11,10 +11,12 @@ test("the holder cannot walk off before the other seat lifts the weight", () => 
   expect(play(room, "sDDWWwFsF").players[1]?.carrying).toBe("weight");
 });
 test("two different winning runs must export byte-identical player files", () => {
-  const code = encodeRelay([], 1, "Moss", south);
-  expect(code).toBe(encodeRelay([], 1, "Moss", "a" + "d" + south));
-  expect(code).toBe("wr2~hold~1.Moss");
-  expect(readRelay(code)).toEqual([{ slot: 1, by: "Moss" }]);
+  const base = "wr3~hold~" + "a".repeat(32) + "~2.Tide";
+  const parents = readRelay(base);
+  const code = encodeRelay(parents, 1, "Moss", south);
+  expect(code).toBe(encodeRelay(parents, 1, "Moss", "ad" + south));
+  expect(code).toBe(base + "~1.Moss");
+  expect(readRelay(code)).toEqual([...parents, { slot: 1, by: "Moss" }]);
   expect(() => readRelay(code + "." + south)).toThrow();
   expect(() => readRelay(code.replace("hold", "solo"))).toThrow();
   expect(() => encodeRelay([], 1, "Moss", "a")).toThrow();

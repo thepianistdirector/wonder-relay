@@ -1,3 +1,4 @@
+import { createBook } from "./client/book";
 import "./client/clockwork.css";
 import { describeBoard, tapControls } from "./client/cues";
 import { createGuide } from "./client/guide";
@@ -54,7 +55,7 @@ let mode: "chapter" | "received" | "edit" | "test" = "chapter";
 let state = startRoom(chapter[0]!, 2);
 let run = "";
 let activeFragment = "";
-let lastSent = "";
+const book = createBook((code) => openRelay(code));
 let isReturn = false;
 let selection = 0;
 let timer: number | undefined;
@@ -124,7 +125,7 @@ function share() {
           run,
           history.present.cue,
         );
-        lastSent = code;
+        book.sent(code);
         const link = new URL(location.href);
         link.search = "";
         link.hash = code;
@@ -160,7 +161,7 @@ function share() {
         button("Edit again", edit);
         label(
           "note",
-          "Only the rule, plate positions, markers and credits travel. Open their reply here when it comes back.",
+          "Only the origin code, rule, plate positions, markers and credits travel. Open their reply here when it comes back.",
         );
       } catch (e) {
         label("note", String(e));
@@ -444,8 +445,8 @@ function openRelay(raw: string, fromFile = false) {
     const checked = readRelay(code);
     activeFragment = "#" + code;
     window.history.replaceState(null, "", location.pathname + activeFragment);
+    isReturn = book.receive(code);
     legs = checked;
-    isReturn = !!lastSent && code.startsWith(lastSent + "~");
     (el("incoming") as HTMLInputElement).value = "";
     index = 0;
     history = createHistory(original());

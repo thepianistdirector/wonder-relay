@@ -62,3 +62,13 @@ A test run and reset invalidated a pending proposal without changing the design.
 CLI, loopback HTTP and an MCP stdio server reuse the browser's planner. The official SDK client exercised four read-only operations. Chromium exported a selective JSON brief, previewed a real CLI reply and compared it with the offline Markdown sample and local suggestion. Individual vendor clients and remote inference remain untested.
 
 CLI parity now covers every local operation. The HTTP client received 400 for a normal UTF-8 JSON header before the fix. UTF-8 and bare JSON now pass. Other types and browser origins remain refused.
+
+### Keep two replies when the first tab closes
+
+A local reply book retains one sent room and up to eight distinct replies. Its checksum covers only the version and playable codes. Moves stay out of both exports. The first book check failed to import the missing codec. The new tests reject foreign ancestry, duplicate replies, extra fields and corruption. Chromium on successive loopback origins shut down the source, opened the saved room, returned two different branches, restored the book and rejected a damaged copy with the in-progress state intact. See [the rehearsal](docs/clockwork-demo.md#come-home-after-the-tab-closes). This draft supplies partial M8 evidence only.
+
+A second send in one tab failed to recognize its reply. Two unrelated pairs using identical layouts and credits also produced the same code. New version 3 chains carry a random 128-bit origin. A tab with no replies follows the new send, and populated books are preserved.
+
+Two unrelated version 2 books with identical home text previously combined their replies. Opening a second legacy book now requires a fresh tab. Standalone recovery works in either order. Legacy replies retain version 2. The earliest reader accepts plain replies only. A Rings chapter needs a Rings-capable reader. Automatic matching is limited to version 3.
+
+A return opened while the first book was being verified previously disappeared on save. Matching version 3 replies now join the verified book without restarting play. Run `python3 scripts/check_arrival.py` against the preview to inspect the downloaded book in both arrival orders, including unrelated and legacy controls.
