@@ -11,7 +11,7 @@
   "waves": [
     {
       "key": "W1",
-      "name": "Whose turn is it to carry?",
+      "name": "Who stays on the plate?",
       "dates": "Dec 8–21",
       "quests": [
         "WR-Q02",
@@ -21,11 +21,12 @@
         "WR-Q66",
         "WR-Q67"
       ],
-      "done": "Contest one crate, split at a gate, reset and replay. Compare the tick hashes and read the same board without color."
+      "done": "Hold the gate, contest a crate, reset and compare tick hashes.",
+      "observe": "Try the gate without spoken instructions. Which signal made your partner move?"
     },
     {
       "key": "W2",
-      "name": "Finish The Clockwork Relay",
+      "name": "Bring both friends through",
       "dates": "Dec 22–Jan 4",
       "quests": [
         "WR-Q21",
@@ -35,11 +36,12 @@
         "WR-Q70",
         "WR-Q71"
       ],
-      "done": "Solve all three rooms. Recover a failed throw in each without losing earlier rooms. Undo one edit and round-trip a credited package."
+      "done": "Solve all three rooms. Recover a throw, undo an edit and round-trip a package.",
+      "observe": "Try lifting after the holder leaves. Swap roles and rescue the carrier."
     },
     {
       "key": "W3",
-      "name": "Share one keyboard",
+      "name": "Read the room without color",
       "dates": "Jan 5–18",
       "quests": [
         "WR-Q72",
@@ -48,11 +50,12 @@
         "WR-Q74",
         "WR-Q86"
       ],
-      "done": "Finish locally, swap controls, replay the first room in Chromium and try touch without hiding the exit."
+      "done": "Use one keyboard, remap both seats, replay in Chromium and try one-tap controls.",
+      "observe": "Cover the plate with the weight. Can both players still read the signal without sound?"
     },
     {
       "key": "W4",
-      "name": "Keep a seat through a drop",
+      "name": "Lose the connection, keep the work",
       "dates": "Jan 19–Feb 1",
       "quests": [
         "WR-Q75",
@@ -62,11 +65,12 @@
         "WR-Q79",
         "WR-Q85"
       ],
-      "done": "Join with four letters, ping the plate, drop a connection and resume the same seat. Compare the two clients with server state."
+      "done": "Join with four letters, ping, disconnect and recover the same seat. Compare both clients with authority.",
+      "observe": "Drop a connection mid-carry. Check that the crate and earlier rooms survive."
     },
     {
       "key": "W5",
-      "name": "Change the handoff",
+      "name": "Break yesterday’s route",
       "dates": "Feb 2–15",
       "quests": [
         "WR-Q08",
@@ -76,11 +80,12 @@
         "WR-Q81",
         "WR-Q82"
       ],
-      "done": "Move a plate, undo it, test the new route and open the file or link elsewhere. Reject a broken import with the draft intact."
+      "done": "Edit a plate, undo, test and reopen elsewhere. Refuse malformed input with the draft intact.",
+      "observe": "Try an illegal change, then make a legal one that defeats the old approach."
     },
     {
       "key": "W6",
-      "name": "Pass a proven chapter",
+      "name": "Play the reply that comes home",
       "dates": "Feb 16–Mar 1",
       "quests": [
         "WR-Q54",
@@ -91,7 +96,8 @@
         "WR-Q63",
         "WR-Q88"
       ],
-      "done": "A second pair finishes without coaching and finds the parent credit. Separately, sign in, publish a proven room, report it and verify a hidden room stays hidden."
+      "done": "Prove a private handoff. Separately verify account, gallery, reporting and removal gates.",
+      "observe": "Can an unrelated pair solve, change the route and return it without seeing a recording?"
     }
   ],
   "quests": [
@@ -2215,5 +2221,52 @@
       ],
       "wave": "later"
     }
-  ]
+  ],
+  "reviewNotes": {
+    "WR-Q02": {
+      "against": "trev_78ea97abf8a511d8b2aaa294b73611cc",
+      "check": "Read an occupied plate and its connected gate in grayscale. Repeat in the unpowered state.",
+      "exclude": "Changing the renderer or fixing a visual style."
+    },
+    "WR-Q67": {
+      "against": "trev_e9f7e9f899a47e7677e04819e1495671",
+      "check": "Reproduce a failed lift and reset. Reconcile the next win against a new run.",
+      "exclude": "Exporting recordings in a playable chapter."
+    },
+    "WR-Q70": {
+      "against": "trev_1a7c24ad88d57a90af2fef1ee0eb1a0e",
+      "check": "Try a second plate on an occupied tile. Compare the previous document and undo stack.",
+      "exclude": "Implementing a complete editor."
+    },
+    "WR-Q71": {
+      "against": "trev_31dfbd24d35f0f60d66ea45c3b0d9425",
+      "check": "Reject an unsupported parent without mutating the loaded package.",
+      "exclude": "A remote identity or reputation service."
+    },
+    "WR-Q77": {
+      "against": "trev_10dbf23807249a86d24b0d2e784d96ce",
+      "check": "Disconnect the holder at pickup. Rejoin with the same seat and compare both clients with the server.",
+      "exclude": "A new matchmaking service."
+    },
+    "WR-Q81": {
+      "against": "trev_f5aca6ef072bb745b9a9b71526404a7e",
+      "check": "Move the plate, undo and redo. Check that stale wins cannot authorize the new design.",
+      "exclude": "Changing the proof format."
+    },
+    "WR-Q82": {
+      "against": "trev_4bba9c1ec58baa206123623abc8052aa",
+      "check": "Transfer an edited chapter without disclosing a winning sequence to players. A failed import keeps the last draft.",
+      "exclude": "Changing the published package schema unilaterally."
+    },
+    "WR-Q83": {
+      "against": "trev_a371e370cddc4f28afb2d1928f25a358",
+      "check": "In a clean profile, check the changed plate, parent and credit. The old route fails. New test inputs win. Keep solution inputs in the test fixture and out of player files.",
+      "exclude": "New platform services, recruiting participants or treating automated profiles as human observations."
+    },
+    "WR-Q87": {
+      "against": "trev_0896e039d81a7492875cc38cf53f3177",
+      "check": "Run proof verification separately from the player download. Reject a wrong final state.",
+      "exclude": "Treating a client checksum as identity or solvability proof."
+    }
+  }
 }

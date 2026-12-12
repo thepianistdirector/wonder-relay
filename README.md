@@ -1,54 +1,50 @@
 # Wonder Relay
 
-**Who holds the plate, and who goes through the gate?** Step off too early and your friend is stranded. Bring the crate back and its weight frees you both. Now move the plate across the room. The next pair inherits a different walk home.
+**Make a puzzle together. Send it around the world. Play the surprise that comes home.**
 
-Wonder Relay is a browser puzzle game in development for two to four friends. The aim is to finish a short chapter together and leave one playable change for someone else, with credit for every pair along the way.
+Who holds the plate while the other lifts the crate? Step away too soon and your friend is stuck. Switch roles, finish three rooms and move the plate. A second pair must find their own route. When their version comes back, can you still solve the puzzle you started?
 
-**Today on main** you can test the room checker and try the [two-person walkthrough](docs/first-relay.md) on paper. The browser opens a shell. Play, editing, sharing and accounts are still development targets.
+**Play the [browser draft](https://github.com/thepianistdirector/wonder-relay/pull/29)** with a friend on one keyboard or two tap pads. Try a reset, change one room and save a file for another pair. The game is designed for two to four friends. This build has two seats. The [main branch](https://github.com/thepianistdirector/wonder-relay/tree/e830ecd4cf2fdb4cbcd0f7a0b5ccf72f7d54f704) currently has a room checker and an empty board.
 
-**Play the draft** — [Try three rooms and pass a changed plate](https://github.com/thepianistdirector/wonder-relay/blob/8345770d1ff7268e9c6659f3acd8f1dab4464011/docs/clockwork-demo.md) in [PR #21](https://github.com/thepianistdirector/wonder-relay/pull/21). Two people share a keyboard. A different pair can open the saved file in the same build.
+**First contribution** — Try the [non-color symbols in review](https://github.com/thepianistdirector/wonder-relay/pull/22) against the running game. Cover the plate with the crate. Can your friend tell whether the gate is open with sound off? Record which mark disappeared, the build and the input method. Check [WR-Q02](https://tanduna.com/projects/wonder-relay/quests/tsk_d4427595090ea30ac8e47ee586c43893) and the [contribution guide](CONTRIBUTING.md) before taking work.
 
-**First contribution** — [WR-Q02](https://tanduna.com/projects/wonder-relay/quests/tsk_d4427595090ea30ac8e47ee586c43893) has a [draft for review](https://github.com/thepianistdirector/wonder-relay/pull/22). Sketch the open and closed A gate in grayscale. Can a partner trace its wire without hearing a cue? Check the current claim and [contribution guide](CONTRIBUTING.md) before starting.
+![A returned Clockwork room with both seats at the start and credits for Moss and Fern](docs/assets/returned-chapter.png)
 
-![The playable draft with two seats, a plate on the left and a crate behind the upper gate](docs/assets/clockwork-runtime.png)
+*Scripted Chromium capture from draft `aef2b23`. The [concept illustrations](docs/assets/IMAGES.md) explore possible art directions.*
 
-*Chromium capture from draft `8345770`. See the [concept illustration](docs/assets/cover.png) and [art notes](docs/assets/IMAGES.md) for the intended look.*
+## Play the draft
 
-## Play the demonstration
-
-Use a fresh directory on a cloud development machine with Node 22. Fetch only the demo branch.
+In a fresh directory on a cloud development machine with Node 22 and npm, fetch the playable branch.
 
 ```sh
-git clone --single-branch --branch feat/clockwork-handoff https://github.com/thepianistdirector/wonder-relay.git
+git clone --single-branch --branch feat/compare-reply https://github.com/thepianistdirector/wonder-relay.git
 cd wonder-relay
 npm ci
 npm run dev
 ```
 
-Open the Vite URL. Amber uses WASD and F, Coral uses the arrows and K. Tap up as Amber to open both gates. Move Coral right twice, up twice, then press K to lift the crate. Press R to reset this room. For a handoff across machines, send the saved file. A local URL needs the same server address.
-
-## Try the room checker
-
-Use Node 22, npm and Python 3.12 on a cloud development machine. From a fresh checkout:
-
-```sh
-npm ci
-npm test -- tests/schema.test.ts
-npm run dev
-```
-
-Open the local URL printed by Vite. Expect a title and an empty board on the baseline. Stop the server with Ctrl+C. The [test fixture](tests/schema.test.ts) has a gate that needs channel A. Change just the plate to B in a scratch copy. The checker should reject the orphaned A with `DANGLING_CHANNEL`. Restore the plate and run the test again. A valid layout can still be impossible to finish.
+Open the Vite URL. One friend moves with WASD and handles the crate with F. The other uses the arrows and K. E and L toss or flip. Take turns tapping. Try stepping onto ● A while a partner approaches the crate. Let go too soon, then step back. R resets this room. For a walkthrough, open the [Clockwork guide](https://github.com/thepianistdirector/wonder-relay/blob/aef2b236d0e03fc4ec566d73fc7338254bf1225f/docs/clockwork-demo.md).
 
 ## The first ten minutes we want
 
-| Time target | What friends do |
+| Target | Try it together |
 | --- | --- |
-| 0–5 min | Choose roles, pass the crate, try a spring and open the two-channel vault. Reset a mistake without losing earlier rooms. |
-| 5–8 min | Change one plate, undo, try again, then finish the changed room before sharing it. |
-| 8–10 min | Open the chapter in a clean browser, check the credit and let the next pair discover the new route. |
+| 0–5 minutes | Decide who holds, trade a crate across a spring, open the vault. Swap roles after a reset. |
+| 5–8 minutes | Choose **Remix a room**. Move A from North to South. Try the old approach, undo, redo and win the new room. |
+| 8–10 minutes | Make a link, save the relay file and keep a private reply book. Give the file to another pair running the same build. A localhost link needs a server at that address. |
 
-These are design targets. We have no measured player times or enjoyment results.
+**When it comes back** — Fern moved A farther south and added rings to show when a weight covers the plate. Restore your book and open their relay. Both of you still matter at pickup. Finish before you compare. The game tries your own turns on the parent and shows where the gates first disagreed. The players’ files contain no winning sequence.
 
-[Room designs](docs/design/three-room-adventure.md) · [Six demos and the next year](ROADMAP.md) · [Quest contracts](tanduna/quests.json) · [Tanduna](https://tanduna.com/projects/wonder-relay) · [Progress](PROGRESS.md)
+The demo has three fixed plate positions, four changes per chain, 300 turns between resets and editable nicknames. It has no online seats, identity checks, account service or public gallery. Save before closing. Automated tests show state changes. The times above and player discovery still need a [two-pair study](docs/first-relay.md).
 
-Built with TypeScript and HTML5 Canvas under [GNU AGPL-3.0](LICENSE). No marketplaces, speculative tokens or AI-generated worlds.
+## Bring your own tools
+
+Ask the local guide to check a route to pickup or suggest a clearer marker. Review, discard or correct it. Share selected JSON and Markdown offline, keep your private working copy and resume later. The [author tools](https://github.com/thepianistdirector/wonder-relay/blob/aef2b236d0e03fc4ec566d73fc7338254bf1225f/docs/author-tools.md) expose the same four operations through TypeScript, CLI, loopback HTTP and optional MCP. No hosted inference or paid account is required.
+
+## Try the room checker on main
+
+From a clean main checkout on Node 22, run `npm ci` and `npm test -- tests/schema.test.ts`. In a scratch copy of the [fixture](tests/schema.test.ts), leave the gate on A and switch its only plate to B. Check for `DANGLING_CHANNEL`. Restore the plate and run again. Valid structure alone cannot establish solvability.
+
+[Room designs](docs/design/three-room-adventure.md) · [Six demos and the next year](ROADMAP.md) · [Structured plan](project-plan.json) · [Quest contracts](tanduna/quests.json) · [Tanduna](https://tanduna.com/projects/wonder-relay) · [Progress](PROGRESS.md)
+
+TypeScript and HTML5 Canvas under [GNU AGPL-3.0](LICENSE). No marketplaces, speculative economies or AI-generated worlds.

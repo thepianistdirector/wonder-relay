@@ -1,7 +1,194 @@
 {
   "name": "Wonder Relay",
   "slug": "wonder-relay",
-  "stage": "Planning; task contracts prepared, execution and product implementation not approved or completed",
+  "stage": "Targets for December 2026 through November 2027. No release status is implied.",
+  "roadmapFile": "ROADMAP.md",
+  "questFile": "tanduna/quests.json",
+  "milestones": [
+    {
+      "id": "M1",
+      "quarter": "Q1",
+      "target": "Replay the same two-seat log three times with identical tick hashes. Recover a mistake in each of three rooms with one reset.",
+      "questIds": [
+        "WR-Q64",
+        "WR-Q65",
+        "WR-Q66",
+        "WR-Q67",
+        "WR-Q21",
+        "WR-Q22",
+        "WR-Q68",
+        "WR-Q69",
+        "WR-Q72",
+        "WR-Q73",
+        "WR-Q74",
+        "WR-Q86"
+      ]
+    },
+    {
+      "id": "M2",
+      "quarter": "Q1",
+      "target": "Finish locally and on two clients. Drop a connection and recover the same seat and progress.",
+      "questIds": [
+        "WR-Q02",
+        "WR-Q70",
+        "WR-Q71",
+        "WR-Q33",
+        "WR-Q75",
+        "WR-Q76",
+        "WR-Q77",
+        "WR-Q78",
+        "WR-Q79",
+        "WR-Q85",
+        "WR-Q80",
+        "WR-Q81"
+      ]
+    },
+    {
+      "id": "M3",
+      "quarter": "Q1",
+      "target": "Finish in five minutes and remix in three. Another pair solves unaided, finds the parent credit and sends a changed chapter back. Reject a bad import without losing the draft.",
+      "questIds": [
+        "WR-Q08",
+        "WR-Q46",
+        "WR-Q47",
+        "WR-Q82",
+        "WR-Q54",
+        "WR-Q83",
+        "WR-Q84",
+        "WR-Q62",
+        "WR-Q63",
+        "WR-Q87",
+        "WR-Q88"
+      ]
+    },
+    {
+      "id": "M4",
+      "quarter": "Q2",
+      "target": "Converge four builders’ conflicting edits after reconnect. Check twelve new pieces for reset and replay with keyboard, touch and gamepad.",
+      "questIds": [
+        "WR-Q10"
+      ]
+    },
+    {
+      "id": "M5",
+      "quarter": "Q2",
+      "target": "Publish two branches from one parent. Skip a missing middle chapter without losing the other route, author credits or licenses.",
+      "questIds": [
+        "WR-Q11"
+      ]
+    },
+    {
+      "id": "M6",
+      "quarter": "Q3",
+      "target": "Recheck every gallery win after a rules change. Quarantine mismatches. Offer one optional ghost hint without taking control.",
+      "questIds": [
+        "WR-Q12"
+      ]
+    },
+    {
+      "id": "M7",
+      "quarter": "Q3",
+      "target": "Test English, Spanish and a community locale. With consent, repeat a blocked task after an assist fix. Hide a reported chapter and verify the skip path on a clean client.",
+      "questIds": [
+        "WR-Q04"
+      ]
+    },
+    {
+      "id": "M8",
+      "quarter": "Q4",
+      "target": "Restore the branch on a fresh host with the source offline. Match the plate, rule, parent, credits and licenses. Replay private proof inputs to the same final state. A different pair solves unaided and sends a child back. Refuse a damaged copy without changing the trail.",
+      "questIds": [],
+      "evidenceFrom": [
+        "WR-Q71",
+        "WR-Q82",
+        "WR-Q54",
+        "WR-Q83",
+        "WR-Q87"
+      ],
+      "coverage": "Partial. No published quest covers independent restoration. Reuse upstream evidence without widening those contracts.",
+      "proof": [
+        "export and backup checksums",
+        "before and after manifests",
+        "rules version and replay hashes",
+        "unassisted result from each pair",
+        "negative import result",
+        "quarterly hosting and moderation records"
+      ]
+    }
+  ],
+  "legacyFields": [
+    "waves",
+    "tasks",
+    "taskContractsFile"
+  ],
+  "vision": "Make a puzzle together. Send it around the world. Play the surprise that comes home.",
+  "cooperationRule": "One of you must hold A while the other lifts the weight. Either seat can do either job.",
+  "annualTargets": [
+    {
+      "count": 1000,
+      "unit": "creator pairs"
+    },
+    {
+      "count": 300,
+      "unit": "distinct replies"
+    },
+    {
+      "count": 100,
+      "unit": "cross-host round trips"
+    }
+  ],
+  "horizons": [
+    {
+      "year": 2029,
+      "goal": "Connect tens of thousands of solvable chapters. Two schools trade a branching trail across languages and replay the same wins on a school laptop and a low-cost phone. Round-trip a community piece pack as data."
+    },
+    {
+      "year": 2031,
+      "goal": "Independent hosts and accessible editions keep a village’s story alive after its first server disappears. A separately written tool round-trips credit, licenses and the shared rule. Operators document governance, recovery and costs."
+    },
+    {
+      "year": 2036,
+      "goal": "Two friends make a wordless puzzle in their village. Thousands of chapters carry their promise through unfamiliar places. A branch comes home. Its creators recognize what still needs two people and have to discover a move they never imagined."
+    }
+  ],
+  "quarters": [
+    {
+      "id": "Q1",
+      "window": "Dec 2026–Feb 2027",
+      "version": "v0.1",
+      "theme": "Play it back",
+      "outcome": "Two friends take the weight off each other’s hands. Another pair changes how they do it.",
+      "releaseCheck": "Before public access, verify account sessions, a hosted gallery, proof checks, reporting and removal. Keep the private handoff usable without signing in. Review release readiness after the final demo on March 1.",
+      "authorTools": "Offer local analysis of the hold rule and occupied markers. Reject a suggestion that removes a partner, recover a saved edit and win again."
+    },
+    {
+      "id": "Q2",
+      "window": "Mar–May 2027",
+      "version": "v0.3",
+      "theme": "Build from far apart",
+      "outcome": "A distant pair edits together across devices and chooses between replies.",
+      "releaseCheck": "Keep both authors on a fork. Reopen a shared edit on a second device and settle a conflicting plate change explicitly.",
+      "authorTools": "Match results from the same bounded operation through a callable module, CLI, HTTP and MCP. Check a real client against the local baseline and reject stale proposals."
+    },
+    {
+      "id": "Q3",
+      "window": "Jun–Aug 2027",
+      "version": "v0.6",
+      "theme": "Find a way through a stranger’s room",
+      "outcome": "A pair can ask for help, change language or report a problem without losing the trail.",
+      "releaseCheck": "Use only consented failure traces for hint research. Compare unassisted, prompted and abandoned runs separately. Test deletion and recovery without telemetry.",
+      "authorTools": "Switch assistants via selected JSON and Markdown files offline. Keep nicknames and logs out by default. A person can discard or correct the suggestion without opening MCP."
+    },
+    {
+      "id": "Q4",
+      "window": "Sep–Nov 2027",
+      "version": "v1.0",
+      "theme": "Run a relay that can come home",
+      "outcome": "A library keeps a chapter playable when its original host goes away.",
+      "releaseCheck": "Start a host with one command. Round-trip a data-only theme and reject executable content. Publish quarterly workload, storage, staff time, hosting and moderation costs with missing measurements identified.",
+      "authorTools": "An independent contributor uses the portable brief to propose an accessible change. Review and undo it offline, then verify the accepted revision on a different host."
+    }
+  ],
   "waves": [
     {
       "id": "W1",

@@ -27,3 +27,9 @@ git diff --check
 Follow [AGENTS.md](AGENTS.md) and the [validation guide](.agents/skills/wonder-relay-validation/SKILL.md). Include the ID and revision, setup, trimmed failing and passing results, evidence for each criterion, and anything unrun. Identify the actual builder with `Built-by: <executed-model-id>`. If the saved scope excludes a required progress file, flag the conflict before acceptance. Do not expand a claim.
 
 Merge needs green CI and independent Opus 5.5 and Gemini 4 Neon approvals bound to the current head. Recheck the merged behavior before recording completion. Keep private data and credentials out. Contribute only original or appropriately licensed work under [GNU AGPL-3.0](LICENSE).
+
+## Check a return without opening a competing quest
+
+Use the [draft guide](https://github.com/thepianistdirector/wonder-relay/blob/aef2b236d0e03fc4ec566d73fc7338254bf1225f/docs/clockwork-demo.md) on the playable branch. A useful report names the build, the two inputs that led to a problem, the expected shared rule and what survived a reset. Avoid publishing solution sequences or player data. On the planning branch, run `python3 -m unittest discover -s scripts` to check milestone coverage and the demo order.
+
+The manifest's `reviewNotes` propose additional observations keyed to the saved revision. They confer no authority to change scope, mark work done or start a dependent quest. Keep a published quest's original checks and literal commands. Follow the live brief if it changes and flag any mismatch. A maintainer demonstration outside those allowed paths cannot be submitted as fulfillment.
