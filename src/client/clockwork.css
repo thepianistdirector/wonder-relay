@@ -288,3 +288,35 @@ input {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+#guide {
+  margin-top: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 14px;
+  background: #fffbeb;
+}
+#guide p {
+  font-size: 14px;
+}
+#guide input {
+  display: inline-block;
+  width: auto;
+}
+#guide fieldset {
+  min-width: 0;
+  border: 1px dashed var(--ink);
+  border-radius: 10px;
+}
+#guide textarea {
+  width: 100%;
+  display: block;
+  padding: 8px;
+  font-size: 14px;
+  margin: 6px 0;
+}
+#guide button {
+  margin: 4px 0;
+}
+#decision {
+  font-weight: bold;
+}

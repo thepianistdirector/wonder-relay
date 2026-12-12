@@ -42,6 +42,37 @@
           ><button id="reset">Reset room <kbd>R</kbd></button
           ><button id="replay">Replay</button>
         </div>
+        <details id="guide" hidden>
+          <summary>Check my remix</summary>
+          <p id="analysis"></p>
+          <button id="suggest">Suggest locally</button>
+          <p>
+            Search both approaches on this device. No recording or account
+            needed.
+          </p>
+          <fieldset>
+            <legend>Ask another editor</legend>
+            <label
+              ><input type="checkbox" id="include" /> Include parent nicknames
+              in JSON</label
+            >
+            <button id="json">Room JSON</button>
+            <button id="md">Brief Markdown</button>
+            <label
+              >Paste a proposed change
+              <textarea
+                id="proposal"
+                rows="3"
+                maxlength="1200"
+                spellcheck="false"
+              ></textarea>
+            </label>
+            <button id="review">Preview proposal</button>
+            <button id="reject">Discard</button>
+          </fieldset>
+          <p id="decision" role="status"></p>
+          <button id="accept" class="primary" hidden>Apply change</button>
+        </details>
         <details id="tap">
           <summary>Tap controls for both players</summary>
         </details>

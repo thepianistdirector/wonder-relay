@@ -1,5 +1,7 @@
 import "./client/clockwork.css";
 import { describeBoard, tapControls } from "./client/cues";
+import { createGuide } from "./client/guide";
+import { names } from "./author/guide";
 import { draw } from "./client/board";
 import { chapter, threshold } from "./content/clockwork";
 import { createHistory } from "./editor/history";
@@ -35,7 +37,7 @@ const controls: Record<string, string> = {
   k: "F",
   l: "E",
 };
-const names = ["North", "South", "Far south"];
+
 const goals = [
   "Who holds the gate?",
   "Send the crate across.",
@@ -84,7 +86,13 @@ function field(title: string, value: string, readOnly = false) {
   el("actions").append(wrap);
   return input;
 }
+const updateGuide = createGuide(el("guide"), (next) => {
+  history = history.push(next);
+  begin();
+  label("note", "Change applied. Undo to go back.");
+});
 function begin() {
+  updateGuide(mode === "edit" ? history.present : null, legs);
   clearInterval(timer);
   timer = undefined;
   state = createInitialState(
@@ -399,6 +407,7 @@ el("replay").onclick = () => {
 window.addEventListener("keydown", (event) => {
   if (
     event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLTextAreaElement ||
     event.ctrlKey ||
     event.altKey ||
     event.metaKey ||

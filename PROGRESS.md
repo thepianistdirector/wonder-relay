@@ -32,3 +32,7 @@ In this branch the shared A plate must be held at pickup. The sender checks thei
 ## Carry an accessible variation · draft
 
 The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport completed the south variation using the separate tap pads. Checked the text description with the plate occupied. Human accessibility testing is pending.
+
+## Local author review · draft
+
+An on-device search compares pickup cost for both seat assignments. JSON and Markdown allow offline review. Chromium rejected a solo proposal and an obsolete reply, preserved the manual plate edit and tested a corrected cue through undo, redo and a new win. No remote inference or participant test ran.
