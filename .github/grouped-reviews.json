@@ -1,0 +1,56 @@
+{
+  "repository": "thepianistdirector/wonder-relay",
+  "pulls": {
+    "19": {
+      "reviewed": "8515af091dbd30a5d6c4eef7a2ef6617fc35fd65",
+      "base": "e830ecd4cf2fdb4cbcd0f7a0b5ccf72f7d54f704",
+      "digest": "219891139242b5538a87b39b50430f2ae5fecc5df887465dcf7ba002e046b295",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "8515af091dbd30a5d6c4eef7a2ef6617fc35fd65"
+    },
+    "20": {
+      "reviewed": "6058882b16c344a60332aa3e26736560cb030c8e",
+      "base": "e830ecd4cf2fdb4cbcd0f7a0b5ccf72f7d54f704",
+      "digest": "07391401cf5a5be2013699747ddd557d6742f71c5d45770e357280e23d9f5cde",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "6058882b16c344a60332aa3e26736560cb030c8e"
+    },
+    "21": {
+      "reviewed": "2bb86f0245fd078ba2b044ae49f10daab95e7783",
+      "base": "8515af091dbd30a5d6c4eef7a2ef6617fc35fd65",
+      "digest": "46b289f87852e7a36252a62f3a21f6aa0404e108d2757fec1b439750dffc75df",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "139d5ea005e4585605e5545da7e8c5f5fb72ce32"
+    },
+    "22": {
+      "reviewed": "523c723af0580c35bcb62a05c27ed95c9c27e0a7",
+      "base": "e830ecd4cf2fdb4cbcd0f7a0b5ccf72f7d54f704",
+      "digest": "81f45df1a955793d259dec8ab1a052a30ab0d6d75d4623d8389aba20aaee5388",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "523c723af0580c35bcb62a05c27ed95c9c27e0a7"
+    }
+  },
+  "sources": {
+    "1": {
+      "opus": "2de5dd0b1c14f979fc6b2d901afe6784152a6fad8a2a0de34d8c57ad17cf70a8",
+      "astra": "b59df3c2a8ab340920ec0535e31d9bb69ec864491cf633f95a4f7d5bffcc51b8"
+    },
+    "2": {
+      "opus": "96e3d17637bd6b0217bbcdbcc41458412feae0f46a5566d392b6033e4687c9cf",
+      "astra": "554ca24a207c68c7809d7ac59089cb34255a2dd1d1d2879b7d95083024671107"
+    },
+    "3": {
+      "opus": "99d266e973f2aae228f681a5e8f3d008ab8f0b1e08203339d7411c31e99c9797",
+      "astra": "d9ab1e807043906af65e1f2926481e45dc827fb71087a84f9da9359bce749bc3"
+    }
+  },
+  "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
+}

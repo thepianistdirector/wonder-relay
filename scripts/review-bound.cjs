@@ -1,6 +1,8 @@
 "use strict";
 
 // Executed only from the default branch. Target policy can veto, never grant.
+const bodyHash = (body) =>
+  require("node:crypto").createHash("sha256").update(body.trim()).digest("hex");
 const astra = "gpt-6.3-astra";
 const opus = "claude-opus-5-5";
 const enough = (effort) => effort === "high" || effort === "xhigh";
@@ -11,6 +13,7 @@ const families = new Set(["openai", "anthropic", "google"]);
 function family(trusted, target, id) {
   if (
     !text(id) ||
+    id === "gemini-4-neon-medium" ||
     !trusted ||
     !target ||
     !Object.hasOwn(trusted, id) ||
@@ -25,7 +28,17 @@ function record(comment, owner) {
   const lines = String(comment.body || "")
     .trim()
     .split(/\r?\n/);
-  if (lines[0] !== "<!-- review-bound v1 -->") return;
+  if (!lines[0].startsWith("<!-- review-bound v1 -->")) return;
+  if (
+    lines[0] !== "<!-- review-bound v1 -->" ||
+    !Number.isSafeInteger(comment.id) ||
+    comment.id <= 0 ||
+    !text(comment.created_at) ||
+    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(comment.created_at) ||
+    !Number.isFinite(Date.parse(comment.created_at)) ||
+    comment.created_at !== comment.updated_at
+  )
+    throw Error("Expected an original owner comment");
   if (lines[1] !== "```json" || lines.at(-1) !== "```") throw Error("Invalid owner receipt");
   const body = lines.slice(2, -1).join("\n");
   const value = JSON.parse(body);
@@ -33,9 +46,27 @@ function record(comment, owner) {
   const compact = body.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (token) =>
     token.startsWith('"') ? token : "",
   );
-  if (!value || Array.isArray(value) || JSON.stringify(value) !== compact)
+  if (
+    !value ||
+    typeof value !== "object" ||
+    Array.isArray(value) ||
+    JSON.stringify(value) !== compact
+  )
     throw Error("Ambiguous owner receipt");
   return value;
+}
+
+function ownerRecords(comments, owner) {
+  const rows = new Map();
+  let last = 0;
+  for (const comment of comments) {
+    const entry = record(comment, owner);
+    if (!entry) continue;
+    if (comment.id <= last) throw Error("Invalid owner comment order");
+    last = comment.id;
+    rows.set(comment.id, entry);
+  }
+  return rows;
 }
 
 function identity(pr) {
@@ -48,7 +79,9 @@ function identity(pr) {
   };
   const model = field("Built-by");
   const effort = field("Built-effort");
-  if (!model || (model === astra && !enough(effort))) return;
+  if (lines.some((line) => line.trimStart().startsWith("Built-by-effort:"))) return;
+  const declaredEffort = lines.some((line) => line.trimStart().startsWith("Built-effort:"));
+  if (!model || ((model === astra || declaredEffort) && !enough(effort))) return;
   return { model, effort };
 }
 
@@ -57,16 +90,12 @@ function inScope(v, pr, mergeBase) {
     v?.pr_number === pr.number &&
     v.head_sha === pr.head.sha &&
     v.base_sha === pr.base.sha &&
-    v.merge_base_sha === mergeBase
+    v.merge_base_sha === mergeBase &&
+    v.pr_body_sha256 === bodyHash(pr.body)
   );
 }
 function matchesBuilder(v, builder) {
-  return (
-    builder &&
-    v.author_model === builder.model &&
-    (v.author_model !== astra ||
-      (enough(v.author_effort) && v.author_effort === builder.effort))
-  );
+  return builder && v.author_model === builder.model && v.author_effort === builder.effort;
 }
 
 function correction(v) {
@@ -141,6 +170,7 @@ function decide({ pr, owner, comments, mergeBase, trusted, target }) {
     round = 0,
     fixed,
     plan;
+  let previous = 0;
   for (const comment of comments) {
     let v;
     try {
@@ -148,7 +178,20 @@ function decide({ pr, owner, comments, mergeBase, trusted, target }) {
     } catch {
       return failed("Malformed owner receipt");
     }
-    if (!inScope(v, pr, mergeBase)) continue;
+    if (!v) continue;
+    if (comment.id <= previous || !full(v.head_sha))
+      return failed("Unbound or duplicate owner evidence");
+    previous = comment.id;
+    if (v.head_sha !== pr.head.sha) continue;
+    if (!inScope(v, pr, mergeBase)) {
+      // Never preserve approvals through an unbound objection on this head.
+      votes.clear();
+      plan = undefined;
+      group = undefined;
+      continue;
+    }
+    if (v.kind !== undefined || v.review_id !== undefined || v.mode !== undefined)
+      return failed("Mixed receipt formats");
     if (!matchesBuilder(v, builder) || !Number.isInteger(v.round) || v.round < 1 || v.round > 3)
       return failed("Invalid owner evidence");
     if (v.round < round) return failed("Out-of-order round");
@@ -189,13 +232,15 @@ function decide({ pr, owner, comments, mergeBase, trusted, target }) {
       plan = undefined;
       continue;
     }
-    if (v.reviewer_model === astra && !enough(v.reviewer_effort))
+    if (
+      !enough(v.reviewer_effort) ||
+      (v.findings !== undefined && (!Array.isArray(v.findings) || v.findings.length))
+    )
       return failed("Insufficient reviewer effort");
     if (
       plan &&
       !record(plan, owner).reviewers.some(
-        (r) =>
-          r.model === v.reviewer_model && (r.model !== astra || r.effort === v.reviewer_effort),
+        (r) => r.model === v.reviewer_model && r.effort === v.reviewer_effort,
       )
     )
       return failed("Unexpected reviewer");
@@ -214,4 +259,19 @@ function decide({ pr, owner, comments, mergeBase, trusted, target }) {
   return failed("Two eligible current approvals required");
 }
 
-module.exports = { decide, record, identity, matchesBuilder, inScope, ticket, full };
+module.exports = {
+  bodyHash,
+  ownerRecords,
+  family,
+  astra,
+  opus,
+  enough,
+  text,
+  decide,
+  record,
+  identity,
+  matchesBuilder,
+  inScope,
+  ticket,
+  full,
+};

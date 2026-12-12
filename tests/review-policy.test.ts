@@ -1,12 +1,13 @@
 /// <reference types="vite/client" />
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import policy from "../.github/review-models.json";
 import workflow from "../.github/workflows/review-bound.yml?raw";
 
-import source from "../scripts/review-bound.cjs?raw";
-
 // Run the same decision code as the default-branch job, with inert fixtures.
-const { decide } = new Function("module", source + "\nreturn module.exports;")({ exports: {} });
+const { decide, bodyHash } = await vi.importActual<{
+  decide: (input: unknown) => { state: string };
+  bodyHash: (body: string) => string;
+}>("../scripts/review-bound.cjs");
 const base = "b".repeat(40);
 const mergeBase = "c".repeat(40);
 const astra = "gpt-6.3-astra";
@@ -32,23 +33,27 @@ async function check(
   models: Record<string, string> = policy.models,
   bound = true,
 ) {
+  const body = "Built-by: " + author + "\n" + effort;
   const comments = votes.map((v, i) => ({
     id: i + 1,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
     user: { id: 7, login: v.login ?? owner },
     body: [
       "<!-- review-bound v1 -->",
       "```json",
       JSON.stringify({
         pr_number: 1,
+        pr_body_sha256: bodyHash(body),
         evidence_id: "abcd".repeat(4),
         base_sha: base,
         merge_base_sha: bound ? mergeBase : undefined,
-        author_effort: author === astra ? effort.split(": ")[1] : undefined,
+        author_effort: effort.split(": ")[1],
         head_sha: v.sha ?? head,
         round: 1,
         author_model: v.author ?? author,
         reviewer_model: v.model,
-        reviewer_effort: v.effort,
+        reviewer_effort: v.model === astra ? v.effort : (v.effort ?? "high"),
         verdict: v.revoke ? "REJECT" : "APPROVE",
       }),
       "```",
@@ -58,7 +63,7 @@ async function check(
     number: 1,
     head: { sha: head },
     base: { sha: base, ref: "trusted-base" },
-    body: "Built-by: " + author + "\n" + effort,
+    body,
   };
   return decide({
     pr,

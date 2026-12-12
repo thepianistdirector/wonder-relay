@@ -2,7 +2,7 @@ name: review-bound
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Review metadata]
     types: [completed]
   issue_comment:
     types: [created, edited, deleted]
@@ -56,6 +56,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github/review-models.json
+            .github/grouped-reviews.json
+            scripts/review-history.cjs
             scripts/review-bound.cjs
             scripts/review-consumer.cjs
           sparse-checkout-cone-mode: false
@@ -67,4 +69,5 @@ jobs:
           script: |
             const {consume} = require("./scripts/review-consumer.cjs");
             const trusted = require("./.github/review-models.json").models;
-            await consume({github, context, core, trusted, number: Number(process.env.PR_NUMBER)});
+            const archive = require("./.github/grouped-reviews.json");
+            await consume({github, context, core, trusted, archive, number: Number(process.env.PR_NUMBER)});

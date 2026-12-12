@@ -21,7 +21,7 @@ Exactly one builder declaration is required. Conflicting lines previously used t
 
 The proposed OpenAI key is `gpt-6.3-astra`. Use the exact model ID in `Built-by` and declare its effort on a separate `Built-effort: high` or `Built-effort: xhigh` line. For an Astra reviewer, record the same effort values in `reviewer_effort`. Only report an observed run. The reader checks the declaration. It cannot attest to the runtime.
 
-The base branch still controls eligibility. Keep historical records intact. A new head requires two independent approvals from different families outside the author's family. For an Astra author, the reader accepts one Anthropic entry and one Google entry, including the listed Neon variants. The project still requires independent Opus 5.5 and Gemini 4 Neon reviews for this stack. Check eligibility against the actual base before relying on any result. Keep green CI and root inspection of this policy change as separate requirements.
+The base branch still controls eligibility. Keep historical records intact. A new head requires two independent approvals from different families outside the author's family. For an Astra author, the reader accepts one Anthropic entry and one Google entry, excluding the medium Neon ID. The project still requires independent Opus 5.5 and Gemini 4 Neon reviews for this stack. Check eligibility against the actual base before relying on any result. Keep green CI and root inspection of this policy change as separate requirements.
 
 The previous reader rejected the proposed key. Replacing the key alone admitted missing effort. Run `npm test -- tests/review-policy.test.ts` to exercise the workflow script with synthetic events and an in-memory GitHub client. These tests issue no verdicts.
 
@@ -30,6 +30,10 @@ The previous reader rejected the proposed key. Replacing the key alone admitted 
 GitHub reported a startup failure for the earlier trigger. The previous reader also accepted votes without a common ancestor. The [proposed consumer](docs/review-bound.md) uses CI completion and PR comments on the default branch. It checks owner evidence, the live target, Git ancestry and independent families. A third-round correction records evidence without casting a vote.
 
 The preflight blocks audit launch until the installed reader acknowledges the owner's model plan. Local fixtures exercise the new entry point without posting to GitHub. Earlier technical reports did not examine this change. Live execution, independent approvals and root inspection remain pending.
+
+### Archived evidence reader · draft
+
+The proposed [historical path](docs/review-bound.md#pinned-historical-reviews) checks four pinned candidates against original owner comments. It separates an unchanged reviewed head from a correction with one reviewed parent, three recorded rounds, a regression for every finding and successful CI. The fixtures exercise the workflow without issuing verdicts. The archive proves neither model identity nor effort. A generic builder declaration remains insufficient. The policy PR cannot use this path.
 
 ## Up Next
 

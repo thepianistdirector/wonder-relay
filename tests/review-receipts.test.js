@@ -1,10 +1,14 @@
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import gate from "../scripts/review-bound.cjs";
 import { preflight } from "../scripts/review-preflight.cjs";
 import policy from "../.github/review-models.json";
 
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+const digest = (s) => createHash("sha256").update(s.trim()).digest("hex");
+const root = "thepianistdirector/wonder-relay";
 const sha = (char) => char.repeat(40);
-const owner = { id: 7, login: "fixture" };
+const owner = { id: 7, login: "thepianistdirector" };
 const author = "gpt-6.3-astra",
   opus = "claude-opus-5-5",
   neon = "gemini-4-neon";
@@ -13,13 +17,15 @@ const head = sha("a"),
   mergeBase = sha("c");
 const issue = {
   number: 29,
+  user: owner,
   state: "open",
-  head: { sha: head },
-  base: { ref: "stack", sha: base },
+  head: { sha: head, repo: { full_name: root } },
+  base: { ref: "stack", sha: base, repo: { full_name: root } },
   body: "Built-by: " + author + "\nBuilt-effort: high",
 };
 const scope = {
   pr_number: 29,
+  pr_body_sha256: digest(issue.body),
   head_sha: head,
   base_sha: base,
   merge_base_sha: mergeBase,
@@ -28,10 +34,17 @@ const scope = {
   evidence_id: "0123456789abcdef",
   round: 3,
 };
-const approve = (model) => ({ ...scope, reviewer_model: model, verdict: "APPROVE" });
+const approve = (model) => ({
+  ...scope,
+  reviewer_model: model,
+  reviewer_effort: "high",
+  verdict: "APPROVE",
+});
 const votes = [approve(opus), approve(neon)];
 const comment = (record, i = 0) => ({
   id: i + 10,
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-01T00:00:00Z",
   user: { ...owner },
   body: [
     "<!-- review-bound v1 -->",
@@ -172,7 +185,6 @@ test("final correction retains three technical rounds but grants no reviewer vot
   }
 });
 test("preflight needs an active current consumer, official receipt path and eligible families", async () => {
-  const root = "thepianistdirector/wonder-relay";
   const record = comment(plan);
   const status = {
     context: "review-bound",
@@ -182,8 +194,14 @@ test("preflight needs an active current consumer, official receipt path and elig
     description: decision([plan]).reason,
   };
   const data = {
-    "": { default_branch: "main", owner, full_name: root },
+    "": { default_branch: "main", owner, full_name: root, permissions: { push: true } },
     "/pulls/29": issue,
+    "/user": owner,
+    "/branches/stack": { commit: { sha: base } },
+    "/issues/29/comments?per_page=100&page=1": [record],
+    ["/contents/.github/review-models.json?ref=" + base]: {
+      content: Buffer.from(JSON.stringify(policy)).toString("base64"),
+    },
     ["/compare/" + base + "..." + head]: { merge_base_commit: { sha: mergeBase } },
     "/commits/main": { sha: sha("8") },
     "/actions/workflows/review-bound.yml": {
@@ -195,6 +213,8 @@ test("preflight needs an active current consumer, official receipt path and elig
       id: 123,
       conclusion: "success",
       workflow_id: 42,
+      status: "completed",
+      path: ".github/workflows/review-bound.yml",
       event: "issue_comment",
       head_sha: sha("8"),
     },
@@ -204,10 +224,30 @@ test("preflight needs an active current consumer, official receipt path and elig
       issue_url: "https://api.github.com/repos/" + root + "/issues/29",
     },
   };
-  const check = (d) => preflight((path) => d[path], 29, 10);
+  const check = (d) =>
+    preflight(
+      (path) => {
+        if (!d[path] && path.startsWith("/contents/") && path.endsWith("?ref=" + sha("8")))
+          return { content: readFileSync(path.slice(10).split("?")[0]).toString("base64") };
+        return d[path];
+      },
+      29,
+      10,
+    );
   expect(decision([plan]).state).toBe("pending");
   expect(check(data).head).toBe(head);
   for (const alter of [
+    (d) => (d["/user"] = { id: 22 }),
+    (d) => (d["/contents/scripts/review-history.cjs?ref=" + sha("8")] = { content: "" }),
+    (d) =>
+      d["/issues/29/comments?per_page=100&page=1"].push(
+        comment({ ...scope, verdict: "REJECT" }, 1),
+      ),
+    (d) => (d["/issues/29/comments?per_page=100&page=1"] = []),
+    (d) => (d["/pulls/29"].locked = true),
+    (d) => (d["/pulls/29"].body += "changed"),
+    (d) => (d["/branches/stack"].commit.sha = sha("3")),
+    (d) => (d["/actions/runs/123"].path = "elsewhere"),
     (d) => (d["/actions/workflows/review-bound.yml"].state = "disabled_manually"),
     (d) => (d["/actions/runs/123"].event = "pull_request"),
     (d) => (d["/actions/runs/123"].head_sha = sha("1")),
@@ -234,6 +274,16 @@ test("preflight needs an active current consumer, official receipt path and elig
 import consumer from "../scripts/review-consumer.cjs";
 import workflow from "../.github/workflows/review-bound.yml?raw";
 
+test("the deployed reader uses a fixed archive and the metadata event runs without a checkout", () => {
+  const archive = JSON.parse(readFileSync(".github/grouped-reviews.json", "utf8"));
+  expect(digest(JSON.stringify(archive))).toBe(
+    "21ee451c2cf772e6060207b34cb76cde8570ec551a793ae42f2e388cd994b2d8",
+  );
+  expect(workflow).toContain("workflows: [CI, Review metadata]");
+  const metadata = readFileSync(".github/workflows/review-metadata.yml", "utf8");
+  expect(metadata).toContain("permissions: {}");
+  expect(metadata).not.toMatch(/uses:|pull_request_target/);
+});
 const parts = workflow.split("          script: |\n");
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 const select = new AsyncFunction(
@@ -253,7 +303,7 @@ test("trusted selectors find a PR with empty run metadata and its stacked childr
     ],
   };
   const ctx = {
-    repo: { owner: owner.login, repo: "game" },
+    repo: { owner: owner.login, repo: "wonder-relay" },
     eventName: "workflow_run",
     payload: { workflow_run: { head_sha: head, pull_requests: [] } },
   };
@@ -291,6 +341,9 @@ async function simulate({
       },
       issues: { listComments: async () => {} },
       repos: {
+        getBranch: async ({ branch }) => ({
+          data: { commit: { sha: branch === "main" ? sha("8") : base } },
+        }),
         getContent: async ({ ref }) => {
           refs.push(ref);
           if (missingMap) throw Error("unavailable");
@@ -313,14 +366,19 @@ async function simulate({
         createCommitStatus: async (s) => statuses.push(s),
       },
     },
-    paginate: async () => records.map(comment),
+    paginate: async (path) =>
+      path === github.rest.issues.listComments ? records.map(comment) : [issue],
   };
   const context = {
     eventName: event,
     runId: 123,
-    repo: { owner: owner.login, repo: "game" },
+    sha: sha("8"),
+    repo: { owner: owner.login, repo: "wonder-relay" },
     ref: wrongRef ? "refs/heads/feature" : "refs/heads/main",
-    payload: { repository: { full_name: "fixture/game", owner, default_branch: "main" } },
+    payload: {
+      issue: { number: 29, pull_request: {} },
+      repository: { full_name: root, owner, default_branch: "main" },
+    },
   };
   const files = {
     "./scripts/review-consumer.cjs": consumer,
@@ -334,7 +392,7 @@ async function simulate({
     (path) => files[path],
   );
   expect(refs).toEqual([base]);
-  expect(statuses[0].state).toBe("pending");
+  expect(statuses).toHaveLength(1);
   expect(statuses.every((s) => s.sha === head && s.context === "review-bound")).toBe(true);
   expect(failed.length).toBe(statuses.at(-1).state === "failure" ? 1 : 0);
   return statuses.at(-1);
@@ -375,4 +433,297 @@ test("audit planning cannot borrow an evidence digest from an unfinished review"
   expect(decision([request, { ...votes[0], reviewer_model: author }, votes[1]]).state).toBe(
     "failure",
   );
+});
+
+test("ordinary receipts must be original and bind the exact description, effort and current scope", () => {
+  for (const patch of [
+    { pr_body_sha256: "0".repeat(64) },
+    { reviewer_effort: "medium" },
+    { reviewer_model: "gemini-4-neon-medium" },
+    { reviewer_effort: ["high"] },
+    { findings: ["open"] },
+  ]) {
+    expect(decision([votes[0], { ...votes[1], ...patch }]).state).toBe("failure");
+  }
+  for (const patch of [{ updated_at: "changed" }, { id: 10 }, { created_at: undefined }]) {
+    const s = snapshot();
+    Object.assign(s.comments[1], patch);
+    expect(gate.decide(s).state).toBe("failure");
+  }
+  for (const row of [
+    { verdict: "REVOKE" },
+    { ...votes[1], verdict: "CHANGES", base_sha: sha("0") },
+  ])
+    expect(decision([...votes, row]).state).toBe("failure");
+});
+
+// All votes, authors and GitHub responses below are synthetic.
+function batch(corrected = false) {
+  const archive = JSON.parse(readFileSync(".github/grouped-reviews.json", "utf8"));
+  const number = corrected ? 21 : 19;
+  const pin = archive.pulls[number];
+  const pr = structuredClone(issue);
+  pr.number = number;
+  pr.head.sha = pin.candidate;
+  const binding = {
+    author_model: author,
+    author_effort: "high",
+    pr_body_sha256: digest(pr.body),
+    base_sha: pin.base,
+  };
+  const rows = [];
+  const rounds = (corrected ? [1, 2, 3] : [3]).map((round) => {
+    const step = {
+      round,
+      head_sha: round === 3 ? pin.reviewed : sha(String(round)),
+      base_sha: pin.base,
+    };
+    const technical = 10 + rows.length;
+    const common = { ...binding, ...step, effort: "xhigh", evidence_sha256: pin.digest };
+    rows.push(
+      {
+        ...common,
+        reviewer_model: opus,
+        review_id: archive.sources[round].opus,
+        verdict: round === 1 ? "CHANGES" : "APPROVE",
+        findings: round === 1 ? ["early"] : [],
+      },
+      {
+        ...common,
+        reviewer_model: author,
+        review_id: archive.sources[round].astra,
+        verdict: corrected ? "FINDINGS" : "CLEAR",
+        findings: corrected ? ["late"] : [],
+      },
+    );
+    return { ...step, technical, supplementary: technical + 1 };
+  });
+  const final = {
+    ...binding,
+    head_sha: pin.candidate,
+    round: 3,
+    repo: root,
+    pull_number: number,
+    target_sha: base,
+    mode: "neon-quota-outage",
+    evidence_sha256: pin.digest,
+    quota_evidence_sha256: archive.quotaEvidence,
+  };
+  if (corrected)
+    Object.assign(final, {
+      kind: "builder_correction",
+      verdict: "BUILDER_FIXED",
+      rounds,
+      reviewed_parent: pin.reviewed,
+      checks: "CI validate",
+      check_run_id: 77,
+      fixes: ["early", "late"].map((id, i) => ({
+        id,
+        finding: "missing relay",
+        test: "npm test",
+        correction: "restore the relay",
+        before: { sha: i ? pin.reviewed : sha("1"), result: "FAIL", observation: "empty" },
+        after: { sha: pin.candidate, result: "PASS", observation: "restored" },
+      })),
+    });
+  else Object.assign(final, { kind: "grouped_review", verdict: "RECORDED", ...rounds[0] });
+  rows.push(final);
+  const run = {
+    id: 77,
+    path: ".github/workflows/ci.yml",
+    status: "completed",
+    event: "pull_request",
+    conclusion: "success",
+    head_sha: pin.candidate,
+    head_repository: { full_name: root },
+    repository: { full_name: root },
+    pull_requests: [{ number }],
+  };
+  const commit = { sha: pin.candidate, parents: [{ sha: pin.reviewed }] };
+  return {
+    archive,
+    pr,
+    pin,
+    rows,
+    final,
+    run,
+    commit,
+    comments: () => rows.map(comment),
+    live: base,
+    tip: sha("8"),
+    target: policy,
+    open: [pr],
+  };
+}
+
+async function exercise(b) {
+  const statuses = [];
+  const github = {
+    rest: {
+      pulls: { get: async () => ({ data: b.pr }), list: "open" },
+      issues: { listComments: "comments" },
+      repos: {
+        getContent: async () => ({
+          data: { content: Buffer.from(JSON.stringify(b.target)).toString("base64") },
+        }),
+        getBranch: async ({ branch }) => ({
+          data: { commit: { sha: branch === "main" ? b.tip : b.live } },
+        }),
+        getCommit: async () => ({ data: b.commit }),
+        createCommitStatus: async (s) => statuses.push(s),
+        compareCommitsWithBasehead: async ({ basehead }) => {
+          const [left, right] = basehead.split("...");
+          return {
+            data: {
+              merge_base_commit: { sha: b.badBase || (left === base ? b.pin.base : left) },
+              status: b.badHistory ? "diverged" : "ahead",
+            },
+          };
+        },
+      },
+    },
+    paginate: async (key) => (key === "open" ? b.open : b.comments()),
+  };
+  const context = {
+    eventName: "issue_comment",
+    ref: "refs/heads/main",
+    sha: sha("8"),
+    repo: { owner: owner.login, repo: "wonder-relay" },
+    payload: {
+      issue: { number: b.pr.number, pull_request: {} },
+      repository: { owner, full_name: root, default_branch: "main" },
+    },
+  };
+  const files = {
+    "./scripts/review-consumer.cjs": consumer,
+    "./.github/review-models.json": policy,
+    "./.github/grouped-reviews.json": b.archive,
+  };
+  vi.stubGlobal("fetch", async (url, options) => {
+    if (
+      url !== "https://api.github.com/repos/" + root + "/actions/runs/77" ||
+      options.headers ||
+      options.redirect !== "error"
+    )
+      throw Error("Unexpected CI read");
+    return { ok: true, json: async () => b.run };
+  });
+  try {
+    await writer(
+      github,
+      context,
+      { setFailed() {} },
+      { env: { PR_NUMBER: String(b.pr.number) } },
+      (path) => files[path],
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+
+  expect(statuses).toHaveLength(1);
+  return statuses[0].state;
+}
+test.each([false, true])(
+  "archive binds the original ordered owner comments and live PR (corrected %s)",
+  async (corrected) => {
+    expect(await exercise(batch(corrected))).toBe("success");
+    for (const change of [
+      (b) => (b.archive = {}),
+      (b) => (b.archive.repository = "other"),
+      (b) => (b.pin.candidate = head),
+      (b) => (b.pin.digest = "0".repeat(64)),
+      (b) => (b.final.quota_evidence_sha256 = "1".repeat(64)),
+      (b) => (b.final.target_sha = head),
+      (b) => (b.final.mode = "other"),
+      (b) => (b.pr.body += " revised"),
+      (b) => (b.rows[0].author_effort = "medium"),
+      (b) => (b.pr.body += "\nBuilt-by-effort: medium"),
+      (b) => (b.rows[1].review_id = b.rows[0].review_id),
+      (b) => (b.rows[0].evidence_sha256 = "0".repeat(64)),
+      (b) => (b.final.reviewer_model = author),
+      (b) => (b.final.author_effort = "xhigh"),
+      (b) => (b.pr.head.sha = sha("9")),
+      (b) => (b.pr.user = { id: 8 }),
+      (b) => (b.pr.body = "Built-by: gpt-6"),
+      (b) => (b.pr.head.repo.full_name = "fork"),
+      (b) => (b.pr.number = 31),
+      (b) => (b.tip = head),
+      (b) => (b.live = head),
+      (b) => (b.badBase = head),
+      (b) => b.open.push({ ...b.pr, number: 32 }),
+      (b) => (b.target = { models: {} }),
+      (b) => (b.rows[0].review_id = "1".repeat(64)),
+      (b) => (b.rows[1].reviewer_model = "gpt-6.2-astra"),
+      (b) => (b.rows[0].effort = "low"),
+      (b) => (b.rows[1].verdict = "UNVERIFIED"),
+      (b) => (b.rows.at(-2).verdict = "APPROVE"),
+      (b) => (b.rows.at(-3).findings = ["unresolved"]),
+      (b) => (b.rows.at(-3).verdict = "CHANGES"),
+      (b) => b.rows.push({ verdict: "REVOKED" }),
+      (b) => b.rows.pop(),
+      (b) => b.rows.shift(),
+      (b) =>
+        (b.comments = () => {
+          const c = b.rows.map(comment);
+          c[0].user.id++;
+          return c;
+        }),
+      (b) =>
+        (b.comments = () => {
+          const c = b.rows.map(comment);
+          c[0].updated_at = "edited";
+          return c;
+        }),
+      (b) =>
+        (b.comments = () => {
+          const c = b.rows.map(comment);
+          c.at(-1).body += "bad";
+          return c;
+        }),
+      (b) => {
+        let n = 0;
+        b.comments = () =>
+          (++n === 1 ? b.rows : [...b.rows, { verdict: "REVOKED" }]).map(comment);
+      },
+      (b) => {
+        const pair = corrected ? b.final.rounds[2] : b.final;
+        b.rows.splice(-2, 0, { ...b.rows.at(-3), verdict: "REVOKED" });
+        pair.supplementary++;
+      },
+    ]) {
+      const b = batch(corrected);
+      change(b);
+      expect(await exercise(b), String(change)).toBe("failure");
+    }
+  },
+);
+test("correction requires the reviewed single parent, every finding, observations and matching successful CI", async () => {
+  for (const change of [
+    (b) => b.final.rounds.shift(),
+    (b) => (b.final.rounds[1].round = 1),
+    (b) => (b.badHistory = true),
+    (b) => b.final.fixes.pop(),
+    (b) => (b.final.fixes[0].before.sha = head),
+    (b) => (b.final.fixes[1].after.result = "FAIL"),
+    (b) => (b.final.fixes[1].test = " "),
+    (b) => (b.final.fixes[1].after.observation = "empty"),
+    (b) => b.final.fixes.push(b.final.fixes[0]),
+    (b) => (b.rows[2].pr_body_sha256 = "f".repeat(64)),
+    (b) => b.commit.parents.push({ sha: head }),
+    (b) => (b.commit.parents[0].sha = head),
+    (b) => (b.final.reviewed_parent = head),
+    (b) => b.run.id++,
+    (b) => (b.run.status = "queued"),
+    (b) => (b.run.head_sha = head),
+    (b) => (b.run.path = "other"),
+    (b) => (b.run.event = "push"),
+    (b) => (b.run.pull_requests = []),
+    (b) => (b.run.head_repository.full_name = "fork"),
+    (b) => (b.run.repository.full_name = "other"),
+    (b) => (b.run.conclusion = "failure"),
+  ]) {
+    const b = batch(true);
+    change(b);
+    expect(await exercise(b), String(change)).toBe("failure");
+  }
 });
