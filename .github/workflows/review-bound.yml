@@ -1,167 +1,70 @@
 name: review-bound
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   issue_comment:
     types: [created, edited, deleted]
-
-concurrency:
-  group: review-bound-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
   pull-requests: read
-  issues: read
-  statuses: write
 
 jobs:
-  verify-review-bound:
-    if: github.event_name == 'pull_request_target' || github.event.issue.pull_request != null
+  select:
+    if: github.event_name == 'workflow_run' || github.event.issue.pull_request != null
     runs-on: ubuntu-latest
+    outputs:
+      numbers: ${{ steps.prs.outputs.result }}
     steps:
-      - name: Verify cross-family review-bound verdict comments
+      - id: prs
         uses: actions/github-script@v7
         with:
           script: |
-            const { owner, repo } = context.repo;
-            const prNumber = context.eventName === 'pull_request_target'
-              ? context.payload.pull_request.number
-              : context.payload.issue.number;
-
-            const { data: pr } = await github.rest.pulls.get({
-              owner,
-              repo,
-              pull_number: prNumber,
+            if (context.eventName === "issue_comment") return [context.payload.issue.number];
+            const run = context.payload.workflow_run;
+            const {owner, repo} = context.repo;
+            const open = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: "open", per_page: 100
             });
+            // Include stacked children when a target advances. Fork runs can omit pull_requests.
+            return open.filter(pr => pr.head.sha === run.head_sha || pr.base.sha === run.head_sha ||
+              run.pull_requests?.some(p => p.number === pr.number)).map(pr => pr.number);
 
-            const headSha = pr.head.sha;
-            const baseRef = pr.base.ref;
-
-            async function postStatus(state, description) {
-              const trimmed = description.slice(0, 140);
-              await github.rest.repos.createCommitStatus({
-                owner,
-                repo,
-                sha: headSha,
-                state,
-                context: 'review-bound',
-                description: trimmed,
-              });
-              if (state !== 'success') {
-                core.setFailed(trimmed);
-              }
-            }
-
-            let allowlist;
-            try {
-              const { data: fileData } = await github.rest.repos.getContent({
-                owner,
-                repo,
-                path: '.github/review-models.json',
-                ref: baseRef,
-              });
-              const decoded = Buffer.from(fileData.content, 'base64').toString('utf8');
-              allowlist = JSON.parse(decoded).models;
-            } catch (err) {
-              await postStatus('failure', `Base branch ${baseRef} missing valid .github/review-models.json`);
-              return;
-            }
-
-            if (!allowlist || typeof allowlist !== 'object' || Array.isArray(allowlist)) {
-              await postStatus('failure', 'Allowlist .github/review-models.json has no models map');
-              return;
-            }
-
-            function lookupFamily(modelId) {
-              if (typeof modelId !== 'string' || !Object.hasOwn(allowlist, modelId)) {
-                return null;
-              }
-              const family = allowlist[modelId];
-              return typeof family === 'string' && family.trim() ? family.trim() : null;
-            }
-
-            const body = pr.body || '';
-            const lines = body.split(/\r?\n/);
-            const declarations = lines.filter(line => /^\s*Built-by:/.test(line));
-            const builtByMatch = declarations.length === 1
-              ? declarations[0].match(/^Built-by:[ \t]*([^\s]+)[ \t]*$/)
-              : null;
-            if (!builtByMatch) {
-              await postStatus('failure', 'PR body requires exactly one Built-by: <model-id> line');
-              return;
-            }
-            const builtBy = builtByMatch[1];
-            const authorFamily = lookupFamily(builtBy);
-            if (!authorFamily) {
-              await postStatus('failure', `Built-by model '${builtBy}' is not in base allowlist`);
-              return;
-            }
-
-            const astra = 'gpt-6.3-astra';
-            const sufficient = effort => effort === 'high' || effort === 'xhigh';
-            if (builtBy === astra) {
-              const efforts = lines.filter(line => /^\s*Built-effort:/.test(line));
-              if (efforts.length !== 1 || !efforts[0].startsWith('Built-effort:') ||
-                  !sufficient(efforts[0].slice('Built-effort:'.length).trim())) {
-                await postStatus('failure', 'Astra requires one Built-effort: high or xhigh declaration');
-                return;
-              }
-            }
-
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner,
-              repo,
-              issue_number: prNumber,
-              per_page: 100,
-            });
-
-            const validApprovers = new Map();
-            const marker = '<!-- review-bound v1 -->';
-
-            for (const c of comments) {
-              if (!c.user || c.user.login !== owner) continue;
-              const text = (c.body || '').replace(/\r\n/g, '\n').trim();
-              const firstLine = text.split('\n')[0].trim();
-              if (firstLine !== marker) continue;
-
-              const jsonMatch = text.match(/```json\s*\n([\s\S]*?)\n```/);
-              if (!jsonMatch) continue;
-
-              let rec;
-              try {
-                rec = JSON.parse(jsonMatch[1].trim());
-              } catch {
-                continue;
-              }
-
-              if (!rec || typeof rec !== 'object') continue;
-              if (rec.head_sha !== headSha) continue;
-              if (typeof rec.round !== 'number' || rec.round < 1) continue;
-              if (rec.author_model !== builtBy) continue;
-
-              const reviewerFamily = lookupFamily(rec.reviewer_model);
-              if (!reviewerFamily) continue;
-              if (reviewerFamily === authorFamily) continue;
-
-              // A withdrawal still clears the family even without an effort field.
-              const eligible = rec.reviewer_model !== astra || sufficient(rec.reviewer_effort);
-              if (rec.verdict === 'APPROVE' && eligible) {
-                validApprovers.set(reviewerFamily, rec.reviewer_model);
-              } else {
-                validApprovers.delete(reviewerFamily);
-              }
-            }
-
-            if (validApprovers.size < 2) {
-              const found = [...validApprovers.values()].join(', ') || 'none';
-              await postStatus(
-                'failure',
-                `Need 2 distinct cross-family APPROVEs for ${headSha.slice(0, 7)} (found: ${found})`
-              );
-              return;
-            }
-
-            const approverList = [...validApprovers.values()].join(' + ');
-            await postStatus('success', `Approved for ${headSha.slice(0, 7)} by ${approverList}`);
+  verify-review-bound:
+    needs: select
+    if: needs.select.outputs.numbers != '[]' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    strategy:
+      fail-fast: false
+      matrix:
+        number: ${{ fromJSON(needs.select.outputs.numbers) }}
+    concurrency:
+      group: review-bound-${{ matrix.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      statuses: write
+    steps:
+      - name: Load only the trusted default branch at the event SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/review-models.json
+            scripts/review-bound.cjs
+            scripts/review-consumer.cjs
+          sparse-checkout-cone-mode: false
+      - name: Verify owner evidence against the live PR
+        uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ matrix.number }}
+        with:
+          script: |
+            const {consume} = require("./scripts/review-consumer.cjs");
+            const trusted = require("./.github/review-models.json").models;
+            await consume({github, context, core, trusted, number: Number(process.env.PR_NUMBER)});

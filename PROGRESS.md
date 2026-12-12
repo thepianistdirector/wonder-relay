@@ -25,6 +25,12 @@ The base branch still controls eligibility. Keep historical records intact. A ne
 
 The previous reader rejected the proposed key. Replacing the key alone admitted missing effort. Run `npm test -- tests/review-policy.test.ts` to exercise the workflow script with synthetic events and an in-memory GitHub client. These tests issue no verdicts.
 
+### Default-branch receipt check · draft
+
+GitHub reported a startup failure for the earlier trigger. The previous reader also accepted votes without a common ancestor. The [proposed consumer](docs/review-bound.md) uses CI completion and PR comments on the default branch. It checks owner evidence, the live target, Git ancestry and independent families. A third-round correction records evidence without casting a vote.
+
+The preflight blocks audit launch until the installed reader acknowledges the owner's model plan. Local fixtures exercise the new entry point without posting to GitHub. Earlier technical reports did not examine this change. Live execution, independent approvals and root inspection remain pending.
+
 ## Up Next
 
 - **T4:** Deterministic 2D toy-physics and cooperative contraption simulation (`src/engine/sim.ts`).
