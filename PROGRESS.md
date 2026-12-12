@@ -36,3 +36,12 @@ The [contributor guide](CONTRIBUTING.md) now names eligible reviewer families fo
 | [#22 · WR-Q02](https://github.com/thepianistdirector/wonder-relay/pull/22) | Follow a gate by letter, shape and pattern | Five token pairs checked on `523c723` |
 
 These are unmerged proposals. The three quest drafts stay inside their published path lists. Neither a draft nor an automated browser pass establishes completion on Tanduna. The demo is an integration experiment. The remaining contracts still require merged prerequisites.
+
+## Archived launch checklist · December 8
+
+This original checklist records intent before publication. The project and quests are now public. Use the current manifest for paths and the release blockers for synchronization status.
+
+- **T4:** Deterministic 2D toy-physics and cooperative contraption simulation (`src/engine/sim.ts`).
+- **T5:** Authored 3-room starter adventure (`src/content/starter-adventure.ts`) and playable HTML5 Canvas client (`src/client/`).
+- **T6–T9:** Authoritative WebSocket co-op sync, constrained remix editor, portable share/replay packages, and basic accounts + hosted public gallery.
+- Publish project and quests to `tanduna.com` once MCP access is live (tracked in `BLOCKERS.md`).
