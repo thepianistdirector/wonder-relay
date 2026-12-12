@@ -53,3 +53,5 @@ Alt text: A branching tree of room tiles connected by paths, each tile flagged w
 ## Runtime capture
 
 `clockwork-runtime.png` is separate from the four illustrations above. Chromium 156 captured the opening board of the Vite build at commit `8345770` in a 1280 × 900 viewport. The board is drawn by the game. There are no participant observations in this capture.
+
+`returned-chapter.png` is a Chromium capture of the Vite build at `aef2b23` in a 1280 × 900 viewport. A script played three rooms, sent a South variation to a fresh profile, then opened a Far south reply with rings in the original tab. The game rendered the board and credits. This is a working interface under review. It sets no final visual direction.

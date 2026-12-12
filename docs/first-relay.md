@@ -24,3 +24,21 @@ For a digital handoff, require a clean win on the edited layout. Change it again
 A browser script can verify state transitions. Only consenting players can show whether the handoff makes sense. Count starts, completions, resets, abandoned attempts, requests for help and successful imports separately. Time from first edit to a verified share. Keep synthetic runs separate and report sample size and missing observations. No names or recordings are needed.
 
 The design above is a walkthrough. [See current implementation status](../PROGRESS.md).
+
+## Play the surprise that comes home
+
+Use the [two-seat draft](https://github.com/thepianistdirector/wonder-relay/pull/29) for a separate digital exercise. Keep this guide with the observer. Give the receiving pair only the playable file and controls. Use invented nicknames. Obtain consent before collecting even timings. Let either person stop and remove their notes. Agree when to delete the anonymous tally. Skip video, audio and identity data.
+
+1. Pair A chooses who holds. Swap roles and check whether both can explain what happens if the holder leaves. After the vault, choose a different plate position. Test whether the previous approach still works. Save the proven change and a private book.
+2. Pair B opens only the player file in a clean profile. Let them decide when to ask for an optional clue. After a win, move the plate again and choose a marker readable under a crate. Save a reply. Do not show A the test run.
+3. A restores the book after closing the tab. Record the first move, attempts and unexpected discoveries before opening the comparison. Ask which action still required both partners and what had to change. Record an inability to explain either part.
+4. Repeat separately for access needs with the chosen devices. Check both roles with one-tap controls, text positions and sound off. Capture the specific blocked action, try one change and repeat that action with permission.
+
+| Target | Observation to retain |
+| --- | --- |
+| Finish in five minutes, change and test in three | Time to first input, each exit, first edit and successful transfer, including abandoned attempts |
+| Independent handoff | Count all transfers, clean imports, wins without help, requested clues, outside coaching and failures |
+| Meaningful return | Count replies that a fresh pair solved and returned with both credits, a different route and the shared pickup rule intact |
+| Recovery | Record the first state difference after a reset, damaged file or stale suggestion. Preserve the prior work. |
+
+One complete observed round trip can show feasibility. A missing credit, lost draft, exposed solution or a solo lift fails the rehearsal. A prompted win belongs in its own column. Never pool scripted runs with human observations or infer enjoyment from finishing.

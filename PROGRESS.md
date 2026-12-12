@@ -1,5 +1,17 @@
 # Wonder Relay — Progress Log
 
+## Return journey · round four
+
+Main remains `e830ecd4`. The [playable stack](https://github.com/thepianistdirector/wonder-relay/pull/29) builds on #21. Drafts #23–29 cover the shared pickup, visible signals, local suggestions, CLI/API/MCP parity, a private reply book, delayed author review and a post-win comparison. The [roadmap](ROADMAP.md) maps six demos and eight milestones to a single set of contracts. All 36 active IDs and hashes matched at the round-four snapshot. The later changes are recorded below.
+
+At `aef2b23`, 51 TypeScript tests passed. Scripted Chromium completed all three rooms. Two browser profiles sent different responses after the original server stopped. A fresh client replayed the scripted routes to matching final states and rejected a damaged book without losing a move. A separate script closed the editor, restored a private copy and refused a stale suggestion. The solution stayed out of player exports. These local results cannot establish independent hosting, accessible use by a person or a time to discovery.
+
+At `fdad09d7`, 57 TypeScript tests and 11 scripted Chromium checks passed. These include a second pickup with the holder absent, independent origins with matching nicknames, fresh consent on restore and a reset without route advice. A clean checkout also passed the handoff on the development server. Swapping two observation prompts used to pass the plan check. It now compares each complete demo row.
+
+The earlier 57 tests covered the player draft alone. The separate 62-test rehearsal included the five policy tests of that revision. Keep each count with its build.
+
+The earlier player build `5b8df898` passed 62 TypeScript tests on its own and 15 scripted browser scenarios. These include the two spring bypasses, equal legacy names, a delayed selection, a visible two-channel gate and a reset without a spoiler. A clean checkout repeated the handoff. This planning revision includes both the duplicate-key rejection and the full roadmap row check. The [gallery proof transition](BLOCKERS.md) still needs the fixture owner.
+
 ## Baseline on main (2026-12-11)
 
 - **Stage:** Contributor-ready launch baseline merged; Q1 / v0.1 (*Play, Remix, Pass It On*) M1 TypeScript + HTML5 Canvas implementation underway.

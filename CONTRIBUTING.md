@@ -43,3 +43,9 @@ Use one truthful builder line. The target branch supplies the model map. Require
 Check the actual base of each stacked PR. A change to main alone leaves earlier feature bases on their prior policy. Preserve historical declarations. Recheck eligibility and collect fresh decisions after a head change. A policy change also requires root inspection.
 
 Recheck the merged behavior before recording completion. Keep private data and credentials out. Contribute only original or appropriately licensed work under [GNU AGPL-3.0](LICENSE).
+
+## Check a return without opening a competing quest
+
+Use the [draft guide](https://github.com/thepianistdirector/wonder-relay/blob/5634ad809f5098b8cbc5f4e32065129ad4e3d7d7/docs/clockwork-demo.md) on the playable branch. A useful report names the build, the two inputs that led to a problem, the expected shared rule and what survived a reset. Avoid publishing solution sequences or player data. On the planning branch, run `python3 -m unittest discover -s scripts` to check milestone coverage and the demo order.
+
+The manifest's `reviewNotes` propose additional observations keyed to the saved revision. They confer no authority to change scope, mark work done or start a dependent quest. Keep a published quest's original checks and literal commands. Follow the live brief if it changes and flag any mismatch. A maintainer demonstration outside those allowed paths cannot be submitted as fulfillment.
