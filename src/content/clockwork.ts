@@ -39,16 +39,22 @@ const first: RoomDefinition = {
   ],
 };
 export const sockets = [2, 4, 5];
-export function threshold(slot: number): RoomDefinition {
+export function threshold(slot: number): ClockworkRoom {
   const result = movePiece({ room: first }, "pad", 1, sockets[slot]!);
   if (!result.ok) throw Error("Unknown plate position.");
-  return { ...result.doc.room, id: "threshold-" + slot };
+  return { ...result.doc.room, id: "threshold-" + slot, holdOnLift: "A" };
 }
-export const chapter: RoomDefinition[] = [
+export interface ClockworkRoom extends RoomDefinition {
+  holdOnLift?: ChannelId;
+  // Players wait for the receiver to secure the weight before crossing.
+  crossing?: { x: number; y: number; channel: ChannelId };
+}
+export const chapter: ClockworkRoom[] = [
   threshold(0),
   {
     ...board,
     id: "spring",
+    crossing: { x: 3, y: 3, channel: "B" },
     title: "The Spring Relay",
     spawns: [
       { x: 1, y: 3 },
@@ -56,6 +62,7 @@ export const chapter: RoomDefinition[] = [
     ],
     exit: { x: 9, y: 3, requiredChannels: ["B"] },
     pieces: [
+      ...divider(4, 3, 5),
       ...divider(5, 3, 5),
       ...divider(8, 3),
       vault(8, ["B"]),

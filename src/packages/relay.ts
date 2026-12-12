@@ -49,7 +49,8 @@ export function encodeRelay(
   if (
     !/^[wasdfeWASDFE]+$/.test(run) ||
     run.length > maxTurns ||
-    !play(threshold(slot), run).completed
+    !play(threshold(slot), run).completed ||
+    play(threshold(slot), run.slice(0, -1)).completed
   )
     throw Error("Finish this version together before passing it on.");
   return code;

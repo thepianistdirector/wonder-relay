@@ -72,6 +72,7 @@ def run(browser):
     expect(first.locator("#app")).to_have_attribute("data-complete", "false")
     move(first, "r")
     finish(first, SOUTH)
+    first.locator("#actions input").fill("Moss")
     press(first, "Make relay link")
     link = first.locator("#actions input").input_value()
     assert link.split("#")[1] == "wr2~hold~1.Moss"
@@ -109,6 +110,7 @@ def run(browser):
     expect(second.locator("#app")).to_have_attribute("data-complete", "false")
     move(second, "r")
     finish(second, FAR)
+    second.locator("#actions input").fill("Fern")
     press(second, "Make relay link")
     returned = second.locator("#actions input").input_value()
     assert returned.split("#")[1] == "wr2~hold~1.Moss~2.Fern"
