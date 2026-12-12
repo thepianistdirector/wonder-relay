@@ -7,7 +7,7 @@ import { play } from "../src/engine/clockwork";
 const south = "sDDWWFSwAASAFW" + "D".repeat(7) + "d".repeat(7);
 test("markers survive the trip and never include inputs", () => {
   const code = encodeRelay([], 1, "Moss", south, "rings");
-  expect(code).toBe("wr2~hold~1.Moss.rings");
+  expect(code).toMatch(/^wr3~hold~[a-f0-9]{32}~1\.Moss\.rings$/);
   expect(readRelay(code)[0]?.cue).toBe("rings");
   expect(() => readRelay(code.replace("rings", "hidden"))).toThrow();
 });

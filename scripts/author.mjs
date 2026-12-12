@@ -35,7 +35,9 @@ function api() {
       return reply(403, { error: "Local clients only." });
     if (
       req.method !== "POST" ||
-      req.headers["content-type"] !== "application/json"
+      !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(
+        req.headers["content-type"] ?? "",
+      )
     )
       return reply(400, { error: "POST application/json required." });
     const op = req.url?.slice(4);

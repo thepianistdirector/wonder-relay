@@ -46,7 +46,7 @@ const goals = [
 ];
 const tips = [
   "Stand on ● A. Your partner can now fetch the crate from the alcove. Bring it back through the gate before stepping off.",
-  "Amber, face the crate and pick it up. Put it on the double arrow. Coral, catch it on your side and set it on ▲ B.",
+  "Amber, face the crate and pick it up. Put it on the double arrow. Coral, catch it on your side and set it on ▲ B so Amber can cross.",
   "Take the upward spring to flip ● A. Send the crate along the lower spring to hold ▲ B. Meet at the exit.",
 ];
 let legs: Leg[] = [];
@@ -55,7 +55,7 @@ let history = createHistory<Design>({ slot: 0, cue: "plain" });
 let mode: "chapter" | "received" | "edit" | "test" = "chapter";
 let state = createInitialState(chapter[0]!, 2);
 let run = "";
-let alias = "Moss";
+let activeFragment = "";
 const book = createBook((code) => openRelay(code));
 let isReturn = false;
 let timer: number | undefined;
@@ -111,12 +111,12 @@ function edit() {
   begin();
 }
 function share() {
-  const input = field("Pair credit · use a nickname", alias);
+  const input = field("Pair credit · use a nickname", "");
   button(
     "Make relay link",
     () => {
       try {
-        alias = input.value.trim();
+        const alias = input.value.trim();
         const code = encodeRelay(
           legs,
           history.present.slot,
@@ -160,7 +160,7 @@ function share() {
         button("Edit again", edit);
         label(
           "note",
-          "Only the rule, plate positions, markers and credits travel. Open their reply here when it comes back.",
+          "Only the origin code, rule, plate positions, markers and credits travel. Open their reply here when it comes back.",
         );
       } catch (e) {
         label("note", String(e));
@@ -272,7 +272,7 @@ function render() {
     }
     label(
       "tip",
-      "One holds A while the other lifts. Move the plate. Rings add a solid outline and check mark when powered, even under a crate.",
+      "One holds A while the other lifts. Move the plate. Rings keep the channel pattern and show a check when powered, even under a crate.",
     );
     button(
       "Undo",
@@ -337,6 +337,7 @@ function render() {
         index = 0;
         mode = "chapter";
         history = createHistory<Design>({ slot: 0, cue: "plain" });
+        activeFragment = "";
         window.history.replaceState(null, "", location.pathname);
         begin();
       });
@@ -418,7 +419,8 @@ window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (key === "r") return reset();
   const code = controls[key];
-  if (!code) return;
+  if (!code || mode === "edit" || timer !== undefined || state.completed)
+    return;
   event.preventDefault();
   act(code);
 });
@@ -439,10 +441,10 @@ function openRelay(raw: string, fromFile = false) {
     const code =
       !fromFile && raw.includes("#") ? raw.slice(raw.indexOf("#") + 1) : raw;
     const checked = readRelay(code);
-    window.history.replaceState(null, "", location.pathname + "#" + code);
+    activeFragment = "#" + code;
+    window.history.replaceState(null, "", location.pathname + activeFragment);
     isReturn = book.receive(code);
     legs = checked;
-    alias = "Fern";
     (el("incoming") as HTMLInputElement).value = "";
     index = 0;
     history = createHistory(original());
@@ -451,6 +453,7 @@ function openRelay(raw: string, fromFile = false) {
     (el("import") as HTMLDetailsElement).open = false;
     begin();
   } catch (e) {
+    window.history.replaceState(null, "", location.pathname + activeFragment);
     (el("import") as HTMLDetailsElement).open = true;
     label("error", String(e) + " Your current board is safe.");
   }
@@ -474,3 +477,6 @@ el("load").onclick = () =>
   openRelay((el("incoming") as HTMLInputElement).value.trim());
 render();
 if (location.hash) openRelay(location.hash);
+window.addEventListener("hashchange", () => {
+  if (location.hash !== activeFragment) openRelay(location.hash);
+});

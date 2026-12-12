@@ -1,5 +1,6 @@
 """Run against the local Vite build with Python Playwright and Chromium."""
 import os
+import re
 from shutil import which
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -72,9 +73,10 @@ def run(browser):
     expect(first.locator("#app")).to_have_attribute("data-complete", "false")
     move(first, "r")
     finish(first, SOUTH)
+    first.locator("#actions input").fill("Moss")
     press(first, "Make relay link")
     link = first.locator("#actions input").input_value()
-    assert link.split("#")[1] == "wr2~hold~1.Moss"
+    assert re.fullmatch(r"wr3~hold~[0-9a-f]{32}~1\.Moss", link.split("#")[1])
     with first.expect_download(timeout=3000) as transfer:
         press(first, "Save relay file")
     with TemporaryDirectory() as folder:
@@ -109,9 +111,10 @@ def run(browser):
     expect(second.locator("#app")).to_have_attribute("data-complete", "false")
     move(second, "r")
     finish(second, FAR)
+    second.locator("#actions input").fill("Fern")
     press(second, "Make relay link")
     returned = second.locator("#actions input").input_value()
-    assert returned.split("#")[1] == "wr2~hold~1.Moss~2.Fern"
+    assert returned == link + "~2.Fern"
     first.locator("#import summary").press("Enter")
     first.locator("#incoming").fill(returned)
     press(first, "Check and open")

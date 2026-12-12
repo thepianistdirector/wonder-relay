@@ -18,6 +18,8 @@ export function createGuide(root: HTMLElement, apply: (d: Design) => void) {
   const include = select<HTMLInputElement>("include");
   let current: ReturnType<typeof brief>;
   let pending: unknown;
+  let lastRoom: Design | undefined;
+  let lastParents: Leg[] | undefined;
   function clear(text = "") {
     pending = undefined;
     accept.hidden = true;
@@ -81,9 +83,13 @@ export function createGuide(root: HTMLElement, apply: (d: Design) => void) {
       input.value = "";
       return;
     }
-    const revision = Array.from(
-      crypto.getRandomValues(new Uint32Array(4)),
-    ).join("-");
+    // History snapshots are immutable. Only a return from test keeps both references.
+    const revision =
+      room === lastRoom && legs === lastParents
+        ? current.revision
+        : Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+    lastRoom = room;
+    lastParents = legs;
     current = brief(revision, room, legs);
     select("json").onclick = () =>
       download(
