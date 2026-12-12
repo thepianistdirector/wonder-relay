@@ -1,0 +1,10 @@
+{
+  "floor": "#F1E5C5",
+  "ink": "#123C3D",
+  "channels": {
+    "A": { "glyph": "●", "dash": "solid", "color": "#125654" },
+    "B": { "glyph": "▲", "dash": "6 3", "color": "#923617" },
+    "C": { "glyph": "■", "dash": "1 3", "color": "#303F85" },
+    "D": { "glyph": "◆", "dash": "7 3 1 3", "color": "#722854" }
+  }
+}
