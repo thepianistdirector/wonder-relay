@@ -80,3 +80,13 @@ The first Chromium check timed out waiting for Save working copy. The private wo
 Restoring a second working copy while the first editor was open exported parent credits without a new opt-in. Replacement now clears the checkbox, text and pending decision. Resetting a play attempt preserves a pending restore preview. Test exports retain their own origin and revision.
 
 A delayed relay could replace a restored draft or dismiss its preview. Selecting a private copy now retires the older file read immediately. Chromium resolved it before and after acceptance and checked that the newer choice remained intact.
+
+### Discover what changed on the way home
+
+The first browser check caught unsolicited placement advice while carrying the weight in a received chapter. Incoming rooms now offer an optional question about the board. Only after a win can a pair compare their own turns against the parent. Tests and Chromium checked a failed route, a first divergence at turn one and a clean reset. This scripted result measures no human discovery.
+
+A received room now offers a reset reminder when the carrier is stranded, without placing the weight for the pair. The comparison reports the parent outcome even on a control layout with identical signals.
+
+A received room now offers a neutral reset reminder on the closed gate as well as inside the alcove. Only the interior message describes a player behind the gate. The browser check walks off the gate without a reset and keeps the optional clue and comparison private until requested.
+
+In a returned room the player standing on a closed gate can step back without losing the run. The alcove keeps its separate recovery reminder. The browser check now releases A before a pickup, restores the hold and walks off the gate. It also checks that comparison stays hidden until a win.

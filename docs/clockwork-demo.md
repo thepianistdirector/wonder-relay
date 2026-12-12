@@ -21,6 +21,12 @@ To strand the carrier, take the crate one step farther into the alcove before re
 
 The draft supports one plate, three sockets, four changes per chain and 300 turns per room between resets. It loads only built-in content. Version 3 assigns a random origin to each new chain. A version 2 reply stays in version 2. Use the same build for both pairs. Only Rings-capable readers can open a chapter with the `.rings` suffix. The earliest version 2 reader accepts plain chapters only. These older chains have no origin. Save each reply as its own file and open each older book in a fresh tab. Matching names cannot identify related books.Version 1 files containing moves are refused. The receiver checks structure and the fixed rule, with no proof of authorship or verification of a stranger’s win. Its short code is specific to this demo. It cannot import arbitrary assets or general room packages. Closing a tab loses unsaved progress. Remote multiplayer, rejoin, a full editor, remapping, accounts and gallery publishing remain open.
 
+### Discover the difference together
+
+In an incoming room, **Ask for a clue** offers a question about the current board. Wait until both players want help. Playing received rooms leaves route advice off. After winning, choose **Compare with the parent**. The engine plays your own turns against the previous plate position and tells you when the two gates first disagreed. Did your approach also solve their parent? No original recording travels. Reset clears the comparison.
+
+Run `python3 scripts/check_surprise.py` against the preview to verify the clue leaves the board untouched and a failed run cannot reveal the comparison.
+
 ## Come home after the tab closes
 
 After making a link, open **Our reply book** and choose **Save our book**. Keep the `.book` file. Send just the `.relay` file. When the other pair returns a changed chapter, restore the book in a fresh tab on the same build. Use **Open a relay** for their file. Look for **Your room came home**. Invite another pair to try the same starting file. Each distinct reply gets a button with the final nickname. Play them in either order. Save the book again to include both.

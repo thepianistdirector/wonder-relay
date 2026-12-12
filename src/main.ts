@@ -1,3 +1,4 @@
+import { compare } from "./author/compare";
 import { resume } from "./client/resume";
 import { createBook } from "./client/book";
 import "./client/clockwork.css";
@@ -217,6 +218,23 @@ function paint() {
       (history.present.cue === "rings" ? " · Rings" : ""),
   );
 }
+function weightOnPlate() {
+  return state.crates.some(
+    (c) =>
+      c.carriedBy === null &&
+      state.room.pieces.some(
+        (p) => p.kind === "plate" && p.x === c.x && p.y === c.y,
+      ),
+  );
+}
+function replyClue() {
+  if (!state.activeChannels.includes("A"))
+    return "What changes on both gates at once?";
+  if (state.players.some((p) => p.carrying))
+    return "What could take your friend's weight?";
+  if (weightOnPlate()) return "Can you both see the checkered cross?";
+  return "Can you keep A lit while your partner explores?";
+}
 function render() {
   paint();
   el("actions").replaceChildren();
@@ -349,6 +367,39 @@ function render() {
           ? "You solved their change. Move the plate and send back your own surprise."
           : "Pass the first room on with a new plate position. The next pair will need a different route.",
       );
+      if (mode === "received") {
+        button("Compare with the parent", () => {
+          const before = legs.at(-2);
+          const after = legs.at(-1)!;
+          const change = compare(legs, run);
+          const summary = [
+            (before?.by ?? "Wonder Relay") + " → " + after.by + ".",
+            names[before?.slot ?? 0] + " → " + names[after.slot] + ".",
+            (before?.cue ?? "plain") === (after.cue ?? "plain")
+              ? "The markers stayed the same."
+              : after.cue === "rings"
+                ? "They added rings."
+                : "They chose plain markers.",
+            "Both rooms need one of you on A when the other lifts.",
+          ];
+          if (change.turn !== null) {
+            summary.push(
+              "On turn " +
+                change.turn +
+                " of your run, A was " +
+                (change.here
+                  ? "on here and off there."
+                  : "off here and on there."),
+            );
+          }
+          summary.push(
+            change.alsoWon
+              ? "Your turns also solved the parent."
+              : "Your turns left the parent unfinished.",
+          );
+          label("note", summary.join(" "));
+        });
+      }
       if (legs.length < maxLegs) button("Remix a room", edit, true);
       else
         label(
@@ -372,6 +423,20 @@ function render() {
         "tip",
         "One holds ● A while the other lifts. Meet on separate spaces of the exit cross.",
       );
+      if (!state.activeChannels.includes("A")) {
+        const inside = state.players.some((p) => p.x === 5 && p.y === 1);
+        const atGate = state.players.some((p) => p.x === 5 && p.y === 2);
+        if (inside || atGate) {
+          label(
+            "tip",
+            inside
+              ? "A friend is behind the closed gate. Press R to reset just this room."
+              : "The gate is closed. Step back, or press R to reset just this room.",
+          );
+        }
+      }
+      button("Ask for a clue", () => label("note", replyClue()));
+      return;
     }
     if (index === 0 && state.players.some((p) => p.carrying))
       label(
@@ -392,11 +457,7 @@ function render() {
         state.activeChannels.includes(c),
       ) &&
       !state.players.some((p) => p.carrying) &&
-      state.crates.some((c) =>
-        state.room.pieces.some(
-          (p) => p.kind === "plate" && p.x === c.x && p.y === c.y,
-        ),
-      )
+      weightOnPlate()
     ) {
       label(
         "tip",
