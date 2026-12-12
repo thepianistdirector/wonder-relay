@@ -1,3 +1,4 @@
+import { resume } from "./client/resume";
 import { createBook } from "./client/book";
 import "./client/clockwork.css";
 import { describeBoard, tapControls } from "./client/cues";
@@ -92,8 +93,23 @@ const updateGuide = createGuide(el("guide"), (next) => {
   begin();
   label("note", "Change applied. Undo to go back.");
 });
-function begin() {
-  updateGuide(mode === "edit" ? history.present : null, legs);
+const clearResume = resume(({ revision, room, legs: parents }) => {
+  window.history.replaceState(null, "", location.pathname);
+  legs = parents;
+  alias = parents.length ? "Fern" : "Moss";
+  index = 0;
+  isReturn = false;
+  mode = "edit";
+  history = createHistory(room);
+  begin(revision);
+  label(
+    "note",
+    "Draft restored. Preview a response or test your room together.",
+  );
+});
+function begin(revision?: string) {
+  clearResume();
+  updateGuide(mode === "edit" ? history.present : null, legs, revision);
   clearInterval(timer);
   timer = undefined;
   state = createInitialState(

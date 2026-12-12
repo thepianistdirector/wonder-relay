@@ -44,3 +44,7 @@ CLI, loopback HTTP and an MCP stdio server reuse the browser's planner. The offi
 ### Keep two replies when the first tab closes
 
 A local reply book retains one sent room and up to eight distinct replies. Its checksum covers only the version and playable codes. Moves stay out of both exports. The first book check failed to import the missing codec. The new tests reject foreign ancestry, duplicate replies, extra fields and corruption. Chromium on successive loopback origins shut down the source, opened the saved room, returned two different branches, restored the book and rejected a damaged copy with the in-progress state intact. See [the rehearsal](docs/clockwork-demo.md#come-home-after-the-tab-closes). This draft supplies partial M8 evidence only.
+
+### Resume a review after closing the editor
+
+The first Chromium check timed out waiting for Save working copy. The private working copy now recovers the exact proposal revision and parent chain. The separate exported brief still omits nicknames by default. A fresh profile rejected a damaged save, cancelled a preview, restored the draft and accepted the local CLI response. Another edit invalidated the proposal. A fresh win retained both credits. The checksum is a corruption check only.

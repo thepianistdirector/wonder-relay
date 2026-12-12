@@ -1,3 +1,4 @@
+import { seal } from "./seal";
 import { readRelay } from "./relay";
 
 export interface Book {
@@ -28,14 +29,7 @@ export async function pack({ home, replies }: Book) {
     checked = addReply(checked, code);
   }
   const body = { format: "clockwork-book/1", ...checked };
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(JSON.stringify(body)),
-  );
-  const sha256 = Array.from(new Uint8Array(digest), (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
-  return JSON.stringify({ ...body, sha256 });
+  return seal(body);
 }
 
 export async function unpack(text: string): Promise<Book> {

@@ -41,14 +41,7 @@ export function readRelay(code: string): Leg[] {
   });
 }
 
-export function encodeRelay(
-  parents: Leg[],
-  slot: number,
-  by: string,
-  run: string,
-  cue: Cue = "plain",
-) {
-  const chain = [...parents, { slot, by, cue }];
+export function lineageCode(chain: Leg[]) {
   if (chain.some((p) => !/^[A-Za-z0-9_-]{1,16}$/.test(p.by)))
     throw Error("Use 1–16 letters, digits, dashes or underscores.");
   const code = [
@@ -59,6 +52,18 @@ export function encodeRelay(
     ),
   ].join("~");
   readRelay(code);
+  return code;
+}
+
+export function encodeRelay(
+  parents: Leg[],
+  slot: number,
+  by: string,
+  run: string,
+  cue: Cue = "plain",
+) {
+  const chain = [...parents, { slot, by, cue }];
+  const code = lineageCode(chain);
   if (
     !/^[wasdfeWASDFE]+$/.test(run) ||
     run.length > maxTurns ||

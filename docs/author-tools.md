@@ -2,7 +2,7 @@
 
 Use Node 22. Run `npm ci` and `npm run build:author`. The author tools run separately from the web build. They operate only on the bounded JSON brief you supply. They cannot open an editor, accept a proposal, claim work, contact a provider or post a room.
 
-In **Remix a room → Check my remix**, save Room JSON and Brief Markdown. Keep the tab open. Use the same brief across clients or pass the two files to a human collaborator offline. The example below contains no pair names. Change the revision to the one in your own file before testing a returned proposal in your editor.
+In **Remix a room → Check my remix**, save Room JSON and Brief Markdown. Keep the tab open or [save a private working copy](clockwork-demo.md#when-the-other-editor-needs-more-time). Use the same brief across clients or pass the two files to a human collaborator offline. The example below contains no pair names. Change the revision to the one in your own file before testing a returned proposal in your editor.
 
 ```json
 {"format":"wr-room/1","revision":"demo-1","parent":0,"rule":"hold","room":{"slot":2,"cue":"plain"},"lineage":[]}
