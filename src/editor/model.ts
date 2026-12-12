@@ -30,6 +30,10 @@ function check(room: RoomDefinition): Result {
       return fail("A solid piece already occupies this tile.");
     solids.add(key);
   }
+  if (result.room.spawns.some(({ x, y }) => solids.has(x + "," + y)))
+    return fail("Keep solid pieces off player spawns.");
+  const { x, y } = result.room.exit;
+  if (solids.has(x + "," + y)) return fail("Keep solid pieces off the exit.");
   return { ok: true, doc: { room: result.room } };
 }
 
@@ -74,6 +78,9 @@ export function removePiece({ room }: EditorDoc, id: string): Result {
     : check({ ...room, pieces });
 }
 export function setChannel(doc: EditorDoc, id: string, channel: ChannelId) {
+  const target = doc.room.pieces.find((p) => p.id === id);
+  if (target?.kind === "gate" && target.requiredChannels?.length !== 1)
+    return fail("Choose a gate with a single channel.");
   return change(doc, id, (p) => {
     if (p.kind === "gate") return { ...p, requiredChannels: [channel] };
     if (p.kind === "plate" || p.kind === "switch") return { ...p, channel };

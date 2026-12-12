@@ -25,14 +25,24 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 - **T6–T9:** Authoritative WebSocket co-op sync, constrained remix editor, portable share/replay packages, and basic accounts + hosted public gallery.
 - Publish project and quests to `tanduna.com` once MCP access is live (tracked in `BLOCKERS.md`).
 
+### Correct the local handoff
+
+The spring room accepted a route around both launchers. The lane now requires the receiving player to secure the weight before the sender crosses. A browser check found a prefilled credit. Senders now enter their own nickname. Same-tab fragment changes validate a new chapter and retain the board on an invalid link. The editor carries the WR-Q70 collision and wiring checks.
+
 ## A reply without spoilers · draft
 
 In this branch the shared A plate must be held at pickup. The sender checks their win locally. The player file contains the rule, socket choices and pair credits. The handoff check moved the plate south and back to the original pair via a second change to Far south. The two scripted return runs ended at `e63109102396d478`. Recognition is local to the sending tab. No real pair, network session or release was tested.
+
+The repeat pickup after stepping off A failed its new check. The room now names the required channel for every lift. Reoccupying A restores the action, including when the pieces have generated IDs.
 
 ## Carry an accessible variation · draft
 
 The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport completed the south variation using the separate tap pads. Checked the text description with the plate occupied. Human accessibility testing is pending.
 
+In a 360px viewport the occupied ring hid the facing pointer and the finished board consumed arrow keys. Pointers now paint last with a contrasting outline. A channel keeps its line pattern when powered. Only the mark changes.
+
 ## Local author review · draft
 
 An on-device search compares pickup cost for both seat assignments. JSON and Markdown allow offline review. Chromium rejected a solo proposal and an obsolete reply, preserved the manual plate edit and tested a corrected cue through undo, redo and a new win. No remote inference or participant test ran.
+
+A test run and reset invalidated a pending proposal without changing the design. Reopening the same room now keeps its revision. An edit, undo or redo still retires it.
