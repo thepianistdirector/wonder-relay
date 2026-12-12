@@ -30,3 +30,13 @@ class RelayPlanTest(unittest.TestCase):
             errors = []
             validate_quests(self.data, errors)
             self.assertTrue(errors)
+
+    def test_wave_keys_are_unique_even_when_memberships_agree(self):
+        original, other = self.data["waves"][:2]
+        original["key"] = other["key"]
+        for quest in self.data["quests"]:
+            if quest["id"] in original["quests"]:
+                quest["wave"] = original["key"]
+        errors = []
+        validate_quests(self.data, errors)
+        self.assertIn("Missing or duplicate demo key: W2", errors)
