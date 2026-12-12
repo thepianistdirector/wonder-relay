@@ -50,3 +50,9 @@ In a 360px viewport the occupied ring hid the facing pointer and the finished bo
 The vault previously combined two requirements into one state. The rim now uses each channel's pattern, with separate power marks and a text equivalent. A Chromium check follows the gate from A alone to both channels and finishes the room.
 
 Rings now repeats the channel shape alongside its letter and state after painting the players and crate. The browser check samples the circle on occupied A and checks both vault badges.
+
+## Local author review · draft
+
+An on-device search compares pickup cost for both seat assignments. JSON and Markdown allow offline review. Chromium rejected a solo proposal and an obsolete reply, preserved the manual plate edit and tested a corrected cue through undo, redo and a new win. No remote inference or participant test ran.
+
+A test run and reset invalidated a pending proposal without changing the design. Reopening the same room now keeps its revision. An edit, undo or redo still retires it.

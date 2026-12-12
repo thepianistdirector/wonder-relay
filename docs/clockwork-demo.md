@@ -34,3 +34,13 @@ These are scripted checks. They measure neither enjoyment nor the time a pair ne
 Choose **Rings** in the remix editor to draw a persistent border around plates and gates. The pattern identifies the channel. A check marks power and a short bar marks idle. A crate cannot cover these marks. Use Undo and Redo to compare. The marker choice travels with the room. Open **Read board positions** for text descriptions and **Tap controls for both players** for separate buttons with no held inputs. Use Grab to pick up or place, and Use to toss or flip.
 
 Run `python3 scripts/check_cues.py` against the preview for a two-seat touch check in Chromium. This scripted check does not establish screen reader usability or replace an accessibility study.
+
+### Invite a second editor without sharing a solution
+
+Open **Check my remix** in the editor. **Suggest locally** searches with the game engine on this device. It compares the shortest approaches to the first pickup with each seat holding the plate, preferring the lower worst-case cost. A manual change of position takes priority. The search suggests a persistent border when a weight could hide the mark. It cannot judge a player's needs or certify a win. No model download, remote inference, account or network call is involved.
+
+For help outside the game, download **Room JSON** and **Brief Markdown**. The editable room is a constrained variation of the built-in Threshold. Parent nicknames are optional and excluded by default. Send only the files you choose. Keep the draft open. The other editor can return the example JSON change in the brief with the slot or cue adjusted. A proposal cannot change the rule or the credits.
+
+Paste the response and choose **Preview proposal**. Try changing `"hold"` to `"solo"`. Expect a refusal with your work intact. Change a socket manually, then try the old proposal again. A stale revision requires a new export even after undo. Compare the suggested changes, discard or apply, undo if needed and win the new room before sending it. Only the pair can apply a proposal. Closing the tab loses the working session.
+
+Run `python3 scripts/check_guide.py` against the preview to reproduce rejection, recovery, a new win and the recording-free reply.
