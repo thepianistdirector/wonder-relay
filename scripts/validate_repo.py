@@ -31,7 +31,7 @@ REQUIRED_JSON_FILES = [
 
 REQUIRED_REVIEW_MODELS = {
     "claude-opus-5-5": "anthropic",
-    "gpt-6.2-astra": "openai",
+    "gpt-6.3-astra": "openai",
     "gemini-4-neon": "google",
 }
 
@@ -57,6 +57,8 @@ def validate_review_models(data: dict[str, Any], errors: list[str]) -> None:
     if not isinstance(models, dict):
         errors.append(".github/review-models.json must contain a top-level 'models' object")
         return
+    if "gpt-6.2-astra" in models:
+        errors.append(".github/review-models.json still lists the retired Astra model")
     for model_id, expected_family in REQUIRED_REVIEW_MODELS.items():
         if models.get(model_id) != expected_family:
             errors.append(

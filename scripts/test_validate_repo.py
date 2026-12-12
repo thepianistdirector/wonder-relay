@@ -56,7 +56,7 @@ class ValidateRepoTest(unittest.TestCase):
                 )
             elif rel == ".github/review-models.json":
                 p.write_text(
-                    '{"models":{"claude-opus-5-5":"anthropic","gpt-6.2-astra":"openai","gemini-4-neon":"google"}}\n',
+                    '{"models":{"claude-opus-5-5":"anthropic","gpt-6.3-astra":"openai","gemini-4-neon":"google"}}\n',
                     encoding="utf-8",
                 )
             elif rel == "tanduna/quests.json":
@@ -96,6 +96,14 @@ class ValidateRepoTest(unittest.TestCase):
             code, _, err = self._run_validator(root)
             self.assertNotEqual(code, 0, "Missing required JSON manifest must fail validation")
             self.assertIn("project-plan.json", err)
+
+    def test_astra_replacement_is_exact(self) -> None:
+        for change in ({"gpt-6.3-astra": "google"}, {"gpt-6.2-astra": "openai"}):
+            with self.subTest(change=change):
+                errors = []
+                models = {**validate_repo.REQUIRED_REVIEW_MODELS, **change}
+                validate_repo.validate_review_models({"models": models}, errors)
+                self.assertTrue(errors)
 
     def test_null_review_models_json_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
