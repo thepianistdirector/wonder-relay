@@ -1,7 +1,7 @@
 import { names } from "../author/guide";
 import { restoreCopy, workshopLimit, type Draft } from "../packages/workshop";
 
-export function resume(apply: (draft: Draft) => void) {
+export function resume(onSelect: () => void, apply: (draft: Draft) => void) {
   const panel = document.querySelector<HTMLDetailsElement>("#resume-panel")!;
   const input = panel.querySelector("input")!;
   const note = panel.querySelector("p")!;
@@ -21,6 +21,7 @@ export function resume(apply: (draft: Draft) => void) {
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
+    onSelect();
     try {
       if (file.size > workshopLimit) throw Error();
       const draft = await restoreCopy(await file.text());

@@ -1,4 +1,5 @@
 """Use two private drafts in the same editor without carrying consent across them."""
+from check_pending import delay_reads, choose_file, finish_read
 import json
 import os
 from check_handoff import sync_playwright, which, URL, finish, move, press, expect, FAR, SOUTH
@@ -34,8 +35,12 @@ with sync_playwright() as pw:
     press(page,"Suggest locally")
     expect(page.locator("#accept")).to_be_visible()
     page.locator("#resume-panel summary").press("Enter")
+    delay_reads(page)
+    choose_file(page, "old.relay", "wr2~hold~2.Cloud")
     choose(page,saved)
     press(page,"Resume editing")
+    finish_read(page, "old.relay")
+    assert "Tide" in page.locator("#credit").inner_text(), "Old file replaced the restored draft"
     expect(page.locator("#credit")).to_contain_text("Tide")
     assert json.loads(download(page,"Room JSON"))["lineage"]==[], "Consent crossed drafts"
     expect(page.locator("#include")).not_to_be_checked()
@@ -46,11 +51,14 @@ with sync_playwright() as pw:
     assert json.loads(download(page,"Room JSON"))["lineage"]==["Tide"]
     press(page,"Test this route")
     page.locator("#resume-panel summary").press("Enter")
+    choose_file(page, "preview.relay", "wr2~hold~2.Cloud")
     choose(page,saved)
+    finish_read(page, "preview.relay")
+    assert page.locator("#restore-draft").is_visible(), "Old file dismissed the newer preview"
     page.locator("#reset").click()
     expect(page.locator("#restore-draft")).to_be_visible()
     press(page,"Keep this board")
     finish(page,FAR)
     expect(page.locator("#actions input")).to_have_value("")
-    print("PASS: two drafts, renewed opt-in, cleared proposal, reset retains preview, no default alias")
+    print("PASS: delayed file ignored before and after restore, two drafts, renewed opt-in, cleared proposal, reset retains preview, no default alias")
     browser.close()

@@ -47,7 +47,11 @@ export function createBook(open: (code: string) => void) {
     try {
       if (file.size > limit) throw Error();
       const restored = await unpack(await file.text());
-      if (book && book.home !== restored.home)
+      // Equal legacy credits and layouts do not establish a common origin.
+      if (
+        book &&
+        (book.home !== restored.home || !readRelay(restored.home)[0]?.origin)
+      )
         return message(
           "Another book is open. Restore this one in a fresh tab.",
         );
@@ -64,6 +68,13 @@ export function createBook(open: (code: string) => void) {
   render();
   return {
     sent(code: string) {
+      if (!readRelay(code)[0]?.origin) {
+        lastSent = "";
+        message(
+          "This older relay has no shared origin. Save the player file separately. Open each older book in a fresh tab.",
+        );
+        return;
+      }
       lastSent = code;
       if (
         !book ||
