@@ -2,14 +2,86 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wonder Relay</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wonder Relay · The Clockwork Relay</title>
   </head>
   <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+          <path
+            d="M2 22 13 5h18l11 17-11 17H13Z"
+            fill="#ffb236"
+            stroke="currentColor"
+            stroke-width="3"
+          />
+          <path
+            d="m14 15 6 7-6 7m10-14 6 7-6 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+          /></svg
+        >Wonder Relay
+      </div>
+      <div id="progress"></div>
+    </header>
     <main id="app">
-      <h1>Wonder Relay</h1>
-      <p>Play a co-op adventure, remix its next chapter, and pass it onward.</p>
-      <canvas id="game-canvas" width="640" height="400" aria-label="Wonder Relay game board"></canvas>
+      <section id="table">
+        <div class="eyebrow" id="chapter"></div>
+        <h1 id="title"></h1>
+        <canvas
+          id="game-canvas"
+          width="1584"
+          height="1008"
+          aria-label="Two-seat cooperative puzzle board"
+          aria-describedby="board-text"
+        ></canvas>
+        <pre id="board-text" class="sr"></pre>
+        <div class="tools">
+          <span id="signals"></span
+          ><button id="reset">Reset room <kbd>R</kbd></button
+          ><button id="replay">Replay</button>
+        </div>
+      </section>
+      <aside>
+        <div class="eyebrow" id="mode"></div>
+        <h2 id="goal"></h2>
+        <p id="tip"></p>
+        <div id="actions"></div>
+        <p id="note" role="status"></p>
+        <div class="controls">
+          <div>
+            <b class="one">1</b> <strong>Amber</strong
+            ><span><kbd>W A S D</kbd> <kbd>F</kbd> <kbd>E</kbd></span>
+          </div>
+          <div>
+            <b class="two">2</b> <strong>Coral</strong
+            ><span><kbd>← ↑ ↓ →</kbd> <kbd>K</kbd> <kbd>L</kbd></span>
+          </div>
+          <p>
+            Move to face a piece. <strong>F / K</strong> picks up or puts down
+            the crate in front. <strong>E / L</strong> tosses it or flips a
+            switch.
+          </p>
+        </div>
+        <details id="import">
+          <summary>Open a relay</summary>
+          <label
+            >Relay link or code<input
+              id="incoming"
+              autocomplete="off"
+              maxlength="2000" /></label
+          ><button id="load">Check and open</button>
+          <label
+            >Or choose a saved relay<input
+              type="file"
+              id="file"
+              accept=".relay"
+          /></label>
+          <p id="error" role="alert"></p>
+        </details>
+        <div id="credit"></div>
+      </aside>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,0 +1,30 @@
+# Try the Clockwork handoff
+
+This draft is a local, two-seat demonstration of The Clockwork Relay. Use Node 22 in a cloud workspace. Run `npm ci` and `npm run dev`. Open the URL Vite prints. Give each player one side of a keyboard. A tap takes one turn, so the order of the taps matters.
+
+| Role | Move and face | Take or place | Toss or flip |
+| --- | --- | --- | --- |
+| Amber | W A S D | F | E |
+| Coral | Arrow keys | K | L |
+
+**Who stays on A?** Either seat can do it. Try Amber first. Step up once. Coral goes right twice, up twice to face the crate, then presses K. Go down once to clear the gate. Amber steps back. Coral moves left twice, up once and left once. Press K to set the weight on the plate. Step down, then walk right to the checkered exit. Amber follows. The two players need separate spots on the cross around the flag.
+
+To strand the carrier, take the crate one step farther into the alcove before releasing A. Rescue them by stepping back on A or use R to restore just this room. Replay repeats the current recording. The spring room asks you to launch the weight across the opening. In the vault, activate the upper switch and send the weight across the lower spring.
+
+## Change what the next pair inherits
+
+1. After the vault, choose **Remix a room**. Move the first plate to **South**, undo and redo. Start **Test this route**.
+2. Try the old route. The gate stays shut. Reset and send Amber down instead of up. When Coral returns, step up with Amber and approach A from the right, one row below the start. Solve together.
+3. Choose a nickname, make the link and save a relay file. Links contain the nicknames and turn recordings. Anyone with the link can read and change them. Use a fictional credit. No identity check is provided.
+4. Give the second pair the file and access to this same build. They choose **Open a relay** and select the file. A link also works when both pairs can reach the same origin. A localhost link only works on a computer serving the same build at that address.
+5. Verify the new plate, the credit and a fresh two-seat start. Try another remix. Each recorded solution must finish its own layout. The parent route and credit travel with the child.
+
+The draft supports one plate, three sockets, four changes per chain and 300 turns per room between resets. It loads only built-in content. Its short code is specific to this demo. It cannot import arbitrary assets or general room packages. Closing a tab loses unsaved progress. Remote multiplayer, rejoin, a full editor, remapping, accounts and gallery publishing remain open.
+
+## Reproduce the automated evidence
+
+Run `npm run typecheck && npm test && npm run build`. Start `npx vite preview --port 4173 --strictPort`. In another terminal run `python3 scripts/check_handoff.py` with Python Playwright and Chromium installed. The script looks for Chromium on PATH, or use `CHROMIUM` to specify its executable. The Cloud run used Python 3.12, Playwright 1.62 and Chromium 156. This optional check runs outside repository CI.
+
+The script drives real key presses, strands a carrier, resets, replays the win, reaches the vault, moves the plate, checks undo and redo, and rejects a bad version without changing the draft. It verifies that the old route fails, then compares the new win with results from two independent browser contexts opening the file and link. A separate oversized file must leave the original board untouched. The TypeScript tests compare per-turn hashes across three runs of each authored room.
+
+These are scripted checks. They measure neither enjoyment nor the time a pair needs to discover the solution. Independent network clients, loss of connection and a human two-pair study remain untested.

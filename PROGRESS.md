@@ -7,6 +7,10 @@
 - **License check:** `gh api repos/thepianistdirector/wonder-relay/license --jq .license.spdx_id` returns `AGPL-3.0` on `main`.
 - **Tracking issue:** [#1 Wonder Relay v0.1 Execution Plan & Task Contracts](https://github.com/thepianistdirector/wonder-relay/issues/1).
 
+## Local handoff demonstration · December 11
+
+This branch combines the unmerged state and editor foundations from [#19](https://github.com/thepianistdirector/wonder-relay/pull/19) and [#20](https://github.com/thepianistdirector/wonder-relay/pull/20). [Try the three-room demo](docs/clockwork-demo.md). The Cloud build passed 31 TypeScript tests. Automated Chromium sessions finished the changed layout by file and link with final fingerprint `1049f4e72bf40517`. No multiplayer service or human study ran. No quest completion is implied.
+
 ## Completed Milestones
 
 - Founding vision, concept art, legacy planning archive, and validation skill published on `main` (`4259163`).
@@ -20,3 +24,11 @@
 - **T5:** Authored 3-room starter adventure (`src/content/starter-adventure.ts`) and playable HTML5 Canvas client (`src/client/`).
 - **T6–T9:** Authoritative WebSocket co-op sync, constrained remix editor, portable share/replay packages, and basic accounts + hosted public gallery.
 - Publish project and quests to `tanduna.com` once MCP access is live (tracked in `BLOCKERS.md`).
+
+### Correct the local handoff
+
+The spring room accepted a route around both launchers. The lane now requires the receiving player to secure the weight before the sender crosses. A browser check found a prefilled credit. Senders now enter their own nickname. Same-tab fragment changes validate a new chapter and retain the board on an invalid link. The editor carries the WR-Q70 collision and wiring checks.
+
+The lower approach let a carrier walk the crate past the launch. Both openings now have a spring on the sender's edge. The old bypasses fail and the scripted win still launches the weight. The room validator retains the crossing through a plate edit. Delayed file reads yield to newer board selections, including failed reads.
+
+A blocked spring now returns a stationary crate only to its launch side. The receiver cannot lift it through the divider. The authored launch still wins after reset. The playable simulation now reads occupied plates and active switches before the first turn and on reset, without moving anything. The underlying switch-only state constructor remains unchanged.
