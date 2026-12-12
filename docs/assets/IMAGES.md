@@ -1,6 +1,6 @@
 # Project images
 
-All four images are illustrations of what Wonder Relay is meant to become. They are not screenshots of the game, which is not playable yet.
+The four illustrations from December 8 explore a possible visual direction. The separate Chromium captures below document specific playable drafts. Neither source records a human playtest.
 
 - **Tool:** the built-in image generation of the Codex CLI (`image_gen` / `$imagegen` skill, Codex CLI 0.172.0), run on 2026-12-08. The tool did not report an underlying model id.
 - **Rules:** no text baked into the images, no real people, logos or brands, and one shared visual language across all images.
@@ -49,3 +49,7 @@ Landscape branching chapter map for Wonder Relay, viewed directly from above. On
 ```
 
 Alt text: A branching tree of room tiles connected by paths, each tile flagged with the color of the group that remixed it.
+
+## Runtime capture
+
+`clockwork-runtime.png` is separate from the four illustrations above. Chromium 156 captured the opening board of the Vite build at commit `8345770` in a 1280 × 900 viewport. The board is drawn by the game. There are no participant observations in this capture.

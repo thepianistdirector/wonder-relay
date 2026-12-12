@@ -1,66 +1,57 @@
 # Wonder Relay
 
-**Play a co-op puzzle with friends, remix one room, and pass it on to the next group.**
+**Who holds the plate, and who goes through the gate?** Step off too early and your friend is stranded. Bring the crate back and its weight frees you both. Now move the plate across the room. The next pair inherits a different walk home.
 
-![Three toy figures cooperate in a puzzle room while a path of further rooms winds into the distance (illustration, not a screenshot)](docs/assets/cover.png)
+Wonder Relay is a browser puzzle game in development for two to four friends. The aim is to finish a short chapter together and leave one playable change for someone else, with credit for every pair along the way.
 
-Most co-op games end when the credits roll. Wonder Relay turns playing together into making together. Two to four friends open a link in a browser, with nothing to install and nothing to buy, and solve small hands-on puzzle rooms: one friend holds down a plate, another carries a crate through the gate, a spring throws it over a wall. Then they spend three minutes changing one room in a toy-simple editor and send it to another group as the next chapter, with their names on it. Every room remembers who made it and what it was remixed from.
+**Today on main** you can test the room checker and try the [two-person walkthrough](docs/first-relay.md) on paper. The browser opens a shell. Play, editing, sharing and accounts are still development targets.
 
-It is open source under the GNU AGPL-3.0, written in TypeScript for the browser, and has no marketplace, no paid items and no AI-generated worlds.
+**Play the [browser draft](https://github.com/thepianistdirector/wonder-relay/pull/29)** with a friend on one keyboard or two tap pads. Save a changed room for another pair. Use the same build and send only the new player file. Version 1 files from #21 include winning moves. Keep them private.
 
-## Who it is for
+**First contribution** — Try the [non-color symbols in review](https://github.com/thepianistdirector/wonder-relay/pull/22) against the running game. Cover the plate with the crate. Can your friend tell whether the gate is open with sound off? Record which mark disappeared, the build and the input method. Check [WR-Q02](https://tanduna.com/projects/wonder-relay/quests/tsk_d4427595090ea30ac8e47ee586c43893) and the [contribution guide](CONTRIBUTING.md) before taking work.
 
-- **Players:** friends, couples and families, 2 to 4 people, on laptops today and on tablets and gamepads later.
-- **Contributors:** TypeScript and web developers, puzzle and level designers, artists, translators and accessibility testers.
+![The playable draft with two seats, a plate on the left and a crate behind the upper gate](docs/assets/clockwork-runtime.png)
 
-## What works today, and what does not exist yet
+*Historical opening screen from Chromium at `8345770`, before the spring correction. The walkthrough below uses a newer build. [Art and capture notes](docs/assets/IMAGES.md).*
 
-- **Works today:** the design of the three starter rooms ([spec](docs/design/three-room-adventure.md)), a TypeScript, Vite and Vitest workspace, and a strict room-file checker (`src/engine/schema.ts`) with tests that run on every pull request.
-- **Not built yet:** the game itself. Nobody can play a room yet; the puzzle rules, the drawing, online play, the editor and sharing are the work of the next three months. The images on this page are illustrations of the goal, not screenshots.
+## Play the demonstration
 
-| | |
-|---|---|
-| ![Two toy figures cooperate: one holds a plate while a crate flies toward a spring and the exit (illustration)](docs/assets/coop-room.png) | ![The remix editor: a grid room, a tray of pieces, undo and play buttons, two cursors placing a spring (illustration)](docs/assets/remix-editor.png) |
-| ![A branching tree of remixed rooms, each with the flag of the group that made it (illustration)](docs/assets/relay-trail.png) | Image prompts and tools: [docs/assets/IMAGES.md](docs/assets/IMAGES.md) |
+On a cloud development machine with Node 22, start in an empty directory. Give both pairs the same tested revision (`5634ad80`).
 
-## Roadmap
-
-The next three months are planned as seven waves, each with published quests on [Tanduna](https://tanduna.com/projects/wonder-relay):
-
-1. **Starter quests** (Dec 8 to 13): the rules, symbols, pings, strings and test rooms are written down.
-2. **The puzzle rules run** (Dec 14 to 27): moving, carrying, plates, switches, springs, gates and reset work in tests.
-3. **Three rooms you can finish** (Dec 28 to Jan 10): the three starter rooms are proven solvable and recoverable.
-4. **Play in a browser tab** (Jan 11 to 24): two people on one keyboard play all three rooms.
-5. **Play together online** (Jan 25 to Feb 7): two computers, one four-letter code, the same room.
-6. **Remix a room in three minutes** (Feb 8 to 21): edit, wire, undo, test.
-7. **Pass it on** (Feb 22 to Mar 7): share a room as a file or link, with credit, safely.
-
-The 12-month plan and the 3-year and 5-year vision are in [ROADMAP.md](ROADMAP.md).
-
-## How to run
-
-Node 22:
-
-```bash
+```sh
+git init wonder-relay
+cd wonder-relay
+git remote add origin https://github.com/thepianistdirector/wonder-relay.git
+git fetch --depth=1 origin 5634ad809f5098b8cbc5f4e32065129ad4e3d7d7
+git switch --detach FETCH_HEAD
 npm ci
-npm run dev        # local page (the playable game arrives in wave 4)
-npm run typecheck
-npm test
-npm run build
-python3 scripts/validate_repo.py   # repository and quest checks
+npm run dev
 ```
 
-## How to contribute
+Open the Vite URL. Amber uses WASD and F, Coral uses the arrows and K. Tap up as Amber to open both gates. Move Coral right twice, up twice, then press K to lift the crate. Press R to reset this room. For a handoff across machines, send the saved file. A local URL needs the same server address.
 
-1. **Pick a quest** on [Tanduna](https://tanduna.com/projects/wonder-relay) or in [`tanduna/quests.json`](tanduna/quests.json). Each quest says why it matters, what to build, which files to touch, how it is checked and what it depends on. Quests with no prerequisites are good first contributions.
-2. **Open a pull request** that names the quest (for example `WR-Q13`), stays inside its allowed paths and passes its required command. CI runs on GitHub's free runners.
+## Try the room checker
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and [AGENTS.md](AGENTS.md) if you work with coding agents.
+Use Node 22, npm and Python 3.12 on a cloud development machine. From a fresh checkout:
 
-## Out of scope
+```sh
+npm ci
+npm test -- tests/schema.test.ts
+npm run dev
+```
 
-Marketplaces, paid cosmetics, tokens or any speculative economy; AI-generated worlds; open unmoderated public chat for children.
+Open the local URL printed by Vite. Expect a title and an empty board on the baseline. Stop the server with Ctrl+C. The [test fixture](tests/schema.test.ts) has a gate that needs channel A. Change just the plate to B in a scratch copy. The checker should reject the orphaned A with `DANGLING_CHANNEL`. Restore the plate and run the test again. A valid layout can still be impossible to finish.
 
-## License
+## The first ten minutes we want
 
-[GNU AGPL-3.0](LICENSE). Contributions are accepted under the same license, with attribution preserved.
+| Time target | What friends do |
+| --- | --- |
+| 0–5 min | Choose roles, pass the crate, try a spring and open the two-channel vault. Reset a mistake without losing earlier rooms. |
+| 5–8 min | Change one plate, undo, try again, then finish the changed room before sharing it. |
+| 8–10 min | Open the chapter in a clean browser, check the credit and let the next pair discover the new route. |
+
+These are design targets. We have no measured player times or enjoyment results.
+
+[Room designs](docs/design/three-room-adventure.md) · [Six demos and the next year](ROADMAP.md) · [Quest contracts](tanduna/quests.json) · [Tanduna](https://tanduna.com/projects/wonder-relay) · [Progress](PROGRESS.md)
+
+Built with TypeScript and HTML5 Canvas under [GNU AGPL-3.0](LICENSE). No marketplaces, speculative tokens or AI-generated worlds.

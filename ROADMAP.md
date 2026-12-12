@@ -1,86 +1,62 @@
-# Wonder Relay Roadmap
+# From a shared keyboard to a shared chapter
 
-## What Wonder Relay changes
+Who holds the plate while a friend fetches the crate? Leave too early and the gate shuts. Bring the weight home and both players can leave. Move that plate, prove the new route works and pass a different puzzle to the next pair.
 
-Most co-op games end when the credits roll. Friends finish an evening of puzzles together and the world stops there; making the next puzzle for someone else takes a game engine, weeks of learning and a store account.
+One of you must hold A while the other lifts the weight. Either seat can do either job. Each pair can change the route through the Clockwork adventure while keeping that promise. The players receive the changed puzzle and its credits. Keep winning inputs in a separate verifier. The game uses TypeScript and HTML5 Canvas under GNU AGPL-3.0. No marketplaces, speculative tokens or AI-generated worlds.
 
-Wonder Relay turns playing together into making together. Two to four friends open a link in a browser, with nothing to install and nothing to buy, and solve small hands-on puzzle rooms with crates, springs, plates and gates. Then they spend three minutes changing one room in a toy-simple editor and send it to another group as the next chapter, with their names on it. Rooms travel from group to group like a relay, and every room remembers who made it and what it was remixed from.
+## Six demos for the first handoff
 
-It is open source (GNU AGPL-3.0), written in TypeScript for the browser, and has no marketplace, no paid items, no tokens and no AI-generated worlds.
+These are targets for December 2026 through March 1, 2027. The [public board](https://tanduna.com/projects/wonder-relay) counts 11 waves with active work across three publications. These six demos group their surviving quests without moving or republishing them. At the December 11 snapshot, 36 were outstanding, 49 replaced, none claimed or complete.
 
----
+| Window | Demo and quest numbers | What to show |
+| --- | --- | --- |
+| Dec 8–21 | **Whose turn is it to carry?** · 02, 04, 64, 65, 66, 67 | Contest one crate, split at a gate, reset and replay. Compare the tick hashes and read the same board without color. |
+| Dec 22–Jan 4 | **Finish The Clockwork Relay** · 21, 22, 68, 69, 70, 71 | Solve all three rooms. Recover a failed throw in each without losing earlier rooms. Undo one edit and round-trip a credited package. |
+| Jan 5–18 | **Share one keyboard** · 72, 73, 33, 74, 86 | Finish locally, swap controls, replay the first room in Chromium and try touch without hiding the exit. |
+| Jan 19–Feb 1 | **Keep a seat through a drop** · 75, 76, 77, 78, 79, 85 | Join with four letters, ping the plate, drop a connection and resume the same seat. Compare the two clients with server state. |
+| Feb 2–15 | **Change the handoff** · 08, 46, 47, 80, 81, 82 | Move a plate, undo it, test the new route and open the file or link elsewhere. Reject a broken import with the draft intact. |
+| Feb 16–Mar 1 | **Pass a proven chapter** · 54, 83, 84, 62, 87, 63, 88 | A second pair finishes without coaching and finds the parent credit. Separately, sign in, publish a proven room, report it and verify a hidden room stays hidden. |
 
-## The next 3 months (December 2026 to early March 2027)
+Read [the contracts](tanduna/quests.json) in order within each demo. Start with Q02, Q04, Q64 or Q70 after checking live claims. A schedule is not permission to skip a dependency. Q69 needs the Q02 tokens. Render with them in Q72. Gate public discovery on Q87 proof verification. Q83 delivers an automated check and study plan. A separate two-pair observation is required to judge the release.
 
-The quarter is planned as seven waves of one to two weeks. Every wave ends with something a person can check. All quests for these waves are published on [Tanduna](https://tanduna.com/projects/wonder-relay), and their full text lives in [`tanduna/quests.json`](tanduna/quests.json).
+## Twelve months of player outcomes
 
-### Month 1 (mid-December to mid-January): the rules and the rooms
+### Q1 · Dec 2026–Feb 2027 · v0.1 · Pass the first chapter
 
-The first month makes the game real without a screen. The design documents land first, then the puzzle rules: walking, carrying and tossing crates, plates and switches that power gates, springs that launch things, and an instant reset. By mid-January the three starter rooms exist as checked data, and an automated run proves that two players can finish each one and recover from mistakes.
+One pair solves The Clockwork Relay and hands a changed room to a second pair. The last demo ends March 1. Treat March release review as a gate, even if the calendar slips.
 
-- **Wave 1: Starter quests** (Dec 8 to Dec 13). Done when the play rules, accessible symbols, co-op pings, English and Spanish strings and room test fixtures are written down, so the code waves build on agreed designs.
-- **Wave 2: The puzzle rules run** (Dec 14 to Dec 27). Done when players can move, carry and toss crates, press plates, flip switches, ride springs, open gates and finish a room in automated tests, and the same inputs always give the same result.
-- **Wave 3: Three rooms you can finish** (Dec 28 to Jan 10). Done when the three starter rooms exist as checked data, an automated run proves two players can solve each one, and every room recovers from mistakes with one reset.
+- M1 — Replay the same two-seat log three times with identical tick hashes. Make one mistake in each room and recover with one reset.
+- M2 — Finish on one keyboard and on two clients. Drop one connection and regain the same seat and progress.
+- M3 — Target five minutes to finish and three to remix. A second pair opens the file or link, sees both credits and finishes unaided. Reject a malformed copy without losing the draft.
+- Before public access, verify account sessions, a hosted gallery with replay checks, reporting and removal. Record handoff failures separately from service readiness.
 
-### Month 2 (mid-January to mid-February): play it in the browser, together
+### Q2 · Mar–May 2027 · v0.3 · Build a fork together
 
-The second month puts the game in front of people. First two friends share one keyboard in a browser tab and play all three rooms, with every piece readable without color or sound. Then they move to two computers: a four-letter code brings a friend into the room, and the server keeps both screens in step through lag and dropped Wi-Fi.
+Two to four builders change one chapter at the same time and take different paths through its successors.
 
-- **Wave 4: Play in a browser tab** (Jan 11 to Jan 24). Done when two people sharing one keyboard can open the web page and play all three rooms from start to finish, with every piece readable without color or sound.
-- **Wave 5: Play together online** (Jan 25 to Feb 7). Done when two people on different computers join the same room with a four-letter code and finish the three rooms together, even through lag and a dropped connection.
+- M4 — After conflicting edits and reconnect, compare final layouts on all four clients. Play and edit with keyboard, gamepad and touch. Require reset and replay fixtures for each of twelve new pieces.
+- M5 — Publish two branches from one parent. Remove a middle chapter and reach the next playable room with every remaining credit and license intact.
 
-### Month 3 (mid-February to early March): remix it and pass it on
+### Q3 · Jun–Aug 2027 · v0.6 · Trust a stranger’s room
 
-The third month delivers the promise of the project. After the finale, players open any room in the editor, move and wire pieces with undo, read plain warnings when something would break, and test their change at once. Then they send the room to friends as a file or a link, and the next group plays it and sees who made it. Basic accounts and the public gallery follow in March, completing the first release.
+A group can ask for a hint, play in another language or report a problem without losing the trail.
 
-- **Wave 6: Remix a room in three minutes** (Feb 8 to Feb 21). Done when a player can open any starter room in the editor, place and wire pieces with undo, read plain-language warnings, and test the change instantly.
-- **Wave 7: Pass it on** (Feb 22 to Mar 7). Done when a group can share its remixed room as a file or a link, and another group opens it, plays it and sees who made it, while broken or hostile files are rejected safely.
+- M6 — Replay every listed proof after an engine update. Quarantine mismatches. Show an optional ghost through the next action without taking control.
+- M7 — Test English, Spanish and one community locale. With consent, repeat a blocked task after an assist fix. Hide a reported room and check the skip path on a clean client.
 
----
+### Q4 · Sep–Nov 2027 · v1.0 · Take a trail home
 
-## The next 12 months (December 2026 to December 2027)
+A school or library can keep a trail alive independently and share it with another host.
 
-### Quarter 1 (December to March): v0.1, play, remix, pass it on
+- M8 — An independent operator starts a host with one command and restores a backup on a fresh machine. Compare room, credit and license records before and after transfer to another host.
+- Import a data-only theme. Reject executable content. Publish quarterly hosting and moderation records with workload, storage, staff time and any missing measurements.
 
-At the end of the quarter, two friends can open a link, solve three co-op rooms in about five minutes, remix one room in three minutes and send it to another group, who plays it without installing anything and sees who made it. Basic accounts and a public gallery let creators publish rooms under their name. Today none of this is playable; only the design and the room format exist.
+## Beyond the first year
 
-### Quarter 2 (April to June): v0.3, build together
+By 2029 two schools should be able to trade a trail across languages. Play a class-made chapter on a school laptop and a low-cost phone. Round-trip a community piece pack as data and replay every imported win.
 
-At the end of the quarter, two to four friends can build a room together live in the same editor, flipping between building and testing in one key press. They can use a gamepad or a tablet as well as a keyboard, talk without words through pings, and use a dozen new pieces such as pulleys, conveyor belts, timed chimes and mirror beams. Published rooms link into branching trails of chapters.
+By 2031 a chapter should survive its original host. An independent tool reads and writes the format without losing attribution. Community operators document governance, costs and recovery after the original server goes offline.
 
-### Quarter 3 (July to September): v0.6, trust what you play
+## Evidence for each review
 
-At the end of the quarter, every room in the public gallery comes with a recorded run that proves it can be finished, so nobody wastes an evening on an impossible room. Stuck groups can ask for a ghost hint. Players can play in English, Spanish and community languages, with motor, reading and timing assists checked in real sessions, and can report a broken or abusive room without breaking the trail it belongs to.
-
-### Quarter 4 (October to December): v1.0, run your own relay
-
-At the end of the quarter, a teacher, a library or a friend group can run their own Wonder Relay server with one command, back it up and restore it with every creator's credit intact, and share trails with other servers. Creators can publish visual theme packs made of plain data. The project publishes what it really costs to host and moderate.
-
-### Milestones behind the quarters
-
-| Quarter | Milestone | Observable outcome |
-|---|---|---|
-| Q1 | M1 Rules and starter rooms | The same inputs always give the same game; the three rooms are proven solvable and recoverable. |
-| Q1 | M2 Playable co-op in the browser | Two players finish all three rooms on one keyboard and online, through lag and disconnects. |
-| Q1 | M3 Editor, packages, accounts and gallery | A remix is built, checked, shared and finished by another group; hostile files are rejected. |
-| Q2 | M4 Live co-op editing and a bigger toybox | Concurrent edits converge; every new piece passes replay and reset tests; keyboard, gamepad and touch all work. |
-| Q2 | M5 Trails and credit | A missing chapter shows a clear skip path; every chapter shows its author, remix history and license. |
-| Q3 | M6 Proven rooms and ghost hints | An impossible room is kept out of the gallery with a clear reason; proven rooms replay identically everywhere. |
-| Q3 | M7 Safe curation, languages and accessibility | A removed room leaves a placeholder that keeps its trail playable; the top barriers from real sessions are fixed. |
-| Q4 | M8 Self-hosting, federation and open costs | An independent operator restores a backup on a new host with every credit intact; hosting and moderation costs are published. |
-
----
-
-## In 3 years (end of 2029)
-
-Wonder Relay is where friends make small games for each other on the open web. Tens of thousands of rooms, each proven solvable and each carrying its full credit trail, are linked into trails in many languages. A group that finishes a trail on a Friday night adds its own chapter before going to bed, and a group on another continent plays it the next morning. Schools, libraries and clubs run their own servers and trade trails with each other, so a class can build a puzzle trail together and send it to a partner class abroad. People who have never written code create new piece packs and themes as plain data that anyone can use. The game runs well on a cheap phone and on a school laptop, and every assist that helps one disabled player is on by default for everyone who needs it.
-
-## In 5 years (end of 2031)
-
-Making a co-op puzzle for friends is as ordinary as sharing a photo, and it belongs to the people who make it. The Wonder Relay room format is an open standard that other games and tools read and write, so a room built here can be played elsewhere and the other way round. Worlds outlive any company because they are open data on servers that anyone can run, with credit preserved across every remix. A whole generation of players has learned logic, cooperation and design by passing puzzles to each other, and the network is run by its community of creators, teachers and server operators, with no ads, no paid boosts and no generated filler.
-
----
-
-## Out of scope
-
-Marketplaces, paid cosmetics, tokens or any speculative economy; AI-generated worlds; open unmoderated public chat for children.
+Use the [handoff protocol](docs/first-relay.md). Publish the build, fixture, count of attempts and failures, plus consented observations separately. Defer the affected release on lost credit, an unrecoverable draft or a replay mismatch. A faster scripted run cannot establish a human time target.

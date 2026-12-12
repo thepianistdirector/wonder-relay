@@ -1,52 +1,45 @@
-# Contributing to Wonder Relay
+# Contribute one change a pair can check
 
-Welcome! **Wonder Relay** is an open-source cooperative web puzzle network (**TypeScript + HTML5 Canvas**, **GNU AGPL-3.0**) turning co-op play into a global creative relay. We welcome puzzle designers, TypeScript/web engineers, accessibility specialists, artists, translators, and testers.
+Start with [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay/quests). Compare the current ID, revision, claim, prerequisites and allowed paths with [the manifest](tanduna/quests.json). A ready badge can omit dependencies from older publications. Wait for every prerequisite to land on main. Stop on a conflicting claim or revision.
 
-## Pick a quest
+Check [current drafts](PROGRESS.md) first. WR-Q02, WR-Q64 and WR-Q70 already have drafts. Review their evidence before considering a new branch. For a first contribution, compare the English and Spanish placeholders in WR-Q04 after checking its live status. This early catalog work supports M7.
 
-1. **Browse active quests:** Pick a published quest on [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay) or read [`tanduna/quests.json`](tanduna/quests.json), which holds every quest of the current quarter grouped into waves (see the [roadmap](ROADMAP.md)). Each quest lists its prerequisites; start with one whose prerequisites are merged.
-2. **Check prerequisites first:** Quests with `"depends_on": []` (including our `good_first_issue: true` starter quests) can be started right now. Quests listing a prerequisite in `depends_on` must wait until that named milestone deliverable is merged on `main`.
-3. **Tanduna and GitHub:** Quests are published on [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay); the first twelve are also mirrored as GitHub Issues labeled `quest`. Legacy planning links remain archived in [`TASKS.md`](TASKS.md).
-4. **Coordinate cleanly:** Comment on the matching issue before starting overlapping work, and keep each PR focused on one quest.
+For WR-Q87, check the [gallery proof transition](BLOCKERS.md) against the WR-Q62 success fixture before coding. Preserve the signed-in success, session, authorship and size checks. Missing proof must still fail when verification is enabled.
 
-## Architecture map
+## Read a contract
 
-Wonder Relay separates pure deterministic rules from rendering, networking, and storage so every subsystem stays fast and verifiable:
+Find the ID under `quests`. Open its `brief` for exact interfaces, model requirements and verification steps. Start with `first_step`. Keep to `scope_paths`, `excludes`, prohibited files and the line budget. Run `test_command` literally from the root after installation, then perform the manual checks. A passing command alone cannot prove the player outcome.
 
-- `docs/design/` — Adventure blueprints, paper-play protocols, accessibility & non-verbal co-op guides.
-- `src/engine/` — Pure deterministic 2D toy-physics simulation, contraption pieces, and strict room schemas (zero DOM dependency).
-- `src/content/` — Authored starter rooms and canonical playthrough input logs.
-- `src/client/` — HTML5 Canvas renderer, remappable keyboard/gamepad/touch input, high-contrast/symbol accessibility layer, ghost replays.
-- `src/net/` — Authoritative co-op state sync, live co-editing sync, and reconnect recovery.
-- `src/editor/` — Constrained remix editor state, undo/redo, and pre-save solvability diagnostics.
-- `src/packages/` — Bounded, versioned portable room packages, completion proofs, attribution lineage, and branching trail manifests.
-- `src/server/` — WebSocket room server, basic accounts, hosted public gallery API, and self-hosted backup/federation tools.
-- `tanduna/quests.json` — Machine-readable contributor quests validated by CI.
+Older [GitHub issues](https://github.com/thepianistdirector/wonder-relay/issues/1) preserve context. For issues #4–#12, use the matching ID only if active. WR-Q01, Q03, Q05, Q06, Q07 and Q09 now map respectively to Q83, Q85, Q71, Q73, Q78 and Q71. Issues #13–#15 are future ideas. Q12 overlaps Q87. Extend the verified implementation for new formats only after Q87 lands. Keep the proof verifier in one place. Check `replaced` before opening a competing PR. [TASKS.md](TASKS.md) is archival.
 
-## How to submit a Pull Request
+## Prove it
 
-1. Fork the repository (or create a feature branch off `main`). Never commit directly to `main`.
-2. Write a failing test or reproducible check first whenever possible.
-3. Stay inside the quest's `scope_paths` and avoid unrelated refactors.
-4. Run the verification checks (or verify via GitHub Actions CI):
-   - Always: `python3 scripts/validate_repo.py` and `python3 -m unittest discover -s scripts -v`
-   - TypeScript workspace: `npm run typecheck && npm test && npm run build`
-   - Apply the relevant domain checks from [`.agents/skills/wonder-relay-validation/SKILL.md`](.agents/skills/wonder-relay-validation/SKILL.md).
-5. Open a PR stating:
-   - The quest ID (`WR-Qxx`) or problem solved
-   - Exact commands run and trimmed results (explicitly note any unrun checks)
-   - Reproducible evidence for gameplay, accessibility, or design artifacts
+Use Node 22 and Python 3.12 in Cloud or CI. One worktree, branch and draft PR per outcome. Write the failing check first. After implementation run:
 
-## Working with coding agents
+```sh
+npm ci
+python3 scripts/validate_repo.py
+python3 -m unittest discover -s scripts -v
+npm run typecheck
+npm test
+npm run build
+git diff --check
+```
 
-Coding agents are welcome as tools when a contributor or maintainer verifies the result against the acceptance criteria. Read [AGENTS.md](AGENTS.md) for conventions and guardrails.
+Follow [AGENTS.md](AGENTS.md) and the [validation guide](.agents/skills/wonder-relay-validation/SKILL.md). Include the ID and revision, setup, trimmed failing and passing results, evidence for each criterion, and anything unrun. Identify the actual builder with `Built-by: <executed-model-id>`. If the saved scope excludes a required progress file, flag the conflict before acceptance. Do not expand a claim.
 
-- Accepted, reproducible work matters—not raw diff volume.
-- Label paper-play or synthetic observations separately from human playtests.
-- Never report unrun checks as passing.
+## Match the review to the builder
 
-## Boundaries & licensing
+Use one truthful builder line. The target branch supplies the model map. Require green CI and two independent approvals from distinct eligible families outside the builder's family. Each decision must identify the actual builder and the current head SHA. For this OpenAI-built stack the required independent reviewers are Opus 5.5 and Gemini 4 Neon.
 
-- Never commit secrets, API keys, credentials, or private user data.
-- Do not introduce marketplaces, speculative economies/tokens, or AI-generated world pipelines (explicitly out of scope per [ROADMAP.md](ROADMAP.md)).
-- Only contribute material you have the right to publish under [GNU AGPL-3.0](LICENSE), preserving attribution and third-party licenses.
+| Builder family | Independent reviewer families |
+| --- | --- |
+| OpenAI | Anthropic and Google |
+| Anthropic | OpenAI and Google |
+| Google | OpenAI and Anthropic |
+
+[The Astra policy draft](https://github.com/thepianistdirector/wonder-relay/pull/31) proposes the exact OpenAI ID `gpt-6.3-astra`. On a base that includes it, an Astra builder also declares one `Built-effort: high` or `Built-effort: xhigh` line. An Astra reviewer supplies `reviewer_effort` with the observed value `high` or `xhigh`. Keep the model ID separate from effort. Missing runtime evidence blocks that attribution.
+
+Check the actual base of each stacked PR. A change to main alone leaves earlier feature bases on their prior policy. Preserve historical declarations. Recheck eligibility and collect fresh decisions after a head change. A policy change also requires root inspection.
+
+Recheck the merged behavior before recording completion. Keep private data and credentials out. Contribute only original or appropriately licensed work under [GNU AGPL-3.0](LICENSE).
