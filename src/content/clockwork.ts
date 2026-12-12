@@ -44,11 +44,7 @@ export function threshold(slot: number): ClockworkRoom {
   if (!result.ok) throw Error("Unknown plate position.");
   return { ...result.doc.room, id: "threshold-" + slot, holdOnLift: "A" };
 }
-export interface ClockworkRoom extends RoomDefinition {
-  holdOnLift?: ChannelId;
-  // Players wait for the receiver to secure the weight before crossing.
-  crossing?: { x: number; y: number; channel: ChannelId };
-}
+export type ClockworkRoom = RoomDefinition;
 export const chapter: ClockworkRoom[] = [
   threshold(0),
   {
@@ -62,13 +58,16 @@ export const chapter: ClockworkRoom[] = [
     ],
     exit: { x: 9, y: 3, requiredChannels: ["B"] },
     pieces: [
+      // Both lanes start at the wall. The lower spring sends the carrier
+      // back left before a handoff can bypass the upper launch.
+      ...divider(3, 3, 5),
       ...divider(4, 3, 5),
       ...divider(5, 3, 5),
       ...divider(8, 3),
       vault(8, ["B"]),
       { id: "weight", kind: "crate", x: 2, y: 3 },
       { id: "send", kind: "spring", x: 3, y: 3, direction: "right" },
-      { id: "return", kind: "spring", x: 6, y: 5, direction: "left" },
+      { id: "return", kind: "spring", x: 3, y: 5, direction: "left" },
       { id: "pad", kind: "plate", x: 7, y: 5, channel: "B" },
     ],
   },

@@ -60,6 +60,7 @@ let run = "";
 let activeFragment = "";
 const book = createBook((code) => openRelay(code));
 let isReturn = false;
+let selection = 0;
 let timer: number | undefined;
 const original = (): Design => ({
   slot: legs.at(-1)?.slot ?? 0,
@@ -94,21 +95,28 @@ const updateGuide = createGuide(el("guide"), (next) => {
   begin();
   label("note", "Change applied. Undo to go back.");
 });
-const clearResume = resume(({ revision, room, legs: parents }) => {
-  window.history.replaceState(null, "", location.pathname);
-  legs = parents;
-  activeFragment = "";
-  index = 0;
-  isReturn = false;
-  mode = "edit";
-  history = createHistory(room);
-  begin(revision);
-  label(
-    "note",
-    "Draft restored. Preview a response or test your room together.",
-  );
-});
+// A later working-copy selection takes precedence even during its preview.
+const clearResume = resume(
+  () => {
+    selection++;
+  },
+  ({ revision, room, legs: parents }) => {
+    window.history.replaceState(null, "", location.pathname);
+    legs = parents;
+    activeFragment = "";
+    index = 0;
+    isReturn = false;
+    mode = "edit";
+    history = createHistory(room);
+    begin(revision);
+    label(
+      "note",
+      "Draft restored. Preview a response or test your room together.",
+    );
+  },
+);
 function begin(revision?: string, resetting = false) {
+  selection++;
   if (!resetting) clearResume();
   updateGuide(mode === "edit" ? history.present : null, legs, revision);
   clearInterval(timer);
@@ -416,14 +424,17 @@ function render() {
         "tip",
         "One holds ● A while the other lifts. Meet on separate spaces of the exit cross.",
       );
-      if (
-        !state.activeChannels.includes("A") &&
-        state.players.some((p) => p.x === 5 && p.y === 1)
-      ) {
-        label(
-          "tip",
-          "A friend is behind the closed gate. Press R to reset just this room.",
-        );
+      if (!state.activeChannels.includes("A")) {
+        const inside = state.players.some((p) => p.x === 5 && p.y === 1);
+        const atGate = state.players.some((p) => p.x === 5 && p.y === 2);
+        if (inside || atGate) {
+          label(
+            "tip",
+            (inside
+              ? "A friend is behind the closed gate."
+              : "The gate is closed.") + " Press R to reset just this room.",
+          );
+        }
       }
       button("Ask for a clue", () => label("note", replyClue()));
       return;
@@ -435,7 +446,7 @@ function render() {
       );
     if (
       index === 0 &&
-      state.players.some((p) => p.y <= 2 && p.x === 5) &&
+      state.players.some((p) => p.y === 1 && p.x === 5) &&
       !state.activeChannels.includes("A")
     )
       label(
@@ -511,6 +522,7 @@ function act(code: string) {
   render();
 }
 function openRelay(raw: string, fromFile = false) {
+  selection++;
   try {
     const code =
       !fromFile && raw.includes("#") ? raw.slice(raw.indexOf("#") + 1) : raw;
@@ -537,13 +549,19 @@ picker.onchange = async () => {
   const file = picker.files?.[0];
   picker.value = "";
   if (!file) return;
+  const current = ++selection;
+  const fragment = location.hash;
+  const stillSelected = () =>
+    current === selection && fragment === location.hash;
   if (file.size > 1500) {
     label("error", "File too large. Your current board is safe.");
     return;
   }
   try {
-    openRelay(await file.text(), true);
+    const code = await file.text();
+    if (stillSelected()) openRelay(code, true);
   } catch {
+    if (!stillSelected()) return;
     label("error", "Cannot read this file. Your current board is safe.");
   }
 };

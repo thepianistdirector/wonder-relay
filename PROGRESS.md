@@ -29,17 +29,23 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 
 The spring room accepted a route around both launchers. The lane now requires the receiving player to secure the weight before the sender crosses. A browser check found a prefilled credit. Senders now enter their own nickname. Same-tab fragment changes validate a new chapter and retain the board on an invalid link. The editor carries the WR-Q70 collision and wiring checks.
 
+The lower approach let a carrier walk the crate past the launch. Both openings now have a spring on the sender's edge. The old bypasses fail and the scripted win still launches the weight. The room validator retains the crossing through a plate edit. Delayed file reads yield to newer board selections, including failed reads.
+
 ## A reply without spoilers · draft
 
 In this branch the shared A plate must be held at pickup. The sender checks their win locally. The player file contains the rule, socket choices and pair credits. The handoff check moved the plate south and back to the original pair via a second change to Far south. The two scripted return runs ended at `e63109102396d478`. Recognition is local to the sending tab. No real pair, network session or release was tested.
 
 The repeat pickup after stepping off A failed its new check. The room now names the required channel for every lift. Reoccupying A restores the action, including when the pieces have generated IDs.
 
+The validator now retains the hold channel through a JSON round trip and an editor move. A carrier in the closed gate can step out. The rescue message appears only inside the alcove.
+
 ## Carry an accessible variation · draft
 
 The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport completed the south variation using the separate tap pads. Checked the text description with the plate occupied. Human accessibility testing is pending.
 
 In a 360px viewport the occupied ring hid the facing pointer and the finished board consumed arrow keys. Pointers now paint last with a contrasting outline. A channel keeps its line pattern when powered. Only the mark changes.
+
+The vault previously combined two requirements into one state. The rim now uses each channel's pattern, with separate power marks and a text equivalent. A Chromium check follows the gate from A alone to both channels and finishes the room.
 
 ## Local author review · draft
 
@@ -59,14 +65,20 @@ A local reply book retains one sent room and up to eight distinct replies. Its c
 
 A second send in one tab failed to recognize its reply. Two unrelated pairs using identical layouts and credits also produced the same code. New version 3 chains carry a random 128-bit origin. A tab with no replies follows the new send, and populated books are preserved.
 
+Two unrelated version 2 books with identical home text previously combined their replies. Opening a second legacy book now requires a fresh tab. Standalone recovery works in either order. A reply to a legacy room stays readable by the old sender without inventing a new shared origin. Automatic matching is limited to version 3.
+
 ### Resume a review after closing the editor
 
 The first Chromium check timed out waiting for Save working copy. The private working copy now recovers the exact proposal revision and parent chain. The separate exported brief still omits nicknames by default. A fresh profile rejected a damaged save, cancelled a preview, restored the draft and accepted the local CLI response. Another edit invalidated the proposal. A fresh win retained both credits. The checksum is a corruption check only.
 
 Restoring a second working copy while the first editor was open exported parent credits without a new opt-in. Replacement now clears the checkbox, text and pending decision. Resetting a play attempt preserves a pending restore preview. Test exports retain their own origin and revision.
 
+A delayed relay could replace a restored draft or dismiss its preview. Selecting a private copy now retires the older file read immediately. Chromium resolved it before and after acceptance and checked that the newer choice remained intact.
+
 ### Discover what changed on the way home
 
 The first browser check caught unsolicited placement advice while carrying the weight in a received chapter. Incoming rooms now offer an optional question about the board. Only after a win can a pair compare their own turns against the parent. Tests and Chromium checked a failed route, a first divergence at turn one and a clean reset. This scripted result measures no human discovery.
 
 A received room now offers a reset reminder when the carrier is stranded, without placing the weight for the pair. The comparison reports the parent outcome even on a control layout with identical signals.
+
+A received room now offers a neutral reset reminder on the closed gate as well as inside the alcove. Only the interior message describes a player behind the gate. The browser check walks off the gate without a reset and keeps the optional clue and comparison private until requested.
