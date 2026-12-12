@@ -57,6 +57,7 @@ let run = "";
 let activeFragment = "";
 let lastSent = "";
 let isReturn = false;
+let selection = 0;
 let timer: number | undefined;
 const original = (): Design => ({
   slot: legs.at(-1)?.slot ?? 0,
@@ -92,6 +93,7 @@ const updateGuide = createGuide(el("guide"), (next) => {
   label("note", "Change applied. Undo to go back.");
 });
 function begin() {
+  selection++;
   updateGuide(mode === "edit" ? history.present : null, legs);
   clearInterval(timer);
   timer = undefined;
@@ -356,7 +358,7 @@ function render() {
       );
     if (
       index === 0 &&
-      state.players.some((p) => p.y <= 2 && p.x === 5) &&
+      state.players.some((p) => p.y === 1 && p.x === 5) &&
       !state.activeChannels.includes("A")
     )
       label(
@@ -436,6 +438,7 @@ function act(code: string) {
   render();
 }
 function openRelay(raw: string, fromFile = false) {
+  selection++;
   try {
     const code =
       !fromFile && raw.includes("#") ? raw.slice(raw.indexOf("#") + 1) : raw;
@@ -462,13 +465,18 @@ picker.onchange = async () => {
   const file = picker.files?.[0];
   picker.value = "";
   if (!file) return;
+  const current = ++selection;
+  const fragment = location.hash;
+  const stillSelected = () => current === selection && fragment === location.hash;
   if (file.size > 1500) {
     label("error", "File too large. Your current board is safe.");
     return;
   }
   try {
-    openRelay(await file.text(), true);
+    const code = await file.text();
+    if (stillSelected()) openRelay(code, true);
   } catch {
+    if (!stillSelected()) return;
     label("error", "Cannot read this file. Your current board is safe.");
   }
 };

@@ -29,17 +29,23 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 
 The spring room accepted a route around both launchers. The lane now requires the receiving player to secure the weight before the sender crosses. A browser check found a prefilled credit. Senders now enter their own nickname. Same-tab fragment changes validate a new chapter and retain the board on an invalid link. The editor carries the WR-Q70 collision and wiring checks.
 
+The lower approach let a carrier walk the crate past the launch. Both openings now have a spring on the sender's edge. The old bypasses fail and the scripted win still launches the weight. The room validator retains the crossing through a plate edit. Delayed file reads yield to newer board selections, including failed reads.
+
 ## A reply without spoilers · draft
 
 In this branch the shared A plate must be held at pickup. The sender checks their win locally. The player file contains the rule, socket choices and pair credits. The handoff check moved the plate south and back to the original pair via a second change to Far south. The two scripted return runs ended at `e63109102396d478`. Recognition is local to the sending tab. No real pair, network session or release was tested.
 
 The repeat pickup after stepping off A failed its new check. The room now names the required channel for every lift. Reoccupying A restores the action, including when the pieces have generated IDs.
 
+The validator now retains the hold channel through a JSON round trip and an editor move. A carrier in the closed gate can step out. The rescue message appears only inside the alcove.
+
 ## Carry an accessible variation · draft
 
 The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport completed the south variation using the separate tap pads. Checked the text description with the plate occupied. Human accessibility testing is pending.
 
 In a 360px viewport the occupied ring hid the facing pointer and the finished board consumed arrow keys. Pointers now paint last with a contrasting outline. A channel keeps its line pattern when powered. Only the mark changes.
+
+The vault previously combined two requirements into one state. The rim now uses each channel's pattern, with separate power marks and a text equivalent. A Chromium check follows the gate from A alone to both channels and finishes the room.
 
 ## Local author review · draft
 
