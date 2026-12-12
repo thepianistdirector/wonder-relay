@@ -125,7 +125,13 @@ def validate_plan(data: dict[str, Any], errors: list[str]) -> None:
     quests = {q["id"]: q for q in data["quests"]}
     seen: set[str] = set()
     task_ids: set[str] = set()
+    wave_keys: set[str] = set()
     for wave in data.get("waves", []):
+        wave_key = wave.get("key")
+        if not isinstance(wave_key, str) or not wave_key.strip() or wave_key in wave_keys:
+            errors.append(f"Missing or duplicate demo key: {wave_key}")
+        else:
+            wave_keys.add(wave_key)
         if not wave.get("quests"):
             errors.append("Empty demo wave")
         for key in wave.get("quests", []):

@@ -18,6 +18,12 @@
 
 [PR #17](https://github.com/thepianistdirector/wonder-relay/pull/17) supplied the concept illustrations and earlier plan. Its 57 records predate the latest public replacements. The revised [manifest](tanduna/quests.json) retains 49 replacements and three later proposals separately from 36 open contracts. No game milestone has been certified. See the [demo checks](ROADMAP.md) and [access limits](BLOCKERS.md).
 
+### Snapshot corrections · December 12
+
+The earlier plan contained 54 scheduled entries and three later ideas. The December 11 contract snapshot preserves its own revision hashes. The live revisions have since advanced to 4 for WR-Q04, Q08 and Q22 and to 3 for Q66, Q67, Q68, Q75, Q83 and Q87. Check the [live board](https://tanduna.com/projects/wonder-relay/quests) before starting. The three existing claims correspond to #19, #20 and #22. All three remain open.
+
+A test reproduced duplicate demo keys even with consistent quest assignments. The validator now rejects that ambiguity. Keep the historical runs below separate from the new handoff. Use [the tested build](https://github.com/thepianistdirector/wonder-relay/blob/fdad09d727f7c708cbc48d619501af537e5434b1/docs/clockwork-demo.md) for player files.
+
 ## Submitted work · December 12
 
 | Draft | What to check | Evidence in Cloud |

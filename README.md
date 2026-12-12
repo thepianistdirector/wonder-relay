@@ -6,9 +6,9 @@ Wonder Relay is a browser puzzle game in development for two to four friends. Th
 
 **Today on main** you can test the room checker and try the [two-person walkthrough](docs/first-relay.md) on paper. The browser opens a shell. Play, editing, sharing and accounts are still development targets.
 
-**Play the draft** — [Try three rooms and pass a changed plate](https://github.com/thepianistdirector/wonder-relay/blob/8345770d1ff7268e9c6659f3acd8f1dab4464011/docs/clockwork-demo.md) in [PR #21](https://github.com/thepianistdirector/wonder-relay/pull/21). Two people share a keyboard. A different pair can open the saved file in the same build.
+**Play the [browser draft](https://github.com/thepianistdirector/wonder-relay/pull/29)** with a friend on one keyboard or two tap pads. Save a changed room for another pair. Use the same build and send only the new player file. Version 1 files from #21 include winning moves. Keep them private.
 
-**First contribution** — [WR-Q02](https://tanduna.com/projects/wonder-relay/quests/tsk_d4427595090ea30ac8e47ee586c43893) has a [draft for review](https://github.com/thepianistdirector/wonder-relay/pull/22). Sketch the open and closed A gate in grayscale. Can a partner trace its wire without hearing a cue? Check the current claim and [contribution guide](CONTRIBUTING.md) before starting.
+**First contribution** — Try the [non-color symbols in review](https://github.com/thepianistdirector/wonder-relay/pull/22) against the running game. Cover the plate with the crate. Can your friend tell whether the gate is open with sound off? Record which mark disappeared, the build and the input method. Check [WR-Q02](https://tanduna.com/projects/wonder-relay/quests/tsk_d4427595090ea30ac8e47ee586c43893) and the [contribution guide](CONTRIBUTING.md) before taking work.
 
 ![The playable draft with two seats, a plate on the left and a crate behind the upper gate](docs/assets/clockwork-runtime.png)
 
@@ -16,11 +16,14 @@ Wonder Relay is a browser puzzle game in development for two to four friends. Th
 
 ## Play the demonstration
 
-Use a fresh directory on a cloud development machine with Node 22. Fetch only the demo branch.
+On a cloud development machine with Node 22, start in an empty directory. Give both pairs this exact revision.
 
 ```sh
-git clone --single-branch --branch feat/clockwork-handoff https://github.com/thepianistdirector/wonder-relay.git
+git init wonder-relay
 cd wonder-relay
+git remote add origin https://github.com/thepianistdirector/wonder-relay.git
+git fetch --depth=1 origin fdad09d727f7c708cbc48d619501af537e5434b1
+git switch --detach FETCH_HEAD
 npm ci
 npm run dev
 ```

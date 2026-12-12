@@ -2,7 +2,9 @@
 
 Start with [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay/quests). Compare the current ID, revision, claim, prerequisites and allowed paths with [the manifest](tanduna/quests.json). A ready badge can omit dependencies from older publications. Wait for every prerequisite to land on main. Stop on a conflicting claim or revision.
 
-Check [current drafts](PROGRESS.md) first and review existing work before opening another branch. For a first contribution, sketch the four channels without color (WR-Q02) or match placeholders across the two catalogs (WR-Q04). For TypeScript, start with a duplicate tick input (WR-Q64) or an invalid move that preserves the draft (WR-Q70).
+Check [current drafts](PROGRESS.md) first. WR-Q02, WR-Q64 and WR-Q70 already have drafts. Review their evidence before considering a new branch. For a first contribution, compare the English and Spanish placeholders in WR-Q04 after checking its live status. This early catalog work supports M7.
+
+For WR-Q87, check the [gallery proof transition](BLOCKERS.md) against the WR-Q62 success fixture before coding. Preserve the signed-in success, session, authorship and size checks. Missing proof must still fail when verification is enabled.
 
 ## Read a contract
 

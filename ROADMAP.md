@@ -2,7 +2,7 @@
 
 Who holds the plate while a friend fetches the crate? Leave too early and the gate shuts. Bring the weight home and both players can leave. Move that plate, prove the new route works and pass a different puzzle to the next pair.
 
-Two to four friends turn a short browser adventure into a chapter for someone else. Each change travels with its parent, creator credit and a run that finishes it. The design uses TypeScript and HTML5 Canvas under GNU AGPL-3.0. No marketplaces, speculative tokens or AI-generated worlds.
+One of you must hold A while the other lifts the weight. Either seat can do either job. Each pair can change the route through the Clockwork adventure while keeping that promise. The players receive the changed puzzle and its credits. Keep winning inputs in a separate verifier. The game uses TypeScript and HTML5 Canvas under GNU AGPL-3.0. No marketplaces, speculative tokens or AI-generated worlds.
 
 ## Six demos for the first handoff
 
