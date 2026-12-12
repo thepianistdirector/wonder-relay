@@ -9,6 +9,8 @@ export function createBook(open: (code: string) => void) {
   const upload = panel.querySelector<HTMLInputElement>("input")!;
   let book: Book | undefined;
   let lastSent = "";
+  // Each selection owns its arrivals until the home and checksum are known.
+  let pending: Set<string> | undefined;
   const message = (text: string) => {
     status.textContent = text;
     panel.open = true;
@@ -44,9 +46,12 @@ export function createBook(open: (code: string) => void) {
     const file = upload.files?.[0];
     upload.value = "";
     if (!file) return;
+    const arrivals = new Set<string>();
+    pending = arrivals;
     try {
       if (file.size > limit) throw Error();
       const restored = await unpack(await file.text());
+      if (pending !== arrivals) return;
       // Equal legacy credits and layouts do not establish a common origin.
       if (
         book &&
@@ -56,13 +61,30 @@ export function createBook(open: (code: string) => void) {
           "Another book is open. Restore this one in a fresh tab.",
         );
       // Merge only after validating the full selection. Keep replies received during the read.
-      book = book ? restored.replies.reduce(addReply, book) : restored;
+      let next = book ? restored.replies.reduce(addReply, book) : restored;
+      const originalCount = next.replies.length;
+      let full = false;
+      for (const code of arrivals) {
+        if (!code.startsWith(next.home + "~") || next.replies.includes(code)) continue;
+        if (next.replies.length >= 8) {
+          full = true;
+          break;
+        }
+        next = addReply(next, code);
+      }
+      book = next;
       render();
-      message("Book ready. Pick a chapter to start fresh.");
+      if (full) message("Book ready. Eight replies saved. Keep extra replies separately.");
+      else if (next.replies.length > originalCount)
+        message("Book ready. A reply came home. Save the book again to keep it.");
+      else message("Book ready. Pick a chapter to start fresh.");
     } catch {
+      if (pending !== arrivals) return;
       message(
         "Cannot restore this book. Check the file, space for replies and Web Crypto. Your board and book are safe.",
       );
+    } finally {
+      if (pending === arrivals) pending = undefined;
     }
   };
   render();
@@ -93,6 +115,7 @@ export function createBook(open: (code: string) => void) {
         message("Your earlier book is safe. Save this new relay separately.");
     },
     receive(code: string) {
+      if (!book && pending && readRelay(code)[0]?.origin) pending.add(code);
       if (
         !book ||
         !code.startsWith(book.home + "~") ||

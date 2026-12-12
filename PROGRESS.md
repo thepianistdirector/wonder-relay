@@ -31,6 +31,8 @@ The spring room accepted a route around both launchers. The lane now requires th
 
 The lower approach let a carrier walk the crate past the launch. Both openings now have a spring on the sender's edge. The old bypasses fail and the scripted win still launches the weight. The room validator retains the crossing through a plate edit. Delayed file reads yield to newer board selections, including failed reads.
 
+A blocked spring now returns a stationary crate only to its launch side. The receiver cannot lift it through the divider. The authored launch still wins after reset. The playable simulation now reads occupied plates and active switches before the first turn and on reset, without moving anything. The underlying switch-only state constructor remains unchanged.
+
 ## A reply without spoilers · draft
 
 In this branch the shared A plate must be held at pickup. The sender checks their win locally. The player file contains the rule, socket choices and pair credits. The handoff check moved the plate south and back to the original pair via a second change to Far south. The two scripted return runs ended at `e63109102396d478`. Recognition is local to the sending tab. No real pair, network session or release was tested.
@@ -46,6 +48,8 @@ The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport com
 In a 360px viewport the occupied ring hid the facing pointer and the finished board consumed arrow keys. Pointers now paint last with a contrasting outline. A channel keeps its line pattern when powered. Only the mark changes.
 
 The vault previously combined two requirements into one state. The rim now uses each channel's pattern, with separate power marks and a text equivalent. A Chromium check follows the gate from A alone to both channels and finishes the room.
+
+Rings now repeats the channel shape alongside its letter and state after painting the players and crate. The browser check samples the circle on occupied A and checks both vault badges.
 
 ## Local author review · draft
 
@@ -65,7 +69,9 @@ A local reply book retains one sent room and up to eight distinct replies. Its c
 
 A second send in one tab failed to recognize its reply. Two unrelated pairs using identical layouts and credits also produced the same code. New version 3 chains carry a random 128-bit origin. A tab with no replies follows the new send, and populated books are preserved.
 
-Two unrelated version 2 books with identical home text previously combined their replies. Opening a second legacy book now requires a fresh tab. Standalone recovery works in either order. A reply to a legacy room stays readable by the old sender without inventing a new shared origin. Automatic matching is limited to version 3.
+Two unrelated version 2 books with identical home text previously combined their replies. Opening a second legacy book now requires a fresh tab. Standalone recovery works in either order. Legacy replies retain version 2. The earliest reader accepts plain replies only. A Rings chapter needs a Rings-capable reader. Automatic matching is limited to version 3.
+
+A return opened while the first book was being verified previously disappeared on save. Matching version 3 replies now join the verified book without restarting play. Run `python3 scripts/check_arrival.py` against the preview to inspect the downloaded book in both arrival orders, including unrelated and legacy controls.
 
 ### Resume a review after closing the editor
 
