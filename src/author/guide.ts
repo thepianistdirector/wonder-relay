@@ -1,6 +1,6 @@
 import { threshold } from "../content/clockwork";
-import { turn } from "../engine/clockwork";
-import { createInitialState, type SimState } from "../engine/state";
+import { startRoom, turn } from "../engine/clockwork";
+import type { SimState } from "../engine/state";
 import { rule, type Design, type Leg } from "../packages/relay";
 
 export const operations = {
@@ -104,7 +104,7 @@ function shortest(
   }
 }
 function cost(slot: number) {
-  const start = createInitialState(threshold(slot), 2);
+  const start = startRoom(threshold(slot), 2);
   return Math.max(
     ...[0, 1].map((seat) => {
       const held = shortest(start, seat, false);
