@@ -3,8 +3,7 @@ import { describeBoard, tapControls } from "./client/cues";
 import { draw } from "./client/board";
 import { chapter, threshold } from "./content/clockwork";
 import { createHistory } from "./editor/history";
-import { createInitialState } from "./engine/state";
-import { turn, onPad } from "./engine/clockwork";
+import { startRoom, turn, onPad } from "./engine/clockwork";
 import { renderAscii } from "./engine/ascii";
 import { hashState } from "./engine/hash";
 import {
@@ -50,7 +49,7 @@ let legs: Leg[] = [];
 let index = 0;
 let history = createHistory<Design>({ slot: 0, cue: "plain" });
 let mode: "chapter" | "received" | "edit" | "test" = "chapter";
-let state = createInitialState(chapter[0]!, 2);
+let state = startRoom(chapter[0]!, 2);
 let run = "";
 let activeFragment = "";
 let lastSent = "";
@@ -89,7 +88,7 @@ function begin() {
   selection++;
   clearInterval(timer);
   timer = undefined;
-  state = createInitialState(
+  state = startRoom(
     mode === "chapter" ? chapter[index]! : threshold(history.present.slot),
     2,
   );
@@ -385,7 +384,7 @@ el("reset").onclick = reset;
 el("replay").onclick = () => {
   if (!run || timer !== undefined) return;
   let frame = 0;
-  state = createInitialState(state.room, 2);
+  state = startRoom(state.room, 2);
   label("note", "");
   timer = window.setInterval(() => {
     state = turn(state, run[frame++]!);

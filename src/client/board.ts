@@ -212,12 +212,15 @@ export function draw(
         ctx.restore();
       });
       channels.forEach((channel, i) => {
-        const w = channels.length === 1 ? 44 : 33;
+        const single = channels.length === 1;
+        const w = single ? 54 : 33;
         const x = channels.length === 1 ? 0 : i % 2 ? 17 : -17;
         const y = (up ? 27 : -28) * (i < 2 ? 1 : -1);
         const active = s.activeChannels.includes(channel);
         box(x - w / 2, y - 7, w, 15, 5, ink);
-        text(channel + (active ? " ✓" : " –"), x, y, 13, ivory);
+        const shape = { A: "●", B: "▲", C: "■", D: "◆" }[channel];
+        text(shape, x - (single ? 16 : 10), y, single ? 15 : 11, ivory);
+        text(channel + (active ? " ✓" : " –"), x + (single ? 7 : 5), y, single ? 13 : 10, ivory);
       });
     });
   }
