@@ -11,13 +11,16 @@ test("the holder cannot walk off before the other seat lifts the weight", () => 
   expect(play(room, "sDDWWwFsF").players[1]?.carrying).toBe("weight");
 });
 test("two different winning runs must export byte-identical player files", () => {
-  const code = encodeRelay([], 1, "Moss", south);
-  expect(code).toBe(encodeRelay([], 1, "Moss", "a" + "d" + south));
-  expect(code).toBe("wr2~hold~1.Moss");
-  expect(readRelay(code)).toEqual([{ slot: 1, by: "Moss" }]);
+  const base = "wr3~hold~" + "a".repeat(32) + "~2.Tide";
+  const parents = readRelay(base);
+  const code = encodeRelay(parents, 1, "Moss", south);
+  expect(code).toBe(encodeRelay(parents, 1, "Moss", "ad" + south));
+  expect(code).toBe(base + "~1.Moss");
+  expect(readRelay(code)).toEqual([...parents, { slot: 1, by: "Moss" }]);
   expect(() => readRelay(code + "." + south)).toThrow();
   expect(() => readRelay(code.replace("hold", "solo"))).toThrow();
   expect(() => encodeRelay([], 1, "Moss", "a")).toThrow();
+  expect(() => encodeRelay([], 1, "Moss", south + "A")).toThrow();
 });
 
 test.each([
@@ -32,3 +35,16 @@ test.each([
     expect(play(threshold(slot), run).completed).toBe(true);
   },
 );
+
+test("every lift needs a holder, independent of piece ids", () => {
+  const room = threshold(1);
+  const second = play(room, "sDDWWFSwAFF");
+  expect(second.players[1]!.carrying).toBeNull();
+  expect(play(room, "sDDWWFSwAFFsF").players[1]!.carrying).toBe("weight");
+  const renamed = {
+    ...room,
+    pieces: room.pieces.map((p, i) => ({ ...p, id: p.kind + "-" + i })),
+  };
+  expect(play(renamed, "sDDWWwF").players[1]!.carrying).toBeNull();
+  expect(play(renamed, "sDDWWwFsF").players[1]!.carrying).toBeTruthy();
+});

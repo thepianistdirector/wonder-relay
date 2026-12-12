@@ -20,7 +20,8 @@ def choose(page, data):
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", which("chromium")))
     page = browser.new_page()
-    page.goto(URL+"/#wr2~hold~1.Moss")
+    parent="wr3~hold~"+"c"*32+"~1.Moss"
+    page.goto(URL+"/#"+parent)
     finish(page, SOUTH)
     press(page, "Remix a room")
     press(page, "Far south")
@@ -60,7 +61,9 @@ with sync_playwright() as pw:
     press(page, "Undo")
     press(page, "Test this route")
     finish(page, FAR)
+    expect(page.locator("#actions input")).to_have_value("")
+    page.locator("#actions input").fill("Fern")
     press(page, "Make relay link")
-    assert page.locator("#actions input").input_value().endswith("#wr2~hold~1.Moss~2.Fern.rings")
+    assert page.locator("#actions input").input_value().endswith("#"+parent+"~2.Fern.rings")
     print("PASS: resumed private copy, anonymous agent round trip, stale refusal and fresh win")
     browser.close()

@@ -175,18 +175,6 @@ export function draw(
       box(-23, -23, 46, 43, p.seat ? 12 : 22, color, 3);
       line(-10, -16, 4, -16, "#fff2c6", 3);
       text(String(p.seat + 1), 0, 1, 24);
-      ctx.save();
-      ctx.rotate(
-        ({ right: 0, down: 1, left: 2, up: 3 }[p.facing] * Math.PI) / 2,
-      );
-      ctx.beginPath();
-      ctx.moveTo(34, 0);
-      ctx.lineTo(24, -7);
-      ctx.lineTo(24, 7);
-      ctx.closePath();
-      ctx.fillStyle = ink;
-      ctx.fill();
-      ctx.restore();
       if (p.carrying) {
         ctx.translate(18, -18);
         ctx.scale(0.6, 0.6);
@@ -203,7 +191,10 @@ export function draw(
           p.kind === "gate"
             ? isGateOpen(s, p)
             : s.activeChannels.includes(p.channel!);
-        ctx.setLineDash(active ? [] : [7, 5]);
+        const pattern = { A: [], B: [6, 3], C: [1, 3], D: [7, 3, 1, 3] };
+        const channel = p.channel ?? p.requiredChannels?.[0];
+        ctx.lineCap = "butt";
+        ctx.setLineDash(channel ? pattern[channel] : []);
         ctx.beginPath();
         ctx.roundRect(-32, -32, 64, 64, 14);
         ctx.strokeStyle = ivory;
@@ -213,14 +204,38 @@ export function draw(
         ctx.lineWidth = 4;
         ctx.stroke();
         ctx.setLineDash([]);
-        box(-22, -35, 44, 15, 5, ink);
+        const badgeY = s.players.some(
+          (seat) => seat.x === p.x && seat.y === p.y && seat.facing === "up",
+        )
+          ? 27
+          : -28;
+        box(-22, badgeY - 7, 44, 15, 5, ink);
         text(
           (p.channel ?? p.requiredChannels!.join("")) + (active ? " ✓" : " –"),
           0,
-          -28,
+          badgeY,
           13,
           ivory,
         );
       });
     }
+  // Paint facing above the occupied tile, with a light edge against dark marks.
+  for (const p of s.players)
+    at(p.x, p.y, () => {
+      ctx.save();
+      ctx.rotate(
+        ({ right: 0, down: 1, left: 2, up: 3 }[p.facing] * Math.PI) / 2,
+      );
+      ctx.beginPath();
+      ctx.moveTo(33, 0);
+      ctx.lineTo(22, -9);
+      ctx.lineTo(22, 9);
+      ctx.closePath();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ivory;
+      ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.fill();
+      ctx.restore();
+    });
 }
