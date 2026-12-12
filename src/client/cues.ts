@@ -30,7 +30,15 @@ export function describeBoard(s: SimState) {
         "Gate " +
           p.requiredChannels!.join(" and ") +
           at(p) +
-          (isGateOpen(s, p) ? " open" : " shut"),
+          (isGateOpen(s, p) ? " open" : " shut") +
+          (p.requiredChannels!.length > 1
+            ? ", " +
+              p
+                .requiredChannels!.map(
+                  (c) => c + (s.activeChannels.includes(c) ? " on" : " off"),
+                )
+                .join(", ")
+            : ""),
       );
     if (p.kind === "switch")
       lines.push(

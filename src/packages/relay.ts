@@ -78,7 +78,7 @@ export function encodeRelay(
   cue: Cue = "plain",
 ) {
   const chain: Leg[] = [...parents, { slot, by, cue }];
-  if (!chain[0]!.origin) chain[0] = { ...chain[0]!, origin: newOrigin() };
+  if (parents.length === 0) chain[0] = { ...chain[0]!, origin: newOrigin() };
   const code = lineageCode(chain);
   if (
     !/^[wasdfeWASDFE]+$/.test(run) ||
