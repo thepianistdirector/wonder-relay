@@ -30,3 +30,5 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 The spring room accepted a route around both launchers. The lane now requires the receiving player to secure the weight before the sender crosses. A browser check found a prefilled credit. Senders now enter their own nickname. Same-tab fragment changes validate a new chapter and retain the board on an invalid link. The editor carries the WR-Q70 collision and wiring checks.
 
 The lower approach let a carrier walk the crate past the launch. Both openings now have a spring on the sender's edge. The old bypasses fail and the scripted win still launches the weight. The room validator retains the crossing through a plate edit. Delayed file reads yield to newer board selections, including failed reads.
+
+A blocked spring now returns a stationary crate only to its launch side. The receiver cannot lift it through the divider. The authored launch still wins after reset. The playable simulation now reads occupied plates and active switches before the first turn and on reset, without moving anything. The underlying switch-only state constructor remains unchanged.

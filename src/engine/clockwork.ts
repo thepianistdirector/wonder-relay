@@ -67,6 +67,11 @@ function interact(s: SimState, seat: number, key: string) {
   } else if (key === "f") {
     const box = s.crates.find((c) => c.carriedBy === null && same(c, front));
     if (box) {
+      // A stalled spring releases its load only on the launch side.
+      const spring = s.room.pieces.find(
+        (tile) => tile.kind === "spring" && same(tile, box),
+      );
+      if (spring && !same(ahead(box, spring.direction!), p)) return;
       box.carriedBy = seat;
       p.carrying = box.id;
     }
@@ -98,6 +103,17 @@ function settle(s: SimState) {
     box.x = x;
     box.y = y;
   }
+  updateSignals(s, weights);
+}
+
+// Sample starting occupancy without moving players, launching crates or taking a turn.
+export function startRoom(room: RoomDefinition, seats: number): SimState {
+  const state = createInitialState(room, seats);
+  updateSignals(state, [...state.players, ...state.crates]);
+  return state;
+}
+
+function updateSignals(s: SimState, weights: GridPoint[]) {
   const signals = new Set<ChannelId>();
   for (const p of s.room.pieces) {
     if (
@@ -117,7 +133,7 @@ export function turn(state: SimState, code: string): SimState {
   const tick = state.tick + 1;
   if (state.completed) return { ...state, tick };
   if (code === "r")
-    return { ...createInitialState(state.room, state.players.length), tick };
+    return { ...startRoom(state.room, state.players.length), tick };
   if (!/^[wasdfeWASDFE]$/.test(code)) throw Error("Unknown turn.");
   const s = {
     ...state,
@@ -131,5 +147,5 @@ export function turn(state: SimState, code: string): SimState {
   return s;
 }
 export function play(room: RoomDefinition, run: string) {
-  return [...run].reduce(turn, createInitialState(room, 2));
+  return [...run].reduce(turn, startRoom(room, 2));
 }
