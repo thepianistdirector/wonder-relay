@@ -12,17 +12,17 @@ Wonder Relay is a browser puzzle game in development for two to four friends. Th
 
 ![The playable draft with two seats, a plate on the left and a crate behind the upper gate](docs/assets/clockwork-runtime.png)
 
-*Chromium capture from draft `8345770`. See the [concept illustration](docs/assets/cover.png) and [art notes](docs/assets/IMAGES.md) for the intended look.*
+*Historical opening screen from Chromium at `8345770`, before the spring correction. The walkthrough below uses a newer build. [Art and capture notes](docs/assets/IMAGES.md).*
 
 ## Play the demonstration
 
-On a cloud development machine with Node 22, start in an empty directory. Give both pairs this exact revision.
+On a cloud development machine with Node 22, start in an empty directory. Give both pairs the same tested revision (`5b8df898`).
 
 ```sh
 git init wonder-relay
 cd wonder-relay
 git remote add origin https://github.com/thepianistdirector/wonder-relay.git
-git fetch --depth=1 origin fdad09d727f7c708cbc48d619501af537e5434b1
+git fetch --depth=1 origin 5b8df89862332a67861d6b569421eefac8b180fa
 git switch --detach FETCH_HEAD
 npm ci
 npm run dev

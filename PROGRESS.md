@@ -22,7 +22,9 @@
 
 The earlier plan contained 54 scheduled entries and three later ideas. The December 11 contract snapshot preserves its own revision hashes. The live revisions have since advanced to 4 for WR-Q04, Q08 and Q22 and to 3 for Q66, Q67, Q68, Q75, Q83 and Q87. Check the [live board](https://tanduna.com/projects/wonder-relay/quests) before starting. The three existing claims correspond to #19, #20 and #22. All three remain open.
 
-A test reproduced duplicate demo keys even with consistent quest assignments. The validator now rejects that ambiguity. Keep the historical runs below separate from the new handoff. Use [the tested build](https://github.com/thepianistdirector/wonder-relay/blob/fdad09d727f7c708cbc48d619501af537e5434b1/docs/clockwork-demo.md) for player files.
+A test reproduced duplicate demo keys even with consistent quest assignments. The validator now rejects that ambiguity. Keep the historical runs below separate from the new handoff. Use [the tested build](https://github.com/thepianistdirector/wonder-relay/blob/5b8df89862332a67861d6b569421eefac8b180fa/docs/clockwork-demo.md) for player files.
+
+The [contributor guide](CONTRIBUTING.md) now names eligible reviewer families for each builder and identifies the proposed effort declarations. Current eligibility depends on the target branch. The linked player revision above replaces the earlier quickstart pin. Historical captures retain their source commits.
 
 ## Submitted work · December 12
 

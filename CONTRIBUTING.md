@@ -28,4 +28,18 @@ git diff --check
 
 Follow [AGENTS.md](AGENTS.md) and the [validation guide](.agents/skills/wonder-relay-validation/SKILL.md). Include the ID and revision, setup, trimmed failing and passing results, evidence for each criterion, and anything unrun. Identify the actual builder with `Built-by: <executed-model-id>`. If the saved scope excludes a required progress file, flag the conflict before acceptance. Do not expand a claim.
 
-Merge needs green CI and independent Opus 5.5 and Gemini 4 Neon approvals bound to the current head. Recheck the merged behavior before recording completion. Keep private data and credentials out. Contribute only original or appropriately licensed work under [GNU AGPL-3.0](LICENSE).
+## Match the review to the builder
+
+Use one truthful builder line. The target branch supplies the model map. Require green CI and two independent approvals from distinct eligible families outside the builder's family. Each decision must identify the actual builder and the current head SHA. For this OpenAI-built stack the required independent reviewers are Opus 5.5 and Gemini 4 Neon.
+
+| Builder family | Independent reviewer families |
+| --- | --- |
+| OpenAI | Anthropic and Google |
+| Anthropic | OpenAI and Google |
+| Google | OpenAI and Anthropic |
+
+[The Astra policy draft](https://github.com/thepianistdirector/wonder-relay/pull/31) proposes the exact OpenAI ID `gpt-6.3-astra`. On a base that includes it, an Astra builder also declares one `Built-effort: high` or `Built-effort: xhigh` line. An Astra reviewer supplies `reviewer_effort` with the observed value `high` or `xhigh`. Keep the model ID separate from effort. Missing runtime evidence blocks that attribution.
+
+Check the actual base of each stacked PR. A change to main alone leaves earlier feature bases on their prior policy. Preserve historical declarations. Recheck eligibility and collect fresh decisions after a head change. A policy change also requires root inspection.
+
+Recheck the merged behavior before recording completion. Keep private data and credentials out. Contribute only original or appropriately licensed work under [GNU AGPL-3.0](LICENSE).
