@@ -8,9 +8,12 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:author": "vite build --ssr src/author/guide.ts --outDir dist-author"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^22.20.8",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
     "vitest": "^3.0.5"

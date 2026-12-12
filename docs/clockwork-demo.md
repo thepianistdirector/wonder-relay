@@ -43,4 +43,4 @@ For help outside the game, download **Room JSON** and **Brief Markdown**. The ed
 
 Paste the response and choose **Preview proposal**. Try changing `"hold"` to `"solo"`. Expect a refusal with your work intact. Change a socket manually, then try the old proposal again. A stale revision requires a new export even after undo. Compare the suggested changes, discard or apply, undo if needed and win the new room before sending it. Only the pair can apply a proposal. Closing the tab loses the working session.
 
-Run `python3 scripts/check_guide.py` against the preview to reproduce rejection, recovery, a new win and the recording-free reply.
+Run `npm run build:author` for the [local tools](author-tools.md), then `python3 scripts/check_guide.py` against the preview to reproduce rejection, recovery, a new win and the recording-free reply.

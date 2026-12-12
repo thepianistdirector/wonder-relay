@@ -1,6 +1,7 @@
 """A wrong proposal, a stale proposal, a local correction and a playable reply."""
 from check_handoff import sync_playwright, expect, which, URL, SOUTH, FAR, finish, press, fingerprint
 import json
+import subprocess
 import os
 
 with sync_playwright() as pw:
@@ -30,7 +31,22 @@ with sync_playwright() as pw:
     manual=fingerprint(page)
     check("stale")
     assert fingerprint(page)==manual
+    with page.expect_download() as export:
+        press(page,"Room JSON")
+    payload = export.value.path().read_bytes()
+    with page.expect_download() as instructions:
+        press(page,"Brief Markdown")
+    markdown = instructions.value.path().read_text()
+    assert "First" not in markdown
+    response = subprocess.check_output(["node","scripts/author.mjs","room.remix"],input=payload)
+    assert json.loads(response) == json.loads(markdown.split("```json")[1].split("```")[0])
+    page.locator("#proposal").fill(response.decode())
+    press(page,"Preview proposal")
+    expect(page.locator("#accept")).to_be_visible()
+    press(page,"Discard")
+    assert fingerprint(page)==manual
     press(page,"Suggest locally")
+    assert json.loads(page.locator("#proposal").input_value()) == json.loads(response)
     expect(page.locator("#decision")).to_contain_text("plain → rings")
     expect(page.locator("#signals")).not_to_contain_text("Rings")
     press(page,"Apply change")
