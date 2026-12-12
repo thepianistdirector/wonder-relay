@@ -105,3 +105,13 @@ test("either friend can hold the gate", () => {
     "WAA" + "ddddwwfs" + "S" + "aawafs" + "d".repeat(7) + "D".repeat(7);
   expect(play(chapter[0]!, reversed).completed).toBe(true);
 });
+
+test("both friends are needed to send the weight through the spring lane", () => {
+  const room = chapter[1]!;
+  expect(play(room, "WdfwdddsdddsfSDDwd").completed).toBe(false);
+  expect(play(room, "dfdddd").players[0]!.x).toBe(2);
+  expect(play(room, "dfde").crates[0]!.x).toBe(6);
+  const caught = play(room, "dfdfAF");
+  expect(caught.players[1]!.carrying).toBe("weight");
+  expect(play(room, "dfdfAFSFWDDddd").completed).toBe(true);
+});
