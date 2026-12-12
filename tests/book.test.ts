@@ -51,10 +51,12 @@ test("two identical layouts and credits have independent origins", () => {
   expect(() => addReply({ home: a, replies: [] }, reply)).toThrow();
   expect(() => readRelay("wr3~hold~bad~1.Tide")).toThrow();
 });
-test("legacy siblings stay readable by the original sender without inventing an origin", () => {
+test("plain and Rings replies keep version 2 without inventing an origin", () => {
   const old = readRelay(home);
   const far = "ssDDWWFSwwAASSAFWW" + "D".repeat(7) + "d".repeat(7);
   expect(encodeRelay(old, 2, "Fern", far, "rings")).toBe(one);
   expect(encodeRelay(old, 2, "Dune", far)).toBe(home + "~2.Dune");
+  expect(readRelay(one)[1]?.cue).toBe("rings");
+  expect(readRelay(home + "~2.Dune")[1]?.cue).toBeUndefined();
   expect(old[0]?.origin).toBeUndefined();
 });
