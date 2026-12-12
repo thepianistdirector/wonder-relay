@@ -183,18 +183,24 @@ export function draw(
     });
 
   // Draw after the bodies so the operator and the weight never hide the signal.
-  if (rings)
-    for (const p of room.pieces) {
-      if (p.kind !== "plate" && p.kind !== "gate") continue;
-      at(p.x, p.y, () => {
-        const active =
-          p.kind === "gate"
-            ? isGateOpen(s, p)
-            : s.activeChannels.includes(p.channel!);
-        const pattern = { A: [], B: [6, 3], C: [1, 3], D: [7, 3, 1, 3] };
-        const channel = p.channel ?? p.requiredChannels?.[0];
+  for (const p of room.pieces) {
+    if (p.kind !== "plate" && p.kind !== "gate") continue;
+    const channels = p.kind === "gate" ? p.requiredChannels! : [p.channel!];
+    if (!rings && channels.length === 1) continue;
+    at(p.x, p.y, () => {
+      const pattern = { A: [], B: [6, 3], C: [1, 3], D: [7, 3, 1, 3] };
+      const up = s.players.some(
+        (seat) => seat.x === p.x && seat.y === p.y && seat.facing === "up",
+      );
+      const width = 72 / channels.length;
+      channels.forEach((channel, i) => {
+        // Each required channel owns a segment of the rim, even while inactive.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-36 + width * i, -36, width, 72);
+        ctx.clip();
         ctx.lineCap = "butt";
-        ctx.setLineDash(channel ? pattern[channel] : []);
+        ctx.setLineDash(pattern[channel]);
         ctx.beginPath();
         ctx.roundRect(-32, -32, 64, 64, 14);
         ctx.strokeStyle = ivory;
@@ -203,22 +209,18 @@ export function draw(
         ctx.strokeStyle = ink;
         ctx.lineWidth = 4;
         ctx.stroke();
-        ctx.setLineDash([]);
-        const badgeY = s.players.some(
-          (seat) => seat.x === p.x && seat.y === p.y && seat.facing === "up",
-        )
-          ? 27
-          : -28;
-        box(-22, badgeY - 7, 44, 15, 5, ink);
-        text(
-          (p.channel ?? p.requiredChannels!.join("")) + (active ? " ✓" : " –"),
-          0,
-          badgeY,
-          13,
-          ivory,
-        );
+        ctx.restore();
       });
-    }
+      channels.forEach((channel, i) => {
+        const w = channels.length === 1 ? 44 : 33;
+        const x = channels.length === 1 ? 0 : i % 2 ? 17 : -17;
+        const y = (up ? 27 : -28) * (i < 2 ? 1 : -1);
+        const active = s.activeChannels.includes(channel);
+        box(x - w / 2, y - 7, w, 15, 5, ink);
+        text(channel + (active ? " ✓" : " –"), x, y, 13, ivory);
+      });
+    });
+  }
   // Paint facing above the occupied tile, with a light edge against dark marks.
   for (const p of s.players)
     at(p.x, p.y, () => {
