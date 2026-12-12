@@ -52,6 +52,11 @@
           </p>
           <fieldset>
             <legend>Ask another editor</legend>
+            <button id="working">Save working copy</button>
+            <p>
+              Keep this copy private. It includes the parent chain and
+              nicknames. Resume later to review a response.
+            </p>
             <label
               ><input type="checkbox" id="include" /> Include parent nicknames
               in JSON</label
@@ -118,6 +123,18 @@
               accept=".relay"
           /></label>
           <p id="error" role="alert"></p>
+        </details>
+        <details id="resume-panel">
+          <summary>Resume a remix</summary>
+          <label
+            >Choose your working copy<input
+              type="file"
+              accept=".workshop"
+              id="resume"
+          /></label>
+          <p role="status" id="restore-note"></p>
+          <button hidden id="restore-draft">Resume editing</button>
+          <button hidden id="keep-board">Keep this board</button>
         </details>
         <details id="book">
           <summary>Our reply book</summary>

@@ -72,3 +72,11 @@ A second send in one tab failed to recognize its reply. Two unrelated pairs usin
 Two unrelated version 2 books with identical home text previously combined their replies. Opening a second legacy book now requires a fresh tab. Standalone recovery works in either order. Legacy replies retain version 2. The earliest reader accepts plain replies only. A Rings chapter needs a Rings-capable reader. Automatic matching is limited to version 3.
 
 A return opened while the first book was being verified previously disappeared on save. Matching version 3 replies now join the verified book without restarting play. Run `python3 scripts/check_arrival.py` against the preview to inspect the downloaded book in both arrival orders, including unrelated and legacy controls.
+
+### Resume a review after closing the editor
+
+The first Chromium check timed out waiting for Save working copy. The private working copy now recovers the exact proposal revision and parent chain. The separate exported brief still omits nicknames by default. A fresh profile rejected a damaged save, cancelled a preview, restored the draft and accepted the local CLI response. Another edit invalidated the proposal. A fresh win retained both credits. The checksum is a corruption check only.
+
+Restoring a second working copy while the first editor was open exported parent credits without a new opt-in. Replacement now clears the checkbox, text and pending decision. Resetting a play attempt preserves a pending restore preview. Test exports retain their own origin and revision.
+
+A delayed relay could replace a restored draft or dismiss its preview. Selecting a private copy now retires the older file read immediately. Chromium resolved it before and after acceptance and checked that the newer choice remained intact.

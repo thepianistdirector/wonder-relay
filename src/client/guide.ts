@@ -1,3 +1,4 @@
+import { workingCopy } from "../packages/workshop";
 import { brief, markdown, names, operate, preview } from "../author/guide";
 import type { Design, Leg } from "../packages/relay";
 
@@ -74,23 +75,34 @@ export function createGuide(root: HTMLElement, apply: (d: Design) => void) {
     clear("Kept your edit.");
   };
   select("md").onclick = () => download("BRIEF.md", markdown(current));
-  return (room: Design | null, legs: Leg[]) => {
+  return (room: Design | null, legs: Leg[], savedRevision?: string) => {
     root.hidden = !room;
     clear();
-    if (!room) {
-      root.removeAttribute("open");
+    if (!room || savedRevision !== undefined) {
       include.checked = false;
       input.value = "";
+    }
+    if (!room) {
+      root.removeAttribute("open");
       return;
     }
     // History snapshots are immutable. Only a return from test keeps both references.
     const revision =
-      room === lastRoom && legs === lastParents
+      savedRevision ??
+      (room === lastRoom && legs === lastParents
         ? current.revision
-        : Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+        : Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"));
     lastRoom = room;
     lastParents = legs;
     current = brief(revision, room, legs);
+    select("working").onclick = async () => {
+      try {
+        const data = await workingCopy({ revision, room, legs });
+        download("draft.workshop", data);
+      } catch {
+        clear("Could not save. Use HTTPS or localhost with Web Crypto.");
+      }
+    };
     select("json").onclick = () =>
       download(
         "draft.room.json",

@@ -46,7 +46,7 @@ function design({ slot, cue }: Record<string, unknown>): Design {
     throw Error("Choose a known plate and cue.");
   return { slot, cue };
 }
-function parse(raw: unknown): Brief {
+export function parseBrief(raw: unknown): Brief {
   const d = fields(raw, [
     "format",
     "revision",
@@ -116,7 +116,7 @@ function cost(slot: number) {
 }
 
 export function operate(name: string, raw: unknown) {
-  const { room, parent, revision, lineage } = parse(raw);
+  const { room, parent, revision, lineage } = parseBrief(raw);
   switch (name) {
     case "accessibility.check":
       return {

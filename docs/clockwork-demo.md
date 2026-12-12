@@ -47,8 +47,16 @@ Run `python3 scripts/check_cues.py` against the preview for a two-seat touch che
 
 Open **Check my remix** in the editor. **Suggest locally** searches with the game engine on this device. It compares the shortest approaches to the first pickup with each seat holding the plate, preferring the lower worst-case cost. A manual change of position takes priority. The search suggests a persistent border when a weight could hide the mark. It cannot judge a player's needs or certify a win. No model download, remote inference, account or network call is involved.
 
-For help outside the game, download **Room JSON** and **Brief Markdown**. The editable room is a constrained variation of the built-in Threshold. Parent nicknames are optional and excluded by default. Send only the files you choose. Keep the draft open. The other editor can return the example JSON change in the brief with the slot or cue adjusted. A proposal cannot change the rule or the credits.
+For help outside the game, download **Room JSON** and **Brief Markdown**. The editable room is a constrained variation of the built-in Threshold. Parent nicknames are optional and excluded by default. Send only the files you choose. Keep the draft open or save a private working copy. The other editor can return the example JSON change in the brief with the slot or cue adjusted. A proposal cannot change the rule or the credits.
 
-Paste the response and choose **Preview proposal**. Try changing `"hold"` to `"solo"`. Expect a refusal with your work intact. Change a socket manually, then try the old proposal again. A stale revision requires a new export even after undo. Compare the suggested changes, discard or apply, undo if needed and win the new room before sending it. Only the pair can apply a proposal. Closing the tab loses the working session.
+Paste the response and choose **Preview proposal**. Try changing `"hold"` to `"solo"`. Expect a refusal with your work intact. Change a socket manually, then try the old proposal again. A stale revision requires a new export even after undo. Compare the suggested changes, discard or apply, undo if needed and win the new room before sending it. Only the pair can apply a proposal. Closing the tab loses unsaved work.
+
+### When the other editor needs more time
+
+Use **Save working copy** in the guide at the same revision as the exported Room JSON. Keep the `.workshop` file private. It contains the current design, revision and credited parent chain, including marker choices. It excludes moves, undos, the proposed response and your new nickname. Only the separate author brief omits prior nicknames by default.
+
+After closing the tab, choose **Resume a remix** on the same build, check the preview and choose **Keep this board** to cancel or **Resume editing** to replace it. A reply for that revision still works. Making another edit retires the revision. Save and export again before seeking another suggestion. The checksum detects damage, not authorship. Anyone can create a working copy. Opening one gives no proof of play. A fresh win is required to send.
+
+Run `npm run build:author` and `python3 scripts/check_resume.py` against the built preview. The script closes the original profile, runs the local command with the anonymous export, rejects a broken save and previews the proposed marker in a clean editor. A subsequent manual edit invalidates the old suggestion. Undo, test and check the parent credit on the new relay.
 
 Run `npm run build:author` for the [local tools](author-tools.md), then `python3 scripts/check_guide.py` against the preview to reproduce rejection, recovery, a new win and the recording-free reply.

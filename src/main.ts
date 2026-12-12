@@ -1,3 +1,4 @@
+import { resume } from "./client/resume";
 import { createBook } from "./client/book";
 import "./client/clockwork.css";
 import { describeBoard, tapControls } from "./client/cues";
@@ -92,9 +93,30 @@ const updateGuide = createGuide(el("guide"), (next) => {
   begin();
   label("note", "Change applied. Undo to go back.");
 });
-function begin() {
+// A later working-copy selection takes precedence even during its preview.
+const clearResume = resume(
+  () => {
+    selection++;
+  },
+  ({ revision, room, legs: parents }) => {
+    window.history.replaceState(null, "", location.pathname);
+    legs = parents;
+    activeFragment = "";
+    index = 0;
+    isReturn = false;
+    mode = "edit";
+    history = createHistory(room);
+    begin(revision);
+    label(
+      "note",
+      "Draft restored. Preview a response or test your room together.",
+    );
+  },
+);
+function begin(revision?: string, resetting = false) {
   selection++;
-  updateGuide(mode === "edit" ? history.present : null, legs);
+  if (!resetting) clearResume();
+  updateGuide(mode === "edit" ? history.present : null, legs, revision);
   clearInterval(timer);
   timer = undefined;
   state = startRoom(
@@ -386,7 +408,7 @@ function render() {
 }
 function reset() {
   if (mode === "edit") return;
-  begin();
+  begin(undefined, true);
   label("note", "Room reset. Earlier rooms are safe.");
 }
 el("reset").onclick = reset;
@@ -467,7 +489,8 @@ picker.onchange = async () => {
   if (!file) return;
   const current = ++selection;
   const fragment = location.hash;
-  const stillSelected = () => current === selection && fragment === location.hash;
+  const stillSelected = () =>
+    current === selection && fragment === location.hash;
   if (file.size > 1500) {
     label("error", "File too large. Your current board is safe.");
     return;
