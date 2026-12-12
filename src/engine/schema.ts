@@ -48,6 +48,7 @@ export interface RoomDefinition {
   pieces: RoomPiece[];
   // A player can enter this launch spring after a crate powers its plate.
   crossing?: GridPoint & { channel: ChannelId };
+  holdOnLift?: ChannelId;
 }
 
 export interface RoomValidationError {
@@ -384,6 +385,10 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
 
   const hasPlate = (channel: unknown): channel is ChannelId =>
     typeof channel === "string" && pieces.some((p) => p.kind === "plate" && p.channel === channel);
+  const hold = input.holdOnLift;
+  if (hold !== undefined && !hasPlate(hold)) {
+    errors.push({ code: "INVALID_HOLD", path: "$.holdOnLift", message: "Choose a plate for the partner to hold" });
+  }
   const crossing = input.crossing;
   let launch: RoomDefinition["crossing"];
   if (crossing !== undefined) {
@@ -410,6 +415,7 @@ export function validateRoomDefinition(input: unknown): RoomValidationResult {
       width,
       height,
       spawns,
+      ...(hasPlate(hold) && { holdOnLift: hold }),
       ...(launch && { crossing: launch }),
       exit,
       pieces,

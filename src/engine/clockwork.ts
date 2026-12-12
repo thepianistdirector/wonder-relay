@@ -67,6 +67,17 @@ function interact(s: SimState, seat: number, key: string) {
   } else if (key === "f") {
     const box = s.crates.find((c) => c.carriedBy === null && same(c, front));
     if (box) {
+      const { holdOnLift }: ClockworkRoom = s.room;
+      if (
+        holdOnLift &&
+        !s.room.pieces.some(
+          (tile) =>
+            tile.kind === "plate" &&
+            tile.channel === holdOnLift &&
+            s.players.some((other) => other.seat !== seat && same(other, tile)),
+        )
+      )
+        return;
       // A stalled spring releases its load only on the launch side.
       const spring = s.room.pieces.find(
         (tile) => tile.kind === "spring" && same(tile, box),

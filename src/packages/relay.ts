@@ -1,51 +1,57 @@
 import { threshold } from "../content/clockwork";
 import { play } from "../engine/clockwork";
 
+// Player data has no trace field. Version 2 selects a closed set of authored
+// boards whose solvability is tested for both seats, not arbitrary geometry.
 export interface Leg {
   slot: number;
   by: string;
-  run: string;
 }
 export const maxTurns = 300;
 export const maxLegs = 4;
+export const rule = "hold";
 
-// Only references built-in boards. No arbitrary level data, filenames or asset URLs.
 export function readRelay(code: string): Leg[] {
   if (code.length > 1500) throw Error("This relay is too long.");
-  const [version, ...parts] = code.split("~");
-  if (version !== "wr1") throw Error("Unsupported relay version.");
+  const [version, promise, ...parts] = code.split("~");
+  if (version === "wr1")
+    throw Error("This older file contains moves. Ask for a new relay.");
+  if (version !== "wr2") throw Error("Unsupported relay version.");
+  if (promise !== rule) throw Error("This chapter needs the shared gate rule.");
   if (!parts.length || parts.length > maxLegs)
     throw Error("Expected one to four chapters.");
   let previous = 0;
   return parts.map((part) => {
-    const match = /^([012])\.([A-Za-z0-9_-]{1,16})\.([wasdfeWASDFE]+)$/.exec(
-      part,
-    );
-    if (!match) throw Error("Invalid plate, credit or recording.");
-    const slot = Number(match[1]),
-      by = match[2]!,
-      run = match[3]!;
+    const match = /^([012])\.([A-Za-z0-9_-]{1,16})$/.exec(part);
+    if (!match) throw Error("Invalid plate or pair credit.");
+    const slot = Number(match[1]);
     if (slot === previous) throw Error("Choose a different plate location.");
-    if (run.length > maxTurns || !play(threshold(slot), run).completed)
-      throw Error("The recorded route does not finish this room.");
     previous = slot;
-    return { slot, by, run };
+    return { slot, by: match[2]! };
   });
 }
+
 export function encodeRelay(
   parents: Leg[],
   slot: number,
   by: string,
   run: string,
 ) {
-  if (!/^[A-Za-z0-9_-]{1,16}$/.test(by))
+  const chain = [...parents, { slot, by }];
+  if (chain.some((p) => !/^[A-Za-z0-9_-]{1,16}$/.test(p.by)))
     throw Error("Use 1–16 letters, digits, dashes or underscores.");
   const code = [
-    "wr1",
-    ...[...parents, { slot, by, run }].map((p) =>
-      [p.slot, p.by, p.run].join("."),
-    ),
+    "wr2",
+    rule,
+    ...chain.map((p) => [p.slot, p.by].join(".")),
   ].join("~");
   readRelay(code);
+  if (
+    !/^[wasdfeWASDFE]+$/.test(run) ||
+    run.length > maxTurns ||
+    !play(threshold(slot), run).completed ||
+    play(threshold(slot), run.slice(0, -1)).completed
+  )
+    throw Error("Finish this version together before passing it on.");
   return code;
 }

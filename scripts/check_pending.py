@@ -1,6 +1,6 @@
 """Resolve overlapping local files in a controlled order."""
 import os
-from check_handoff import sync_playwright, which, URL, expect, NORTH, SOUTH
+from check_handoff import sync_playwright, which, URL, expect
 
 
 def delay_reads(page):
@@ -34,8 +34,8 @@ def check(browser):
     page = browser.new_page()
     page.goto(URL)
     delay_reads(page)
-    old = "wr1~1.Tide." + SOUTH
-    new = old + "~0.Dune." + NORTH
+    old = "wr2~hold~1.Tide"
+    new = old + "~0.Dune"
     choose_file(page, "old.relay", old)
     page.goto(URL + "/#" + new)
     expect(page.locator("#credit")).to_contain_text("Dune")

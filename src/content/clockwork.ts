@@ -39,15 +39,12 @@ const first: RoomDefinition = {
   ],
 };
 export const sockets = [2, 4, 5];
-export function threshold(slot: number): RoomDefinition {
+export function threshold(slot: number): ClockworkRoom {
   const result = movePiece({ room: first }, "pad", 1, sockets[slot]!);
   if (!result.ok) throw Error("Unknown plate position.");
-  return { ...result.doc.room, id: "threshold-" + slot };
+  return { ...result.doc.room, id: "threshold-" + slot, holdOnLift: "A" };
 }
-export interface ClockworkRoom extends RoomDefinition {
-  // Players wait for the receiver to secure the weight before crossing.
-  crossing?: { x: number; y: number; channel: ChannelId };
-}
+export type ClockworkRoom = RoomDefinition;
 export const chapter: ClockworkRoom[] = [
   threshold(0),
   {

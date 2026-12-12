@@ -59,7 +59,7 @@ test("the old route fails and the next pair can solve a changed route", () => {
     expect(play(room, win(0)).completed).toBe(false);
     const code = encodeRelay([], slot, "Moss", win(slot));
     const imported = readRelay(code);
-    expect(imported).toEqual([{ slot, by: "Moss", run: win(slot) }]);
+    expect(imported).toEqual([{ slot, by: "Moss" }]);
     expect(play(threshold(imported[0]!.slot), win(slot)).completed).toBe(true);
     const next = readRelay(encodeRelay(imported, 0, "Fern", win(0)));
     expect(next.map((x) => x.by)).toEqual(["Moss", "Fern"]);
@@ -70,7 +70,7 @@ test("reject unsupported, oversized, missing and unsolved chapters", () => {
   for (const bad of [
     "x".repeat(5000),
     "garbage",
-    code.replace("wr1", "wr9"),
+    code.replace("wr2", "wr9"),
     code.replace("Moss", "<tag>"),
     code.replace("1.Moss", "9.Moss"),
     code.slice(0, -5),
@@ -94,19 +94,11 @@ test("a trapped carrier can recover, and a toss stops at masonry", () => {
 });
 
 test("a subsequent author cannot smuggle in a fifth chapter", () => {
-  const four = readRelay(
-    "wr1~1.A." +
-      win(1) +
-      "~2.B." +
-      win(2) +
-      "~0.C." +
-      win(0) +
-      "~1.D." +
-      win(1),
-  );
+  const four = readRelay("wr2~hold~1.A~2.B~0.C~1.D");
   expect(() => encodeRelay(four, 0, "E", win(0))).toThrow(/four/);
   expect(() => encodeRelay([], 1, "A~2.Fake.", win(1))).toThrow();
-  expect(() => readRelay("wr1~1.A." + "w".repeat(301))).toThrow();
+  expect(() => encodeRelay([], 1, "A", "w".repeat(301))).toThrow();
+  expect(() => readRelay("wr1~1.A." + win(1))).toThrow(/older/);
 });
 test("either friend can hold the gate", () => {
   const reversed =
