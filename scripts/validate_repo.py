@@ -152,9 +152,15 @@ def validate_plan(data: dict[str, Any], errors: list[str]) -> None:
         if not task or task in task_ids:
             errors.append(f"Missing or duplicate Tanduna ID: {task}")
         task_ids.add(task)
+    replaced_ids: set[str] = set()
     for q in data.get("replaced", []):
-        if q.get("id") in quests or q.get("replaced_by") not in quests:
-            errors.append(f"Invalid replacement for {q.get('id')}")
+        qid = q.get("id")
+        if not isinstance(qid, str) or not qid.strip() or qid in replaced_ids:
+            errors.append("Missing or duplicate replacement quest ID")
+            continue
+        replaced_ids.add(qid)
+        if qid in quests or q.get("replaced_by") not in quests:
+            errors.append(f"Invalid replacement for {qid}")
 
 
 def validate_license(errors: list[str]) -> None:

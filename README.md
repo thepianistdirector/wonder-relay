@@ -16,19 +16,19 @@ Wonder Relay is a browser game in development for two to four friends. The [main
 
 ## Play the demonstration
 
-On a cloud development machine with Node 22, start in an empty directory. Give both pairs the same tested revision (`5b8df898`).
+On a cloud development machine with Node 22, start in an empty directory. Give both pairs the same tested revision (`5634ad80`).
 
 ```sh
 git init wonder-relay
 cd wonder-relay
 git remote add origin https://github.com/thepianistdirector/wonder-relay.git
-git fetch --depth=1 origin 5b8df89862332a67861d6b569421eefac8b180fa
+git fetch --depth=1 origin 5634ad809f5098b8cbc5f4e32065129ad4e3d7d7
 git switch --detach FETCH_HEAD
 npm ci
 npm run dev
 ```
 
-Open the Vite URL. One friend moves with WASD and handles the crate with F. The other uses the arrows and K. E and L toss or flip. Take turns tapping. Try stepping onto ● A while a partner approaches the crate. Let go too soon, then step back. R resets this room. For a walkthrough, open the [Clockwork guide](https://github.com/thepianistdirector/wonder-relay/blob/5b8df89862332a67861d6b569421eefac8b180fa/docs/clockwork-demo.md).
+Open the Vite URL. One friend moves with WASD and handles the crate with F. The other uses the arrows and K. E and L toss or flip. Take turns tapping. Try stepping onto ● A while a partner approaches the crate. Let go too soon, then step back. R resets this room. For a walkthrough, open the [Clockwork guide](https://github.com/thepianistdirector/wonder-relay/blob/5634ad809f5098b8cbc5f4e32065129ad4e3d7d7/docs/clockwork-demo.md).
 
 ## The first ten minutes we want
 
@@ -44,7 +44,7 @@ The demo has three fixed plate positions, four changes per chain, 300 turns betw
 
 ## Bring your own tools
 
-Ask the local guide to check a route to pickup or suggest a clearer marker. Review, discard or correct it. Share selected JSON and Markdown offline, keep your private working copy and resume later. The [author tools](https://github.com/thepianistdirector/wonder-relay/blob/5b8df89862332a67861d6b569421eefac8b180fa/docs/author-tools.md) expose the same four operations through TypeScript, CLI, loopback HTTP and optional MCP. No hosted inference or paid account is required.
+Ask the local guide to check a route to pickup or suggest a clearer marker. Review, discard or correct it. Share selected JSON and Markdown offline, keep your private working copy and resume later. The [author tools](https://github.com/thepianistdirector/wonder-relay/blob/5634ad809f5098b8cbc5f4e32065129ad4e3d7d7/docs/author-tools.md) expose the same four operations through TypeScript, CLI, loopback HTTP and optional MCP. No hosted inference or paid account is required.
 
 ## Try the room checker on main
 
