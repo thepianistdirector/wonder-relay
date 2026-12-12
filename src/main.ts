@@ -1,3 +1,4 @@
+import { createBook } from "./client/book";
 import "./client/clockwork.css";
 import { describeBoard, tapControls } from "./client/cues";
 import { createGuide } from "./client/guide";
@@ -55,7 +56,7 @@ let mode: "chapter" | "received" | "edit" | "test" = "chapter";
 let state = createInitialState(chapter[0]!, 2);
 let run = "";
 let alias = "Moss";
-let lastSent = "";
+const book = createBook((code) => openRelay(code));
 let isReturn = false;
 let timer: number | undefined;
 const original = (): Design => ({
@@ -123,7 +124,7 @@ function share() {
           run,
           history.present.cue,
         );
-        lastSent = code;
+        book.sent(code);
         const link = new URL(location.href);
         link.search = "";
         link.hash = code;
@@ -439,7 +440,7 @@ function openRelay(raw: string, fromFile = false) {
       !fromFile && raw.includes("#") ? raw.slice(raw.indexOf("#") + 1) : raw;
     const checked = readRelay(code);
     window.history.replaceState(null, "", location.pathname + "#" + code);
-    isReturn = !!lastSent && code.startsWith(lastSent + "~");
+    isReturn = book.receive(code);
     legs = checked;
     alias = "Fern";
     (el("incoming") as HTMLInputElement).value = "";

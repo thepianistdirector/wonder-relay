@@ -119,6 +119,18 @@
           /></label>
           <p id="error" role="alert"></p>
         </details>
+        <details id="book">
+          <summary>Our reply book</summary>
+          <p>
+            Keep your sent room and up to eight replies here. The book includes
+            all their nicknames. Send only the relay file to friends.
+          </p>
+          <label>Restore a book<input type="file" accept=".book" /></label>
+          <button id="save-book" disabled>Save our book</button>
+          <p role="status"></p>
+          <p>Opening a chapter replaces the current board and unsaved edits.</p>
+          <nav aria-label="Chapters in this book"></nav>
+        </details>
         <div id="credit"></div>
       </aside>
     </main>

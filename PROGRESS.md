@@ -40,3 +40,7 @@ An on-device search compares pickup cost for both seat assignments. JSON and Mar
 ## Interoperable author operations · draft
 
 CLI, loopback HTTP and an MCP stdio server reuse the browser's planner. The official SDK client exercised four read-only operations. Chromium exported a selective JSON brief, previewed a real CLI reply and compared it with the offline Markdown sample and local suggestion. Individual vendor clients and remote inference remain untested.
+
+### Keep two replies when the first tab closes
+
+A local reply book retains one sent room and up to eight distinct replies. Its checksum covers only the version and playable codes. Moves stay out of both exports. The first book check failed to import the missing codec. The new tests reject foreign ancestry, duplicate replies, extra fields and corruption. Chromium on successive loopback origins shut down the source, opened the saved room, returned two different branches, restored the book and rejected a damaged copy with the in-progress state intact. See [the rehearsal](docs/clockwork-demo.md#come-home-after-the-tab-closes). This draft supplies partial M8 evidence only.

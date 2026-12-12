@@ -320,3 +320,13 @@ input {
 #decision {
   font-weight: bold;
 }
+#book {
+  margin-top: 16px;
+}
+#book button {
+  margin: 4px 4px 4px 0;
+  overflow-wrap: anywhere;
+}
+#book p {
+  font-size: 14px;
+}

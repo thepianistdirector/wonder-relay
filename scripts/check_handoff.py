@@ -84,7 +84,7 @@ def run(browser):
         receiver = browser.new_page()
         receiver.goto(URL)
         receiver.locator("#import summary").press("Enter")
-        upload = receiver.locator('input[type="file"]')
+        upload = receiver.locator('#import input[type="file"]')
         upload.set_input_files({"name": "large.relay", "mimeType": "text/plain", "buffer": b"x"*1501})
         expect(receiver.locator("#error")).to_contain_text("too large")
         assert fingerprint(receiver) == start
