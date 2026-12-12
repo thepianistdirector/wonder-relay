@@ -16,13 +16,13 @@ Wonder Relay is a browser puzzle game in development for two to four friends. Th
 
 ## Play the demonstration
 
-On a cloud development machine with Node 22, start in an empty directory. Give both pairs the same tested revision (`5b8df898`).
+On a cloud development machine with Node 22, start in an empty directory. Give both pairs the same tested revision (`5634ad80`).
 
 ```sh
 git init wonder-relay
 cd wonder-relay
 git remote add origin https://github.com/thepianistdirector/wonder-relay.git
-git fetch --depth=1 origin 5b8df89862332a67861d6b569421eefac8b180fa
+git fetch --depth=1 origin 5634ad809f5098b8cbc5f4e32065129ad4e3d7d7
 git switch --detach FETCH_HEAD
 npm ci
 npm run dev

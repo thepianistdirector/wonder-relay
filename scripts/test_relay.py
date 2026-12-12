@@ -40,3 +40,14 @@ class RelayPlanTest(unittest.TestCase):
         errors = []
         validate_quests(self.data, errors)
         self.assertIn("Missing or duplicate demo key: W2", errors)
+
+    def test_replacement_ids_are_independent_of_task_ids(self):
+        first, second = self.data["replaced"][:2]
+        self.assertNotEqual(first["tanduna_task_id"], second["tanduna_task_id"])
+        self.assertNotEqual(first["replaced_by"], second["replaced_by"])
+        for bad in (first["id"], "", "   ", None):
+            with self.subTest(bad=bad):
+                second["id"] = bad
+                errors = []
+                validate_quests(self.data, errors)
+                self.assertIn("Missing or duplicate replacement quest ID", errors)

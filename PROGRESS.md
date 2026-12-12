@@ -22,9 +22,13 @@
 
 The earlier plan contained 54 scheduled entries and three later ideas. The December 11 contract snapshot preserves its own revision hashes. The live revisions have since advanced to 4 for WR-Q04, Q08 and Q22 and to 3 for Q66, Q67, Q68, Q75, Q83 and Q87. Check the [live board](https://tanduna.com/projects/wonder-relay/quests) before starting. The three existing claims correspond to #19, #20 and #22. All three remain open.
 
-A test reproduced duplicate demo keys even with consistent quest assignments. The validator now rejects that ambiguity. Keep the historical runs below separate from the new handoff. Use [the tested build](https://github.com/thepianistdirector/wonder-relay/blob/5b8df89862332a67861d6b569421eefac8b180fa/docs/clockwork-demo.md) for player files.
+A test reproduced duplicate demo keys even with consistent quest assignments. The validator now rejects that ambiguity. Keep the historical runs below separate from the new handoff. Use [the tested build](https://github.com/thepianistdirector/wonder-relay/blob/5634ad809f5098b8cbc5f4e32065129ad4e3d7d7/docs/clockwork-demo.md) for player files.
 
 The [contributor guide](CONTRIBUTING.md) now names eligible reviewer families for each builder and identifies the proposed effort declarations. Current eligibility depends on the target branch. The linked player revision above replaces the earlier quickstart pin. Historical captures retain their source commits.
+
+The player quickstart now uses `5634ad80`. It passed 66 TypeScript tests and 16 scripted Chromium scenarios. A stationary crate cannot cross a blocked return spring, and a matching reply stays in the saved book even if it arrives during restore. Older version 2 readers need a plain chain unless they support Rings.
+
+The plan validator now checks historical quest IDs independently of Tanduna task IDs. A duplicated ID previously hid a lost replacement while the record count stayed the same.
 
 ## Submitted work · December 12
 
