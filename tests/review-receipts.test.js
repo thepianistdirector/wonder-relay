@@ -295,11 +295,14 @@ const writer = new AsyncFunction("github", "context", "core", "process", "requir
 
 test("trusted selectors find a PR with empty run metadata and its stacked children", async () => {
   const github = {
-    rest: { pulls: {} },
+    rest: {
+      pulls: {},
+      repos: { getBranch: async () => ({ data: { commit: { sha: base } } }) },
+    },
     paginate: async () => [
       issue,
-      { ...issue, number: 30, head: { sha: base }, base: { sha: head } },
-      { number: 31, head: { sha: base }, base: { sha: base } },
+      { ...issue, number: 30, head: { sha: base }, base: { sha: head, ref: "parent" } },
+      { number: 31, head: { sha: base }, base: { sha: base, ref: "other" } },
     ],
   };
   const ctx = {
@@ -318,8 +321,26 @@ test("trusted selectors find a PR with empty run metadata and its stacked childr
   );
 });
 
+function deletionPage(nodes = [], next = null) {
+  return {
+    repository: {
+      pullRequest: {
+        timelineItems: { nodes, pageInfo: { hasNextPage: next !== null, endCursor: next } },
+      },
+    },
+  };
+}
+const deleted = {
+  createdAt: "2026-01-01T00:05:00Z",
+  deletedCommentAuthor: { login: owner.login },
+};
 async function simulate({
   records = votes,
+  comments = records.map(comment),
+  eventData = {},
+  history = [],
+  timeline = async () => deletionPage(),
+  targetSha = base,
   event = "workflow_run",
   wrongBase = false,
   drift = false,
@@ -332,6 +353,7 @@ async function simulate({
     failed = [];
   let reads = 0;
   const github = {
+    graphql: timeline,
     rest: {
       pulls: {
         get: async () => ({
@@ -341,8 +363,9 @@ async function simulate({
       },
       issues: { listComments: async () => {} },
       repos: {
+        listCommitStatusesForRef: "statuses",
         getBranch: async ({ branch }) => ({
-          data: { commit: { sha: branch === "main" ? sha("8") : base } },
+          data: { commit: { sha: branch === "main" ? sha("8") : targetSha } },
         }),
         getContent: async ({ ref }) => {
           refs.push(ref);
@@ -367,7 +390,11 @@ async function simulate({
       },
     },
     paginate: async (path) =>
-      path === github.rest.issues.listComments ? records.map(comment) : [issue],
+      path === "statuses"
+        ? history
+        : path === github.rest.issues.listComments
+          ? comments
+          : [issue],
   };
   const context = {
     eventName: event,
@@ -377,6 +404,7 @@ async function simulate({
     ref: wrongRef ? "refs/heads/feature" : "refs/heads/main",
     payload: {
       issue: { number: 29, pull_request: {} },
+      ...eventData,
       repository: { full_name: root, owner, default_branch: "main" },
     },
   };
@@ -391,7 +419,7 @@ async function simulate({
     { env: { PR_NUMBER: "29" } },
     (path) => files[path],
   );
-  expect(refs).toEqual([base]);
+  expect(refs).toEqual([targetSha]);
   expect(statuses).toHaveLength(1);
   expect(statuses.every((s) => s.sha === head && s.context === "review-bound")).toBe(true);
   expect(failed.length).toBe(statuses.at(-1).state === "failure" ? 1 : 0);
@@ -559,10 +587,12 @@ function batch(corrected = false) {
 async function exercise(b) {
   const statuses = [];
   const github = {
+    graphql: b.timeline ?? (async () => deletionPage()),
     rest: {
       pulls: { get: async () => ({ data: b.pr }), list: "open" },
       issues: { listComments: "comments" },
       repos: {
+        listCommitStatusesForRef: "statuses",
         getContent: async () => ({
           data: { content: Buffer.from(JSON.stringify(b.target)).toString("base64") },
         }),
@@ -582,7 +612,8 @@ async function exercise(b) {
         },
       },
     },
-    paginate: async (key) => (key === "open" ? b.open : b.comments()),
+    paginate: async (key) =>
+      key === "statuses" ? (b.statuses ?? []) : key === "open" ? b.open : b.comments(),
   };
   const context = {
     eventName: "issue_comment",
@@ -621,6 +652,7 @@ async function exercise(b) {
   }
 
   expect(statuses).toHaveLength(1);
+  b.lastStatus = statuses[0];
   return statuses[0].state;
 }
 test.each([false, true])(
@@ -726,4 +758,147 @@ test("correction requires the reviewed single parent, every finding, observation
     change(b);
     expect(await exercise(b), String(change)).toBe("failure");
   }
+});
+
+const withdrawal = comment({ ...votes[0], verdict: "REJECT" }, 2);
+const erased = { ...withdrawal, body: "Removed marker", updated_at: "2026-01-01T00:05:00Z" };
+const persisted = (status) => ({ ...status, creator: { login: "github-actions[bot]" } });
+
+test("F1 deleted withdrawal cannot revive the ordinary approvals on a later CI event", async () => {
+  const blocked = await simulate({ comments: [...votes.map(comment), withdrawal] });
+  expect(blocked.state).toBe("failure");
+  const history = [persisted(blocked)];
+  expect((await simulate({ history })).state).toBe("failure");
+  // A genuine new vote with the original record intact still works.
+  expect(
+    (
+      await simulate({
+        history,
+        records: [...votes, { ...votes[0], verdict: "REJECT" }, votes[0]],
+      })
+    ).state,
+  ).toBe("success");
+});
+
+test("F1 removing the marker from a withdrawal cannot revive votes", async () => {
+  expect((await simulate({ comments: [...votes.map(comment), erased] })).state).toBe("failure");
+  expect(
+    (
+      await simulate({
+        comments: [...votes.map(comment), { ...erased, user: { id: 8, login: "other" } }],
+      })
+    ).state,
+  ).toBe("success");
+});
+test.each(["deleted", "edited"])(
+  "F1 %s owner receipt leaves a veto even if the first consumer already sees only approvals",
+  async (action) => {
+    const eventData =
+      action === "deleted"
+        ? { action, comment: withdrawal }
+        : { action, comment: erased, changes: { body: { from: withdrawal.body } } };
+    const blocked = await simulate({ event: "issue_comment", eventData });
+    expect(blocked.state).toBe("failure");
+    expect((await simulate({ history: [persisted(blocked)] })).state).toBe("failure");
+    expect(
+      (
+        await simulate({
+          event: "issue_comment",
+          eventData: {
+            ...eventData,
+            comment: { ...eventData.comment, user: { id: 9, login: "other" } },
+          },
+        })
+      ).state,
+    ).toBe("success");
+  },
+);
+
+test.each([false, true])(
+  "F1 missing withdrawal after an archived decision stays blocked (corrected %s)",
+  async (corrected) => {
+    const b = batch(corrected);
+    const revoked = { ...b.final, verdict: "REVOKED" };
+    b.rows.push(revoked);
+    expect(await exercise(b)).toBe("failure");
+    b.statuses = [persisted(b.lastStatus)];
+    b.rows.pop();
+    expect(await exercise(b)).toBe("failure");
+  },
+);
+test("F1 the PR timeline catches an unobserved deleted withdrawal and fails closed on incomplete history", async () => {
+  const secondPage = async (query, vars) => {
+    if (!query.includes("COMMENT_DELETED_EVENT") || vars.number !== 29)
+      throw Error("wrong query");
+    return vars.after === "next" ? deletionPage([deleted]) : deletionPage([], "next");
+  };
+  expect((await simulate({ timeline: secondPage })).state).toBe("failure");
+  for (const timeline of [
+    async () => null,
+    async () => {
+      throw Error("unavailable");
+    },
+    async () => deletionPage([{ ...deleted, deletedCommentAuthor: null }]),
+  ])
+    expect((await simulate({ timeline })).state).toBe("failure");
+  expect(
+    (
+      await simulate({
+        timeline: async () =>
+          deletionPage([{ ...deleted, deletedCommentAuthor: { login: "other" } }]),
+      })
+    ).state,
+  ).toBe("success");
+  const b = batch(true);
+  b.timeline = async () => deletionPage([deleted]);
+  expect(await exercise(b)).toBe("failure");
+});
+
+test("F2 a stacked child with a stale cached base reaches live invalidation", async () => {
+  const moved = sha("d");
+  const context = {
+    repo: { owner: owner.login, repo: "wonder-relay" },
+    eventName: "workflow_run",
+    payload: { workflow_run: { head_sha: moved, pull_requests: [] } },
+  };
+  const github = {
+    rest: {
+      pulls: {},
+      repos: {
+        getBranch: async ({ branch }) => ({
+          data: { commit: { sha: branch === "stack" ? moved : base } },
+        }),
+      },
+    },
+    paginate: async () => [
+      issue,
+      { number: 30, head: { sha: sha("9") }, base: { ref: "unrelated", sha: base } },
+    ],
+  };
+  expect(await select(github, context)).toEqual([29]);
+  expect((await simulate({ targetSha: moved })).state).toBe("failure");
+  github.rest.repos.getBranch = async () => {
+    throw Error("cannot resolve branch");
+  };
+  expect(await select(github, context)).toContain(29);
+});
+
+test("F1 incomplete status history cannot approve, and old unrelated deletions do not veto fresh evidence", async () => {
+  expect((await simulate({ history: null })).state).toBe("failure");
+  expect(
+    (
+      await simulate({
+        timeline: async () => deletionPage([{ ...deleted, createdAt: "2025-12-31T23:00:00Z" }]),
+      })
+    ).state,
+  ).toBe("success");
+  const partial = await simulate({ records: [votes[0]] });
+  expect((await simulate({ history: [persisted(partial)] })).state).toBe("success");
+});
+
+test("F2 a permissionless notification also covers target pushes without a parent PR", () => {
+  const metadata = readFileSync(".github/workflows/review-metadata.yml", "utf8");
+  expect(metadata).toContain("  push:");
+  expect(metadata).toContain("permissions: {}");
+  expect(metadata).not.toMatch(/uses:|pull_request_target/);
 });
