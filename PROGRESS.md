@@ -28,3 +28,7 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 ## A reply without spoilers · draft
 
 In this branch the shared A plate must be held at pickup. The sender checks their win locally. The player file contains the rule, socket choices and pair credits. The handoff check moved the plate south and back to the original pair via a second change to Far south. The two scripted return runs ended at `e63109102396d478`. Recognition is local to the sending tab. No real pair, network session or release was tested.
+
+## Carry an accessible variation · draft
+
+The Rings cue survives transfer and undo/redo. A 390-pixel Chromium viewport completed the south variation using the separate tap pads. Checked the text description with the plate occupied. Human accessibility testing is pending.

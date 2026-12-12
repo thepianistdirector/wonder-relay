@@ -5,7 +5,11 @@ const ink = "#123c3d",
   ivory = "#fff4ce",
   coral = "#ff8064",
   amber = "#ffbc35";
-export function draw(ctx: CanvasRenderingContext2D, s: SimState) {
+export function draw(
+  ctx: CanvasRenderingContext2D,
+  s: SimState,
+  rings = false,
+) {
   const { room } = s;
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.lineCap = "round";
@@ -189,4 +193,34 @@ export function draw(ctx: CanvasRenderingContext2D, s: SimState) {
         crate();
       }
     });
+
+  // Draw after the bodies so the operator and the weight never hide the signal.
+  if (rings)
+    for (const p of room.pieces) {
+      if (p.kind !== "plate" && p.kind !== "gate") continue;
+      at(p.x, p.y, () => {
+        const active =
+          p.kind === "gate"
+            ? isGateOpen(s, p)
+            : s.activeChannels.includes(p.channel!);
+        ctx.setLineDash(active ? [] : [7, 5]);
+        ctx.beginPath();
+        ctx.roundRect(-32, -32, 64, 64, 14);
+        ctx.strokeStyle = ivory;
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        box(-22, -35, 44, 15, 5, ink);
+        text(
+          (p.channel ?? p.requiredChannels!.join("")) + (active ? " ✓" : " –"),
+          0,
+          -28,
+          13,
+          ivory,
+        );
+      });
+    }
 }

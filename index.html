@@ -38,10 +38,18 @@
         ></canvas>
         <pre id="board-text" class="sr"></pre>
         <div class="tools">
-          <span id="signals"></span
+          <span id="signals" role="status"></span
           ><button id="reset">Reset room <kbd>R</kbd></button
           ><button id="replay">Replay</button>
         </div>
+        <details id="tap">
+          <summary>Tap controls for both players</summary>
+        </details>
+        <details id="readout">
+          <summary>Read board positions</summary>
+          <p>Column, row from the top left. Both start at 1.</p>
+          <p id="description" aria-live="polite"></p>
+        </details>
       </section>
       <aside>
         <div class="eyebrow" id="mode"></div>
