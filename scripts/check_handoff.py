@@ -71,6 +71,7 @@ def run(browser):
     expect(first.locator("#app")).to_have_attribute("data-complete", "false")
     move(first, "r")
     finish(first, SOUTH)
+    first.locator("#actions input").fill("Moss")
     press(first, "Make relay link")
     link = first.locator("#actions input").input_value()
     with first.expect_download(timeout=3000) as transfer:

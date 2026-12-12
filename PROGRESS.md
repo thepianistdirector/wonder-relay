@@ -24,3 +24,7 @@ This branch combines the unmerged state and editor foundations from [#19](https:
 - **T5:** Authored 3-room starter adventure (`src/content/starter-adventure.ts`) and playable HTML5 Canvas client (`src/client/`).
 - **T6–T9:** Authoritative WebSocket co-op sync, constrained remix editor, portable share/replay packages, and basic accounts + hosted public gallery.
 - Publish project and quests to `tanduna.com` once MCP access is live (tracked in `BLOCKERS.md`).
+
+### Correct the local handoff
+
+The spring room accepted a route around both launchers. The lane now requires the receiving player to secure the weight before the sender crosses. A browser check found a prefilled credit. Senders now enter their own nickname. Same-tab fragment changes validate a new chapter and retain the board on an invalid link. The editor carries the WR-Q70 collision and wiring checks.

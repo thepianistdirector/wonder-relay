@@ -1,3 +1,4 @@
+import { createHistory } from "../../src/editor/history";
 import { test, expect } from "vitest";
 import { validateRoomDefinition, MAX_PIECES } from "../../src/engine/schema";
 import {
@@ -75,23 +76,85 @@ test("refusals explain what happened and preserve the draft", () => {
       })),
     },
   };
+  for (const [result, reason] of [
+    [placePiece(full, "wall", 2, 2), "Remove a piece before adding another."],
+    [
+      placePiece(doc, "crate", 3, 3),
+      "A solid piece already occupies this tile.",
+    ],
+    [
+      movePiece(doc, "wall-1", 3, 3),
+      "A solid piece already occupies this tile.",
+    ],
+    [
+      movePiece(doc, "pad", 8, 2),
+      "Piece 'pad' coordinates (8, 2) are out of bounds",
+    ],
+    [moveSpawn(doc, 0, 3, 2), "Spawn (3, 2) overlaps a wall"],
+    [moveSpawn(doc, -1, 1, 2), "Choose an existing spawn."],
+    [moveExit(doc, 3, 2), "Exit (3, 2) overlaps a wall"],
+    [
+      removePiece(doc, "pad"),
+      "Gate 'door' requires channel 'A', but no plate or switch emits 'A'",
+    ],
+    [
+      setChannel(doc, "pad", "B"),
+      "Gate 'door' requires channel 'A', but no plate or switch emits 'A'",
+    ],
+    [
+      setDirection(doc, "pad", "up"),
+      "This setting does not apply to that piece.",
+    ],
+    [movePiece(doc, "missing", 1, 1), "Choose a piece on the board."],
+  ] as const) {
+    expect(result).toEqual({ ok: false, reason });
+  }
+  expect(doc).toEqual(saved);
+});
+
+test("solids cannot replace starts or the exit in either edit direction", () => {
+  const saved = structuredClone(doc);
   for (const result of [
-    placePiece(full, "wall", 2, 2),
-    placePiece(doc, "crate", 3, 3),
-    movePiece(doc, "wall-1", 3, 3),
-    movePiece(doc, "pad", 8, 2),
-    moveSpawn(doc, 0, 3, 2),
-    moveSpawn(doc, -1, 1, 2),
-    moveExit(doc, 3, 2),
-    removePiece(doc, "pad"),
-    setChannel(doc, "pad", "B"),
-    setDirection(doc, "pad", "up"),
-    movePiece(doc, "missing", 1, 1),
+    placePiece(doc, "crate", 0, 0),
+    placePiece(doc, "gate", 0, 1, { requiredChannels: ["A"] }),
+    movePiece(doc, "door", 0, 0),
+    moveSpawn(doc, 0, 4, 3),
   ]) {
-    expect(result).toMatchObject({
+    expect(result).toEqual({
       ok: false,
-      reason: expect.stringMatching(/\S/),
+      reason: "Keep solid pieces off player spawns.",
+    });
+  }
+  for (const result of [
+    placePiece(doc, "crate", 7, 5),
+    placePiece(doc, "gate", 7, 5, { requiredChannels: ["A"] }),
+    moveExit(doc, 4, 3),
+  ]) {
+    expect(result).toEqual({
+      ok: false,
+      reason: "Keep solid pieces off the exit.",
     });
   }
   expect(doc).toEqual(saved);
+});
+
+test("a single channel edit cannot erase another requirement or disturb undo", () => {
+  const vault = structuredClone(doc);
+  vault.room.pieces.push({
+    id: "signal",
+    kind: "switch",
+    x: 5,
+    y: 1,
+    channel: "B",
+  });
+  vault.room.pieces.find((p) => p.id === "door")!.requiredChannels = ["A", "B"];
+  const saved = structuredClone(vault);
+  const history = createHistory(doc).push(vault);
+  expect(setChannel(history.present, "door", "A")).toEqual({
+    ok: false,
+    reason: "Choose a gate with a single channel.",
+  });
+  expect(history.present).toEqual(saved);
+  expect(history.undo().present).toEqual(doc);
+  expect(history.undo().redo().present).toEqual(saved);
 });

@@ -1,3 +1,4 @@
+import type { ClockworkRoom } from "../content/clockwork";
 import { createInitialState, isBlocked, type SimState } from "./state";
 import type { Direction, GridPoint, RoomDefinition, ChannelId } from "./schema";
 
@@ -28,6 +29,14 @@ function slide(s: SimState, p: GridPoint, d: Direction, distance: number) {
     if (isBlocked(s, next.x, next.y)) break;
     Object.assign(p, next);
     moved = true;
+    // A tossed weight lands on the first spring in its path.
+    if (
+      distance === 2 &&
+      s.room.pieces.some(
+        (piece) => piece.kind === "spring" && same(piece, next),
+      )
+    )
+      break;
   }
   return moved;
 }
@@ -37,6 +46,18 @@ function interact(s: SimState, seat: number, key: string) {
   const carried = s.crates.find((c) => c.carriedBy === seat);
   if (directions[key]) {
     p.facing = directions[key];
+    const { crossing }: ClockworkRoom = s.room;
+    if (
+      crossing &&
+      same(ahead(p, p.facing), crossing) &&
+      !s.room.pieces.some(
+        (tile) =>
+          tile.kind === "plate" &&
+          tile.channel === crossing.channel &&
+          s.crates.some((box) => box.carriedBy === null && same(box, tile)),
+      )
+    )
+      return;
     slide(s, p, p.facing, 1);
   } else if (carried) {
     if (slide(s, carried, p.facing, key === "e" ? 2 : 1)) {
