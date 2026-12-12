@@ -2265,7 +2265,7 @@
     },
     "WR-Q87": {
       "against": "trev_0896e039d81a7492875cc38cf53f3177",
-      "check": "Run proof verification separately from the player download. Reject a wrong final state.",
+      "check": "Run proof verification separately from the player download. Reject a wrong final state. Check that the WR-Q62 success fixture in tests/server/gallery.test.ts uses a valid proof before accepting enforcement. Keep the 422 case for missing proof. Stop if the fixture needs an edit outside this scope.",
       "exclude": "Treating a client checksum as identity or solvability proof."
     }
   }

@@ -2,7 +2,9 @@
 
 Start with [Wonder Relay on Tanduna](https://tanduna.com/projects/wonder-relay/quests). Compare the current ID, revision, claim, prerequisites and allowed paths with [the manifest](tanduna/quests.json). A ready badge can omit dependencies from older publications. Wait for every prerequisite to land on main. Stop on a conflicting claim or revision.
 
-Check [current drafts](PROGRESS.md) first and review existing work before opening another branch. For a first contribution, sketch the four channels without color (WR-Q02) or match placeholders across the two catalogs (WR-Q04). For TypeScript, start with a duplicate tick input (WR-Q64) or an invalid move that preserves the draft (WR-Q70).
+Check [current drafts](PROGRESS.md) first. WR-Q02, WR-Q64 and WR-Q70 already have drafts. Review their evidence before considering a new branch. For a first contribution, compare the English and Spanish placeholders in WR-Q04 after checking its live status. This early catalog work supports M7.
+
+For WR-Q87, check the [gallery proof transition](BLOCKERS.md) against the WR-Q62 success fixture before coding. Preserve the signed-in success, session, authorship and size checks. Missing proof must still fail when verification is enabled.
 
 ## Read a contract
 
@@ -30,6 +32,6 @@ Merge needs green CI and independent Opus 5.5 and Gemini 4 Neon approvals bound 
 
 ## Check a return without opening a competing quest
 
-Use the [draft guide](https://github.com/thepianistdirector/wonder-relay/blob/aef2b236d0e03fc4ec566d73fc7338254bf1225f/docs/clockwork-demo.md) on the playable branch. A useful report names the build, the two inputs that led to a problem, the expected shared rule and what survived a reset. Avoid publishing solution sequences or player data. On the planning branch, run `python3 -m unittest discover -s scripts` to check milestone coverage and the demo order.
+Use the [draft guide](https://github.com/thepianistdirector/wonder-relay/blob/fdad09d727f7c708cbc48d619501af537e5434b1/docs/clockwork-demo.md) on the playable branch. A useful report names the build, the two inputs that led to a problem, the expected shared rule and what survived a reset. Avoid publishing solution sequences or player data. On the planning branch, run `python3 -m unittest discover -s scripts` to check milestone coverage and the demo order.
 
 The manifest's `reviewNotes` propose additional observations keyed to the saved revision. They confer no authority to change scope, mark work done or start a dependent quest. Keep a published quest's original checks and literal commands. Follow the live brief if it changes and flag any mismatch. A maintainer demonstration outside those allowed paths cannot be submitted as fulfillment.

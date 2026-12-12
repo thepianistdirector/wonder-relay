@@ -2,7 +2,7 @@
 
 **Make a puzzle together. Send it around the world. Play the surprise that comes home.**
 
-One of you must hold A while the other lifts the weight. Either seat can do either job. The gate, crate and spring belong to the original Clockwork adventure. The challenge for each new pair is to change the route and keep the promise. Only the changed puzzle and its credits go to the players. A proof recording, where needed, belongs in a separate restricted verifier.
+One of you must hold A while the other lifts the weight. Either seat can do either job. Each pair can change the route through the Clockwork adventure while keeping that promise. The players receive the changed puzzle and its credits. Keep winning inputs in a separate verifier. The game uses TypeScript and HTML5 Canvas under GNU AGPL-3.0. No marketplaces, speculative tokens or AI-generated worlds.
 
 ## Six demos for the first handoff
 
@@ -17,7 +17,7 @@ These two-week targets start in December 2026. The [public board](https://tandun
 | Feb 2–15 | **Break yesterday’s route** · 08, 46, 47, 80, 81, 82 | Edit a plate, undo, test and reopen elsewhere. Refuse malformed input with the draft intact. | Try an illegal change, then make a legal one that defeats the old approach. |
 | Feb 16–Mar 1 | **Play the reply that comes home** · 54, 83, 84, 62, 87, 63, 88 | Prove a private handoff. Separately verify account, gallery, reporting and removal gates. | Can an unrelated pair solve, change the route and return it without seeing a recording? |
 
-Start with [the contracts](tanduna/quests.json) and [contribution checks](CONTRIBUTING.md). Q02, Q04, Q64 and Q70 have no unresolved dependencies in the reconciled graph. Check live claims and existing drafts first. Q69 needs Q02 tokens before Q72 renders them. Q83 needs Q74, Q82 and Q54 merged. Q87 verification gates public discovery. A ready badge alone cannot establish this order.
+Start with [the contracts](tanduna/quests.json) and [contribution checks](CONTRIBUTING.md). Q02, Q04, Q64 and Q70 have no unresolved dependencies in the reconciled graph. Check live claims and existing drafts first. Q69 needs Q02 tokens before Q72 renders them. Q83 needs Q74, Q82 and Q54 merged. Q87 verification gates public discovery. Before enabling it, resolve the [Q62 success fixture](BLOCKERS.md) without removing the proof requirement or changing either test command. A ready badge alone cannot establish this order.
 
 ## Twelve months of player outcomes
 
@@ -73,7 +73,7 @@ Start a host with one command. Round-trip a data-only theme and reject executabl
 2. Shut down the source. A second operator restores the branch on a fresh host and compares manifests. Replay the private fixture there. Change one byte and verify refusal leaves the restored trail intact.
 3. Fern plays without coaching or access to a solution. They move A farther, add a marker they can read under the crate and send back their own verified variation. Moss solves it and explains what still needs two people.
 
-Retain hashes, manifests, consented results, failure records and cost evidence separately. Missing credit, an unequal final state or reliance on the old host blocks release. The [structured plan](project-plan.json) points to one [contract manifest](tanduna/quests.json). Q71, Q82, Q54, Q83 and Q87 supply partial evidence. No published quest owns independent host restoration. Legacy W1–W6 tasks in the structured plan are archival.
+Retain hashes, manifests, consented results, failure records and cost evidence separately. Missing credit, an unequal final state or reliance on the old host blocks release. The [structured plan](project-plan.json) points to one [contract manifest](tanduna/quests.json). Q71, Q82, Q54, Q83 and Q87 supply partial evidence. No published quest owns independent host restoration. The `legacyFields` list identifies the archived W1–W6 tasks in the structured plan. Read active demo membership from `tanduna/quests.json` under `waves`. WR-Q04 starts in the first demo so later screens have both catalogs. The M7 language and accessibility study still belongs to Q3.
 
 ### Annual targets and how to count them
 

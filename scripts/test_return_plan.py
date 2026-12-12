@@ -25,12 +25,7 @@ class ReturnJourneyTest(unittest.TestCase):
 
     def test_demo_text_and_quest_membership_match(self):
         roadmap = (REPO_ROOT / self.plan["roadmapFile"]).read_text()
-        waves = self.contracts["waves"]
-        self.assertEqual(6, len(waves))
-        for wave in waves:
-            for field in ("name", "done", "observe"):
-                self.assertIn(wave[field], roadmap)
-            self.assertIn(", ".join(q[4:] for q in wave["quests"]), roadmap)
+        self.assert_demo_rows(roadmap)
         for item in self.plan["milestones"]:
             self.assertIn(item["target"], roadmap)
         for year in (2029, 2031, 2036):
@@ -38,9 +33,45 @@ class ReturnJourneyTest(unittest.TestCase):
         for metric in self.plan["annualTargets"]:
             self.assertIn(f'{metric["count"]:,} {metric["unit"]}', roadmap)
 
+    def assert_demo_rows(self, roadmap):
+        waves = self.contracts["waves"]
+        self.assertEqual(6, len(waves))
+        expected = []
+        for wave in waves:
+            ids = ", ".join(q[4:] for q in wave["quests"])
+            expected.append(
+                f'| {wave["dates"]} | **{wave["name"]}** · {ids} | '
+                f'{wave["done"]} | {wave["observe"]} |'
+            )
+        header = "| Window | Demo and quest numbers | Show this | Observe together |"
+        lines = roadmap.splitlines()
+        self.assertEqual(1, lines.count(header))
+        start = lines.index(header) + 2
+        self.assertEqual(expected, lines[start:start + len(waves)])
+        self.assertFalse(lines[start + len(waves)].startswith("|"))
+
+    def test_swapping_observations_fails_even_if_all_words_remain(self):
+        roadmap = (REPO_ROOT / self.plan["roadmapFile"]).read_text()
+        first, second = (w["observe"] for w in self.contracts["waves"][:2])
+        swapped = roadmap.replace(first, "@@FIRST@@").replace(second, first)
+        with self.assertRaises(AssertionError):
+            self.assert_demo_rows(swapped.replace("@@FIRST@@", second))
+
     def test_proposed_checks_reference_current_briefs(self):
         active = {q["id"]: q for q in self.contracts["quests"]}
         for key, item in self.contracts["reviewNotes"].items():
             self.assertEqual(active[key]["revision_id"], item["against"])
             self.assertTrue(item["check"] and item["exclude"])
         self.assertIn("WR-Q83", self.contracts["reviewNotes"])
+
+    def test_gallery_success_fixture_has_a_separate_owner(self):
+        active = {q["id"]: q for q in self.contracts["quests"]}
+        fixture = "tests/server/gallery.test.ts"
+        self.assertIn(fixture, active["WR-Q62"]["scope_paths"])
+        proof = active["WR-Q87"]
+        self.assertIn("WR-Q62", proof["depends_on"])
+        self.assertIn(fixture, proof["test_command"])
+        self.assertNotIn(fixture, proof["scope_paths"])
+        note = self.contracts["reviewNotes"]["WR-Q87"]
+        self.assertIn(fixture, note["check"])
+        self.assertIn("422", note["check"])

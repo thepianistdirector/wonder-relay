@@ -4,7 +4,9 @@
 
 Who holds the plate while the other lifts the crate? Step away too soon and your friend is stuck. Switch roles, finish three rooms and move the plate. A second pair must find their own route. When their version comes back, can you still solve the puzzle you started?
 
-**Play the [browser draft](https://github.com/thepianistdirector/wonder-relay/pull/29)** with a friend on one keyboard or two tap pads. Try a reset, change one room and save a file for another pair. The game is designed for two to four friends. This build has two seats. The [main branch](https://github.com/thepianistdirector/wonder-relay/tree/e830ecd4cf2fdb4cbcd0f7a0b5ccf72f7d54f704) currently has a room checker and an empty board.
+Wonder Relay is a browser game in development for two to four friends. The [main branch](https://github.com/thepianistdirector/wonder-relay/tree/e830ecd4cf2fdb4cbcd0f7a0b5ccf72f7d54f704) has a room checker and an empty board. Two seats are playable in the draft.
+
+**Play the [browser draft](https://github.com/thepianistdirector/wonder-relay/pull/29)** with a friend on one keyboard or two tap pads. Save a changed room for another pair. Use the same build and send only the new player file. Version 1 files from #21 include winning moves. Keep them private.
 
 **First contribution** — Try the [non-color symbols in review](https://github.com/thepianistdirector/wonder-relay/pull/22) against the running game. Cover the plate with the crate. Can your friend tell whether the gate is open with sound off? Record which mark disappeared, the build and the input method. Check [WR-Q02](https://tanduna.com/projects/wonder-relay/quests/tsk_d4427595090ea30ac8e47ee586c43893) and the [contribution guide](CONTRIBUTING.md) before taking work.
 
@@ -12,18 +14,21 @@ Who holds the plate while the other lifts the crate? Step away too soon and your
 
 *Scripted Chromium capture from draft `aef2b23`. The [concept illustrations](docs/assets/IMAGES.md) explore possible art directions.*
 
-## Play the draft
+## Play the demonstration
 
-In a fresh directory on a cloud development machine with Node 22 and npm, fetch the playable branch.
+On a cloud development machine with Node 22, start in an empty directory. Give both pairs this exact revision.
 
 ```sh
-git clone --single-branch --branch feat/compare-reply https://github.com/thepianistdirector/wonder-relay.git
+git init wonder-relay
 cd wonder-relay
+git remote add origin https://github.com/thepianistdirector/wonder-relay.git
+git fetch --depth=1 origin fdad09d727f7c708cbc48d619501af537e5434b1
+git switch --detach FETCH_HEAD
 npm ci
 npm run dev
 ```
 
-Open the Vite URL. One friend moves with WASD and handles the crate with F. The other uses the arrows and K. E and L toss or flip. Take turns tapping. Try stepping onto ● A while a partner approaches the crate. Let go too soon, then step back. R resets this room. For a walkthrough, open the [Clockwork guide](https://github.com/thepianistdirector/wonder-relay/blob/aef2b236d0e03fc4ec566d73fc7338254bf1225f/docs/clockwork-demo.md).
+Open the Vite URL. One friend moves with WASD and handles the crate with F. The other uses the arrows and K. E and L toss or flip. Take turns tapping. Try stepping onto ● A while a partner approaches the crate. Let go too soon, then step back. R resets this room. For a walkthrough, open the [Clockwork guide](https://github.com/thepianistdirector/wonder-relay/blob/fdad09d727f7c708cbc48d619501af537e5434b1/docs/clockwork-demo.md).
 
 ## The first ten minutes we want
 
@@ -39,7 +44,7 @@ The demo has three fixed plate positions, four changes per chain, 300 turns betw
 
 ## Bring your own tools
 
-Ask the local guide to check a route to pickup or suggest a clearer marker. Review, discard or correct it. Share selected JSON and Markdown offline, keep your private working copy and resume later. The [author tools](https://github.com/thepianistdirector/wonder-relay/blob/aef2b236d0e03fc4ec566d73fc7338254bf1225f/docs/author-tools.md) expose the same four operations through TypeScript, CLI, loopback HTTP and optional MCP. No hosted inference or paid account is required.
+Ask the local guide to check a route to pickup or suggest a clearer marker. Review, discard or correct it. Share selected JSON and Markdown offline, keep your private working copy and resume later. The [author tools](https://github.com/thepianistdirector/wonder-relay/blob/fdad09d727f7c708cbc48d619501af537e5434b1/docs/author-tools.md) expose the same four operations through TypeScript, CLI, loopback HTTP and optional MCP. No hosted inference or paid account is required.
 
 ## Try the room checker on main
 

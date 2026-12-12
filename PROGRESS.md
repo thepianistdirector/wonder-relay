@@ -2,13 +2,21 @@
 
 ## Return journey · round four
 
-Main remains `e830ecd4`. The [playable stack](https://github.com/thepianistdirector/wonder-relay/pull/29) builds on #21. Drafts #23–29 cover the shared pickup, visible signals, local suggestions, CLI/API/MCP parity, a private reply book, delayed author review and a post-win comparison. The [roadmap](ROADMAP.md) maps six demos and eight milestones to a single set of contracts. All 36 active task IDs and revision hashes matched the authenticated snapshot. No claims, completions or edits were sent to Tanduna.
+Main remains `e830ecd4`. The [playable stack](https://github.com/thepianistdirector/wonder-relay/pull/29) builds on #21. Drafts #23–29 cover the shared pickup, visible signals, local suggestions, CLI/API/MCP parity, a private reply book, delayed author review and a post-win comparison. The [roadmap](ROADMAP.md) maps six demos and eight milestones to a single set of contracts. All 36 active IDs and hashes matched at the round-four snapshot. The later changes are recorded below.
 
 At `aef2b23`, 51 TypeScript tests passed. Scripted Chromium completed all three rooms. Two browser profiles sent different responses after the original server stopped. A fresh client replayed the scripted routes to matching final states and rejected a damaged book without losing a move. A separate script closed the editor, restored a private copy and refused a stale suggestion. The solution stayed out of player exports. These local results cannot establish independent hosting, accessible use by a person or a time to discovery.
+
+At `fdad09d7`, 57 TypeScript tests and 11 scripted Chromium checks passed. These include a second pickup with the holder absent, independent origins with matching nicknames, fresh consent on restore and a reset without route advice. A clean checkout also passed the handoff on the development server. Swapping two observation prompts used to pass the plan check. It now compares each complete demo row.
 
 ## December 11 review
 
 [PR #17](https://github.com/thepianistdirector/wonder-relay/pull/17) supplied the concept illustrations and earlier plan. Its 57 records predate the latest public replacements. The revised [manifest](tanduna/quests.json) retains 49 replacements and three later proposals separately from 36 open contracts. No game milestone has been certified. See the [demo checks](ROADMAP.md) and [access limits](BLOCKERS.md).
+
+### Snapshot corrections · December 12
+
+The earlier plan contained 54 scheduled entries and three later ideas. The December 11 contract snapshot preserves its own revision hashes. The live revisions have since advanced to 4 for WR-Q04, Q08 and Q22 and to 3 for Q66, Q67, Q68, Q75, Q83 and Q87. Check the [live board](https://tanduna.com/projects/wonder-relay/quests) before starting. The three existing claims correspond to #19, #20 and #22. All three remain open.
+
+A test reproduced duplicate demo keys even with consistent quest assignments. The validator now rejects that ambiguity. Keep the historical runs below separate from the new handoff. Use [the tested build](https://github.com/thepianistdirector/wonder-relay/blob/fdad09d727f7c708cbc48d619501af537e5434b1/docs/clockwork-demo.md) for player files.
 
 ## Submitted work · December 12
 
