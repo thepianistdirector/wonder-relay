@@ -115,3 +115,15 @@ test("both friends are needed to send the weight through the spring lane", () =>
   expect(caught.players[1]!.carrying).toBe("weight");
   expect(play(room, "dfdfAFSFWDDddd").completed).toBe(true);
 });
+
+test("a carrier cannot hand the weight through the return lane", () => {
+  const room = chapter[1]!;
+  expect(play(room, "dfssddddfSSAFWWSFWDDaaawwddd").completed).toBe(false);
+  expect(play(room, "dfssdddd").players[0]!.x).toBeLessThan(4);
+  expect(play(room, "dfdf").crates[0]).toMatchObject({
+    x: 6,
+    y: 3,
+    carriedBy: null,
+  });
+  expect(play(room, runs[1]!).completed).toBe(true);
+});
