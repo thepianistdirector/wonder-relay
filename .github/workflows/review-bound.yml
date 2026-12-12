@@ -83,12 +83,16 @@ jobs:
             }
 
             const body = pr.body || '';
-            const builtByMatch = body.match(/^Built-by:\s*([^\s]+)\s*$/m);
+            const lines = body.split(/\r?\n/);
+            const declarations = lines.filter(line => /^\s*Built-by:/.test(line));
+            const builtByMatch = declarations.length === 1
+              ? declarations[0].match(/^Built-by:[ \t]*([^\s]+)[ \t]*$/)
+              : null;
             if (!builtByMatch) {
-              await postStatus('failure', 'PR body missing Built-by: <model-id> line');
+              await postStatus('failure', 'PR body requires exactly one Built-by: <model-id> line');
               return;
             }
-            const builtBy = builtByMatch[1].trim();
+            const builtBy = builtByMatch[1];
             const authorFamily = lookupFamily(builtBy);
             if (!authorFamily) {
               await postStatus('failure', `Built-by model '${builtBy}' is not in base allowlist`);
@@ -98,8 +102,9 @@ jobs:
             const astra = 'gpt-6.3-astra';
             const sufficient = effort => effort === 'high' || effort === 'xhigh';
             if (builtBy === astra) {
-              const lines = body.split(/\r?\n/).filter(line => line.startsWith('Built-effort:'));
-              if (lines.length !== 1 || !sufficient(lines[0].slice('Built-effort:'.length).trim())) {
+              const efforts = lines.filter(line => /^\s*Built-effort:/.test(line));
+              if (efforts.length !== 1 || !efforts[0].startsWith('Built-effort:') ||
+                  !sufficient(efforts[0].slice('Built-effort:'.length).trim())) {
                 await postStatus('failure', 'Astra requires one Built-effort: high or xhigh declaration');
                 return;
               }

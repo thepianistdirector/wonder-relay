@@ -117,6 +117,7 @@ test("Astra effort must be explicit and unambiguous", async () => {
     "",
     "Built-effort: medium",
     "Built-effort: high\nBuilt-effort: low",
+    "Built-effort: high\n  Built-effort: medium",
   ]) {
     expect(await check(astra, line)).toBe("failure");
   }
@@ -158,3 +159,27 @@ test("the PR cannot switch its own base policy or relabel an older decision", as
   );
   expect(await check(old, "", pair, previous)).toBe("success");
 });
+
+test.each([
+  [opus, astra],
+  [astra, opus],
+  [astra, astra],
+])(
+  "reject conflicting or repeated author lines (%s then %s)",
+  async (author, second) => {
+    const votes =
+      author === opus
+        ? [{ model: astra, effort: "high" }, { model: neon }]
+        : pair;
+    expect(await check(author, "Built-effort: high", votes)).toBe("success");
+    for (const declaration of [
+      "Built-by: " + second,
+      "Built-by:",
+      "  Built-by: " + second,
+    ]) {
+      expect(
+        await check(author, "Built-effort: high\r\n" + declaration, votes),
+      ).toBe("failure");
+    }
+  },
+);
